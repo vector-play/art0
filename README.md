@@ -4,7 +4,7 @@
 
 # ART-0
 
-Version 0.5.6. The number goes up by 0.0.1 with every release and is set at the top of `game.js`.
+Version 0.5.7. The number goes up by 0.0.1 with every release and is set at the top of `game.js`.
 
 You are set down on a moon called Tor in a small white gun carriage. The Cairns, who live there and are made of stone, see you, panic, and bury you under boulders. ART-0 is a browser artillery game by David M. Berry about digging yourself out of that misunderstanding. You have plenty of ways to break rock and no reason to hurt anyone. The aim is first contact.
 
@@ -66,7 +66,7 @@ Point at a rock to see what it is and which tool suits it. The probe goes furthe
 
 <img src="docs/images/probe.jpg" alt="The probe reading a sandstone boulder, with its minerals, hardness and weight, and a warning that it is holding up two others" width="70%">
 
-First contact teaches you to see the fault in a rock. Put the Borer on the line and the whole rock lets go. What you have learnt is kept in the browser and can be reread from the title screen and from Help.
+First contact teaches you to see the fault in a rock. Point the Borer at the line until it locks on, and the rock opens along it. What you have learnt is kept in the browser and can be reread from the title screen and from Help.
 
 ## ELIZA
 
