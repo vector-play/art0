@@ -50,7 +50,7 @@ button:hover{background:#ffffff33}button:focus-visible{outline:3px solid #a99bff
 #guns em{position:absolute;top:43px;left:calc(50% - 15px);width:30px;height:2px;border-radius:2px;background:#e6ddd6b0;transform-origin:left;transition:opacity .2s}#guns em.full{opacity:0}#guns button[aria-pressed=true] em{translate:0 -4px}
 #w-borer{--a:#7fa3c9!important;--b:#3c5f8c!important}#w-melter{--a:#ff8a5c!important;--b:#c2301f!important}#w-breaker{--a:#ffb94a!important;--b:#c96a10!important}#w-mine{--a:#77737f!important;--b:#2e2b36!important}#w-glue{--a:#e3b661!important;--b:#8d5f1c!important}#w-pulse{--a:#a996ff!important;--b:#5b43cf!important}#probe{--a:#2f4a3b!important;--b:#0d1c14!important}#jump{--a:#5a68c8!important;--b:#1e2464!important}#w-chime{--a:#ff9ab0!important;--b:#c23f6d!important}#w-hush{--a:#9fd4ea!important;--b:#3c86a8!important}#w-glow{--a:#ffe08a!important;--b:#c98f1a!important}#w-call{--a:#8fdcb4!important;--b:#2c8560!important}
 #guns .best:not([aria-pressed=true]) svg{box-shadow:inset 0 0 0 1.5px #ffb340c9;color:#ffc97a}
-#guns .fresh svg{animation:hop .5s 5 alternate ease-out}@keyframes hop{to{transform:translateY(-12px)}}
+#guns .fresh svg{animation:lit 1.1s 3 ease-in-out}@keyframes lit{50%{box-shadow:0 0 0 2px var(--amber),0 0 16px #ffc27a88;filter:brightness(1.35)}}
 .drive,#again{width:52px;height:52px;min-height:52px;padding:0;border-radius:26px;display:grid;place-items:center}.drive:active,#fire:active{background:#ffffff4d}
 #fire{display:none;width:68px;height:68px;border-radius:34px;padding:0;font-size:13px;place-content:center;justify-items:center;gap:2px;background:#a5452dc9;color:#fff}@media(pointer:coarse){#fire{display:grid}}
 #desc{border-radius:10px;font-size:13px;line-height:1.25;text-align:center;text-shadow:0 1px 3px #000,0 0 8px #000;transition:opacity .4s;max-width:90vw}
@@ -144,19 +144,19 @@ body.onCairn,body.onCairn canvas,body.onCairn #card{cursor:pointer}
 <div id="tip" role="status" hidden></div>
 <button id="skip" hidden>Skip opening</button>
 <div id="card" class="title"><div><h1>Loading the planet</h1></div></div>
-<script src="matter.min.js?v=0.5.8"></script>
-<script src="stars.js?v=0.5.8"></script>
-<script src="constellations.js?v=0.5.8"></script>
-<script src="paint.js?v=0.5.8"></script>
-<script src="hard.js?v=0.5.8"></script>
-<script src="cairns.js?v=0.5.8"></script>
-<script src="ship.js?v=0.5.8"></script>
-<script src="wreck.js?v=0.5.8"></script>
-<script src="carriage.js?v=0.5.8"></script>
-<script src="names.js?v=0.5.8"></script>
-<script src="volcano.js?v=0.5.8"></script>
-<script src="song.js?v=0.5.8"></script>
-<script src="planetarium.js?v=0.5.8"></script>
-<script src="eliza.js?v=0.5.8"></script>
-<script src="game.js?v=0.5.8"></script>
+<script src="matter.min.js?v=0.5.9"></script>
+<script src="stars.js?v=0.5.9"></script>
+<script src="constellations.js?v=0.5.9"></script>
+<script src="paint.js?v=0.5.9"></script>
+<script src="hard.js?v=0.5.9"></script>
+<script src="cairns.js?v=0.5.9"></script>
+<script src="ship.js?v=0.5.9"></script>
+<script src="wreck.js?v=0.5.9"></script>
+<script src="carriage.js?v=0.5.9"></script>
+<script src="names.js?v=0.5.9"></script>
+<script src="volcano.js?v=0.5.9"></script>
+<script src="song.js?v=0.5.9"></script>
+<script src="planetarium.js?v=0.5.9"></script>
+<script src="eliza.js?v=0.5.9"></script>
+<script src="game.js?v=0.5.9"></script>
 </body></html>
