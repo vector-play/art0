@@ -19,7 +19,7 @@ const LOOP=(()=>{const P=[],add=(x,y)=>P.push([x,y]),arc=(cx,cy,r,a,b)=>{for(let
  arc(46,-16.5,8.4,-Math.PI/2,.95);add(34,-1.9);add(-34,-1.9);arc(-46,-16.5,8.4,Math.PI-.95,Math.PI*1.5);for(let x=-38;x<46;x+=6)add(x,-24.9+Math.sin((x+38)/84*Math.PI*3)**2*1.5);return P})();
 const LEN=(()=>{let s=0;const L=[0];for(let i=0;i<LOOP.length;i++){const a=LOOP[i],b=LOOP[(i+1)%LOOP.length];s+=Math.hypot(b[0]-a[0],b[1]-a[1]);L.push(s)}return L})(),TOTAL=LEN[LEN.length-1];
 const along=d=>{d=((d%TOTAL)+TOTAL)%TOTAL;let i=0;while(LEN[i+1]<d)i++;const a=LOOP[i],b=LOOP[(i+1)%LOOP.length],t=(d-LEN[i])/(LEN[i+1]-LEN[i]);return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(b[1]-a[1],b[0]-a[0])]};
-const track=(g,roll)=>{const n=62,p=TOTAL/n;for(let i=0;i<n;i++){const[x,y,a]=along(i*p+roll);g.save();g.translate(x,y);g.rotate(a);const top=Math.cos(a)>0;if(links){const c=links[(i*5+(i>>2))%4+(top?4:0)],k=p/4.3;shrink(g,c,-2.7*k,-2.5,5.4*k,4.4);if(!top){g.fillStyle='#0a070a70';g.fillRect(-p*.5,-2.3,p,3.5)}g.restore();continue}g.fillStyle='#0d0b0a';g.fillRect(-p*.5,-1.5,p*1.02,3);g.fillStyle=top?'#5d5950':'#3a3631';g.fillRect(-p*.4,-1.25,p*.74,2.1);g.fillStyle=top?'#a8a18d':'#6a6355';g.fillRect(-p*.4,-1.25,p*.74,.45);g.fillStyle='#24211e';g.fillRect(-p*.16,-2.3,p*.3,1.1);g.restore()}};
+const track=(g,roll)=>{const n=62,p=TOTAL/n;for(let i=0;i<n;i++){const[x,y,a]=along(i*p+roll);g.save();g.translate(x,y);g.rotate(a);const top=Math.cos(a)>0;if(links){const c=links[(i*5+(i>>2))%4+(top?4:0)],k=p/4.3;shrink(g,c,-2.7*k,-2.5,5.4*k,4.4);if(!top){g.fillStyle='#0a070a94';g.fillRect(-p*.5,-1.3,p*1.01,2.5);if((i*5+(i>>2))%4!==2)g.fillRect(-.78*k,-2.35,1.56*k,1.05)}g.restore();continue}g.fillStyle='#0d0b0a';g.fillRect(-p*.5,-1.5,p*1.02,3);g.fillStyle=top?'#5d5950':'#3a3631';g.fillRect(-p*.4,-1.25,p*.74,2.1);g.fillStyle=top?'#a8a18d':'#6a6355';g.fillRect(-p*.4,-1.25,p*.74,.45);g.fillStyle='#24211e';g.fillRect(-p*.16,-2.3,p*.3,1.1);g.restore()}};
 // Drawn small, a fine line looks sharp when it falls on a row of pixels and faint when it falls between two, so it pulses as the camera drifts.
 // So the whole machine is first drawn several times larger, in step with the screen's pixels, and then halved down to size. Every pixel is a true average
 // of what lies under it, and keeps its weight wherever the machine stands. box holds left, top, right and bottom in the machine's own units
@@ -32,7 +32,7 @@ const steady=(g,box,f,own)=>{const m=g.getTransform(),k=Math.hypot(m.a,m.b),n=k<
  for(let i=n;i>1;i--,S/=2){q=pad(i-1,w*S/2,h*S/2);q.drawImage(pads[i],0,0,w*S,h*S,0,0,w*S/2,h*S/2)}
  g.save();g.setTransform(1,0,0,1,0,0);const z=n?2:1;g.drawImage(pads[z-1],0,0,w*z,h*z,x0,y0,w,h);g.restore()};
 // o holds x, y, tilt, a (gun angle), kick, roll, lamp (0 to 1), beacon (0 or 1), dim (0 to 1)
-let links=null;const machine=(g,o)=>{const fine=Carriage.parts();if(!fine)return;if(hull!==fine.hull)({hull,tur,gun,wheel,sprk,links}=fine);const up=o.up||0;g.save();g.globalAlpha*=Carriage.shown();g.translate(o.x,o.y);
+let links=null,cover=null;const machine=(g,o)=>{const fine=Carriage.parts();if(!fine)return;if(hull!==fine.hull)({hull,tur,gun,wheel,sprk,cover,links}=fine);const up=o.up||0;g.save();g.globalAlpha*=Carriage.shown();g.translate(o.x,o.y);
  if(up<300){g.save();g.globalAlpha*=1-up/300;g.scale(1,.09);const k=g.createRadialGradient(-6,8,20,-10,8,82);k.addColorStop(0,'#040203e0');k.addColorStop(.6,'#04020390');k.addColorStop(1,'#04020300');g.fillStyle=k;g.beginPath();g.arc(-10,8,82,0,TAU);g.fill();g.restore()}
  g.translate(0,-up);g.rotate(o.tilt||0);
  const a=o.a-(o.tilt||0),tx=Math.cos(a)*84,ty=-50+Math.sin(a)*84;steady(g,[Math.min(-68,tx-8),Math.min(-87,ty-8),Math.max(60,tx+8),4],g=>{
@@ -41,8 +41,8 @@ let links=null;const machine=(g,o)=>{const fine=Carriage.parts();if(!fine)return
  g.save();g.translate(0,-50);g.rotate(a);if(Math.abs(a)>Math.PI/2)g.scale(1,-1);shrink(g,gun,-(o.kick||0)*9,-12,92,24);g.restore();
  shrink(g,tur,-30,-70,60,34);
  shrink(g,hull,-65,-80,130,84);
- const r=o.roll||0;const put=(c,x,y,k=1)=>{g.save();g.translate(x,y);g.rotate(r/7.1);shrink(g,c,-10*k,-10*k,20*k,20*k);g.restore()};
- put(sprk,46,-16.5);put(sprk,-46,-16.5);for(let i=0;i<5;i++)put(wheel,-31+i*15.5,-10.4,.98);track(g,r);
+ const r=o.roll||0;const put=(c,x,y,k,n)=>{g.save();g.translate(x,y);g.save();g.rotate(r/7.1+n*1.9);shrink(g,c,-10*k,-10*k,20*k,20*k);g.restore();shrink(g,cover[n],-10*k,-10*k,20*k,20*k);g.restore()};
+ put(sprk[0],46,-16.5,1,5);put(sprk[1],-46,-16.5,1,6);for(let i=0;i<5;i++)put(wheel[i],-31+i*15.5,-10.4,.98,i);track(g,r);
  // Skirts hang over the upper run of the track
  g.save();g.beginPath();for(const[x0,x1]of[[-52,-31],[-30.4,-10],[11.6,32]])g.rect(x0-.3,-31.4,x1-x0+.6,13);g.clip();shrink(g,hull,-65,-80,130,84);g.restore();
  // In low light the whole machine is shaded, and the lamps drawn after it are not

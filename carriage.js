@@ -15,12 +15,60 @@ const bake=function*(W,H0,ox,oy,at,spin,k=K,dust=1){const{soft,cast,late,clamp,e
   let[r,g,b]=C[kind];r*=a;g*=a;b*=a;
   // Rain has run down it, rust has run from the joints, and dust has come up from the ground
   if(kind===0||kind===2){const run=ease((fbm(x*1.5,y*.10+30,3)-.53)*6)*.15,ru=ease((fbm(x*1.9+50,y*.13,3)-.655)*9)*.46;r*=1-run*.8;g*=1-run*.9;b*=1-run;r=mix(r,.42,ru);g=mix(g,.235,ru);b=mix(b,.13,ru)}
-  const du=spin?.16:ease((y+37)/26)*(.20+.55*fbm(x*.14,y*.2+4,3))*(H0===84?1:0)+(dust-1);r=mix(r,.56,du);g=mix(g,.45,du);b=mix(b,.345,du);
+  const du=spin?.16+(dust-1)*(.5+fbm(x*.9+ox,y*.9,2)):ease((y+37)/26)*(.20+.55*fbm(x*.14,y*.2+4,3))*(H0===84?1:0)+(dust-1);r=mix(r,.56,du);g=mix(g,.45,du);b=mix(b,.345,du);
   const ao=clamp(1-(low(n,j)-H[i]*4)*.085,.22,1.1);
   if(spin){const f=(.30+.62*l)*ao;d.data.set([255*clamp(r*f*1.03,0,1),255*clamp(g*f,0,1),255*clamp(b*f*.99,0,1),255*E[i]],i*4);continue}
   const along=ease((x-ox)/W),down=H0===84?1-.34*ease((y+36)/20):1,sun=Math.max(0,nx*.60-ny*.54+l*.60)*S[i]*mix(.80,1.10,along)*down,sky=Math.max(0,-nx*.52-ny*.5+l*.46)*ao*mix(1.15,.75,along)*down,f=.11*ao;
   d.data.set([255*clamp(r*(f+sun*1.10+sky*.27),0,1),255*clamp(g*(f+sun*.99+sky*.265),0,1),255*clamp(b*(f*1.2+sun*.82+sky*.46),0,1),255*E[i]],i*4)}}
  Wreck.kit.smooth(d,w,h,G);q.putImageData(d,0,0);return c};
+// The wheels are in two layers. What turns is the metal itself, with its rubber, paint, bolts, rust, grease and dust, and no two are alike.
+// What does not turn is the light. It is worked out from the same section and laid over the top, so the shadow of the hull stays where it is while the wheel runs beneath it
+const WK=matchMedia('(pointer:coarse)').matches?10:14,pit=(r,a,b,w)=>{const e=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};return e((r-a)/w+.5)*(1-e((r-b)/w+.5))};
+// Height of a wheel, and of a sprocket, at each distance from its middle
+const section=(r,s)=>s?(r>4.9?.5:r>4.3?1.9:r>1.9?1.0-.10*(4.3-r):1.9+Math.sqrt(Math.max(0,3.8-r*r))*.55):r>5.75?1.1+Math.sqrt(Math.max(0,1-Math.pow((r-6.6)/.98,2)))*1.5:r>5.15?2.3:r>2.55?.2+.62*(5.15-r)*.55:r>1.35?2.2:2.5+Math.sqrt(Math.max(0,1.9-r*r))*.8;
+const rolling=function*(n,S){const{hash,noise,fbm,ease,mix,clamp,late,smooth}=Wreck.kit,k=WK,w=20*k,N=w*w,sd=n*13+(S?90:7),c=document.createElement('canvas');c.width=c.height=w;const q=c.getContext('2d'),d=q.createImageData(w,w),F=new Uint8Array(N),
+ ring=(x,y,t,m,R,off=0)=>{const a=(Math.round((t-off)/TAU*m)/m)*TAU+off;return Math.hypot(x-Math.cos(a)*R,y-Math.sin(a)*R)};
+ // The third wheel is a bare steel spare with spokes, the fifth has lost its cap, and the second has a bolt or two missing
+ const spare=!S&&n===2,open=!S&&n===4;
+ for(let j=0,i=0;j<w;j++){if(late())yield;for(let m=0;m<w;m++,i++){const x=(m+.5)/k-10,y=(j+.5)/k-10,r=Math.hypot(x,y),t=Math.atan2(y,x),ca=x/(r||1),sa=y/(r||1);let R=7.55,cr,cg,cb,f=1,id=0;
+  // Fields that run round the wheel without a join
+  const ru=fbm(x*.42+sd,y*.42,4),fine=fbm(x*1.3+sd,y*1.3+9,3),spin=fbm(ca*2.3+sd,sa*2.3+r*.35,3);
+  if(S){const p=Math.abs((t/TAU*13+13)%1-.5)*2,worn=.35*hash((t/TAU*13+13)|0,sd);R=5.5+(1.9-worn)*ease((p-.34)/.30)}
+  else{ // Lumps have been torn from the rubber
+   R-=.9*ease((fbm(ca*5+sd,sa*5,2)-.60)*9)+.12*fine}
+  if(r>R)continue;
+  if(!S&&r>5.75){id=1;const crack=Math.abs(noise(ca*13+sd,sa*13+r*.25)-.5)<.035&&r>6.2?.45:1,du=ease((fbm(x*.5+sd,y*.5+40,3)-.38)*4)*.55+.28*pit(r,5.75,6.15,.3);const a=(.115+.06*fine)*crack*(1+.5*pit(r,7.0,7.5,.3));cr=mix(a*1.08,.40,du);cg=mix(a,.315,du);cb=mix(a*.95,.245,du);f=r<5.95?.5:1}
+  else{let paint=S?.0:1,h=9;
+   // Openings in the disc
+   if(S){h=ring(x,y,t,5,3.1)-.92}else if(spare){const a=Math.abs(((t/TAU*6+6)%1)-.5)*TAU/6*r;h=r>2.9&&r<4.9?Math.max(.42-a+.0,2.95-r,r-4.85)*-1:9;h=r>2.9&&r<4.9?-Math.min(a-.48,r-2.95,4.85-r):9}else h=ring(x,y,t,6,3.85,.3)-.74;
+   if(h<0){id=2;const du=ease((-h)*.9)*.5*fine*2;cr=.035+.16*du;cg=.028+.12*du;cb=.027+.09*du}
+   else{id=3;let al=.9+.25*fine;const edge=Math.exp(-h*3.2);if(spare)paint=0;
+    // Paint holds on the disc and has gone from every edge
+    const bare=clamp((ease((ru-.50)*8)+.9*edge+1.0*pit(r,5.15,5.75,.25)+.7*pit(r,2.2,2.75,.3)-.25),0,1);paint*=1-bare;
+    const st=S?[.40,.385,.37]:spare?[.43,.42,.41]:[.36,.345,.33];cr=mix(st[0],.80,paint)*al;cg=mix(st[1],.82,paint)*al;cb=mix(st[2],.82,paint)*al;
+    // A worn red ring, as on the skirts
+    if(!S&&!spare&&r>4.62&&r<4.98&&spin<.56){cr=.60*al;cg=.15*al;cb=.11*al}
+    // Rust in the corners, running outwards as it was flung
+    const rs=clamp(ease((ru-.47)*6)*.55+ease((spin-.52)*7)*.5+.55*edge+(spare?.28:0),0,.92)*(1-.6*paint);cr=mix(cr,.36*al,rs);cg=mix(cg,.185*al,rs);cb=mix(cb,.095*al,rs);
+    // Bolts and their shadows
+    for(const[m2,R2,b]of S?[[10,4.6,.26],[5,1.45,.28]]:[[12,5.45,.20],[spare?6:8,2.05,.30]]){const a=Math.round(t/TAU*m2),z=ring(x,y,t,m2,R2),gone=n===1&&!S&&R2<3&&(a+16)%8===3||S&&n===1&&R2>4&&(a+20)%10===6;if(z<b){const v=gone?.12:1.25+.5*(b-z)/b;cr=gone?.05:cr*v;cg=gone?.04:cg*v;cb=gone?.035:cb*v;id=4}else if(z<b+.16)f*=.5}
+    f*=1-.55*Math.exp(-h*5);
+    // Grease, thick about the axle and thrown out along the disc
+    const gr=clamp(ease((2.9+2.2*(spin-.42)*3-r)/1.5)*.80*(r>1.35?1:.45)+(open&&r<2.2?.5:0),0,.88);cr=mix(cr,.060,gr);cg=mix(cg,.048,gr);cb=mix(cb,.042,gr);
+    if(r<1.35){if(open){const g=Math.min(Math.abs(x),Math.abs(y));id=5;cr=cg=cb=.07;if(r<.62){cr=.42;cg=.38;cb=.34}else if(r>1.1){cr=.20;cg=.15;cb=.11}else if(g<.14){cr=.03;cg=cb=.025}}else{f*=r>1.18?.55:1;const k2=Math.abs(r-.62)<.07?.6:1;cr*=k2;cg*=k2;cb*=k2}}
+    // Dust packed into the hollow of the disc
+    const du=clamp((pit(r,S?3.6:4.0,S?4.4:5.2,.9)*.75+pit(r,2.5,3.0,.3)*.5)*ease((fbm(x*.38+sd+20,y*.38,3)-.30)*3.2)+.14,0,.80);cr=mix(cr,.50,du);cg=mix(cg,.395,du);cb=mix(cb,.305,du)}
+   f*=1-.5*pit(r,5.0,5.25,.2)*(S?0:1)-.45*pit(r,2.5,2.75,.2)}
+  F[i]=id+1;d.data.set([255*clamp(cr*f,0,1),255*clamp(cg*f,0,1),255*clamp(cb*f,0,1),255*clamp((R-r)*k+.5,0,1)],i*4)}}
+ smooth(d,w,w,F);q.putImageData(d,0,0);return c};
+// n is 0 to 4 for the road wheels from the back, 5 for the front sprocket and 6 for the idler behind. Each has its own share of the hull's shadow
+const fixed=function*(n){const{ease,clamp,late,fbm}=Wreck.kit,S=n>4,k=WK,w=20*k,c=document.createElement('canvas');c.width=c.height=w;const q=c.getContext('2d'),d=q.createImageData(w,w),[deep,line]=[[.86,.6],[.86,.2],[.72,-2.6],[.84,-.4],[.80,-1.4],[.45,-4.2],[.90,1.5]][n],L=[.60,-.50,.62];
+ for(let j=0,i=0;j<w;j++){if(late())yield;for(let m=0;m<w;m++,i++){const x=(m+.5)/k-10,y=(j+.5)/k-10,r=Math.hypot(x,y),M=S?7.1:7.5;if(r>M+.1)continue;const g=(section(r+.06,S)-section(r-.06,S))/.12*.85,l=1/Math.hypot(g,1);let v=Math.max(0,(-g*x/(r||1)*L[0]-g*y/(r||1)*L[1]+L[2])*l)/L[2];
+   // The lip of the tyre keeps the sun off the near part of the disc
+   if(!S){const u=Math.hypot(x+.9*L[0],y+.9*L[1]),z=Math.hypot(x+1.3*L[0],y+1.3*L[1]);if(r<5.2&&z>5.2)v*=1-.55*clamp((z-5.2)/.5,0,1);if(r>2.55&&r<5.2&&Math.hypot(x+1.25*.77,y-1.25*.64)<2.5)v*=.52}
+   v*=1-deep*ease((line-y+.22*x+(fbm(x*.3+n,1,2)-.5))/3.4);v*=1-.42*ease((y-4.2)/3.2);if(!S&&n<4)v*=1-.35*ease((x-4.6)/2.8);v*=.96;
+   const a=clamp((M-r)*k+.5,0,1);if(v<1)d.data.set([9,6,11,255*(1-v)*a],i*4);else d.data.set([255,224,184,255*Math.min(.42,(v-1)*.40)*a],i*4)}}
+ q.putImageData(d,0,0);return c};
 const make=function*(){const{stencil,fbm,hash,ease,jag}=Wreck.kit,NAME=stencil('ART-0'),chip=(x,y,e)=>e<.75&&fbm(x*1.5,y*1.5,3)>.53+e*.16;
  // Bolts at even steps round the inside of an upright plate
  const bolts=(x,y,x0,y0,x1,y1,m=.95,step=2.6,r=.36)=>{let b=9;const nx=Math.max(1,Math.round((x1-x0-2*m)/step)),ny=Math.max(1,Math.round((y1-y0-2*m)/step)),sx=(x1-x0-2*m)/nx,sy=(y1-y0-2*m)/ny,i=Math.max(0,Math.min(nx,Math.round((x-x0-m)/sx))),j=Math.max(0,Math.min(ny,Math.round((y-y0-m)/sy)));
@@ -72,12 +120,10 @@ const make=function*(){const{stencil,fbm,hash,ease,jag}=Wreck.kit,NAME=stencil('
    if(k===0&&f===0&&x>32&&x<41&&y<-1.6&&y>-2.9&&Math.abs((x+900)%1.6-.8)<.13){k=6;al=2}
    return put(o,z+2,al,k,e)}
   if(x>10&&x<41&&y>=3&&y<6){const e=Math.min(x-10,41-x,6-y);return put(o,Math.sqrt(Math.max(0,2.3-Math.pow(y-4.6,2)))-.2+(Math.abs(x-40)<.8?.4:0),.85,1,e)}return false});
- const wheel=yield*bake(20,20,-10,-10,(x,y,o)=>{const r=Math.hypot(x,y),t=Math.atan2(y,x);if(r>7.6)return false;if(r>5.55)return put(o,1.5+Math.sqrt(Math.max(0,1.1-Math.pow(r-6.55,2)))*1.1,1.9,6,7.6-r);
-  const ring=(n,R,s)=>{const a=(Math.round(t/TAU*n-s)+s)*TAU/n;return Math.hypot(x-Math.cos(a)*R,y-Math.sin(a)*R)};let z=r>4.9?1.9:r>2.1?.6+Math.abs(r-3.5)*.12:r>1.2?1.7:2.4,k=0,al=1;const h=ring(6,3.5,.5);if(h<.72){z=-2;k=6}const b=ring(8,5.2,0);if(b<.26)z+=.35;const c=ring(6,1.65,0);if(c<.27)z+=.4;if(r<1.2){k=1;al=1.1}else if(k===0&&fbm(x*.9,y*.9+r,3)>.62){k=1;al=.95}return put(o,z,al,k,9)},1,12);
- const sprk=yield*bake(20,20,-10,-10,(x,y,o)=>{const r=Math.hypot(x,y),t=Math.atan2(y,x),p=Math.abs((t/TAU*13+13)%1-.5)*2;const R=5.4+1.9*ease((p-.35)/.3);if(r>R)return false;const a=Math.round(t/TAU*5)*TAU/5,h=Math.hypot(x-Math.cos(a)*3,y-Math.sin(a)*3);if(r>4.7)return put(o,.5,.85,1,R-r);if(h<.95)return put(o,-2,1,6,9);if(r<1.5)return put(o,r<.8?2.6:2,1,1,9);return put(o,1.2+(r>4.2?.5:0),1,0,9)},1,12);
+ const wheel=[],sprk=[],cover=[];for(let n=0;n<5;n++)wheel.push(yield*rolling(n,false));for(let n=0;n<2;n++)sprk.push(yield*rolling(n,true));for(let n=0;n<7;n++)cover.push(yield*fixed(n));
  // One link of the track, in four states of wear, as it lies on the ground and as it runs over the top
- const links=[];for(let n=0;n<8;n++)links.push(yield*bake(5.4,4.4,-2.7,-2.5,(x,y,o)=>{const e=inP(rc(-1.95,-1.2,1.75,1.05),x,y),pad=inP(rc(-.75,-2.3,.75,-1.0),x,y);if(e>0)return put(o,1.6-Math.max(0,.3-e)*2+(Math.abs(x)<.25?-.5:0)+(Math.abs(Math.abs(x)-1.2)<.2&&Math.abs(y)<.3?.3:0),.78+.5*fbm(x*.8+n*9,y*.8,3),fbm(x*.7+n*7,y*.7+5,3)>.56?4:1,e);if(pad>0)return put(o,1,.62,1,pad);const f=inP(rc(-2.5,-.75,2.5,.6),x,y);return f>0?put(o,.3,1.6,6,f):false},n>3?0:1,12));
- return{hull,tur,gun,wheel,sprk,links}};
+ const links=[];for(let n=0;n<8;n++)links.push(yield*bake(5.4,4.4,-2.7,-2.5,(x,y,o)=>{const e=inP(rc(-1.95,-1.2,1.75,1.05),x,y),pad=inP(rc(-.75,-2.3,.75,-1.0),x,y);if(e>0)return put(o,1.6-Math.max(0,.3-e)*2+(Math.abs(x)<.25?-.5:0)+(Math.abs(Math.abs(x)-1.2)<.2&&Math.abs(y)<.3?.3:0),.78+.5*fbm(x*.8+n*9,y*.8,3),fbm(x*.7+n*7,y*.7+5,3)>.56?4:1,e);if(pad>0&&n%4!==2)return put(o,1,.62,1,pad);const f=inP(rc(-2.5,-.75,2.5,.6),x,y);return f>0?put(o,.3,1.6,6,f):false},1,12,n>3?1.06:1.16));
+ return{hull,tur,gun,wheel,sprk,cover,links}};
 // Everything else of ours. Small, so each is made the first time it is wanted or soon after the carriage is done
 const things=function*(){const{hash,fbm,ease,stencil,jag}=Wreck.kit,T={},put=(o,z,a,k,e)=>{o[0]=z;o[1]=a;o[2]=k;o[3]=e;return true},chip=(x,y,e,w=.75)=>e<w&&fbm(x*1.3,y*1.3,3)>.50+e*.16,N3=stencil('03'),hy=Math.hypot,ab=Math.abs;
  const add=function*(n,w,h,ox,oy,at,k,d=1.10){T[n]={c:yield*bake(w,h,ox,oy,at,0,k||K,d),w,h,ox,oy}};

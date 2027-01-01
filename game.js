@@ -2,7 +2,7 @@
 {
 // ---------- Setup ----------
 // World units are pixels. The ground is y = 0 and up is negative. Time runs in fixed steps of 1/60 s.
-const VERSION='0.5.0'; // Goes up by 0.0.1 with every release
+const VERSION='0.5.1'; // Goes up by 0.0.1 with every release
 window.ART0V='?v='+VERSION;
 // Browsers keep old files. Every address carries the version, and the title page asks the site which version is newest. If this one is older it goes and gets it,
 // only ever from the title page. Just after a release the site can name the new version and still send the old page, so it looks at the page first, and if that
