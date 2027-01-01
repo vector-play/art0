@@ -57,6 +57,7 @@ button:hover{background:#ffffff33}button:focus-visible{outline:3px solid #a99bff
 #setting{display:flex;padding:3px;border-radius:12px;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:var(--edge);pointer-events:auto}#setting button{background:none;min-height:36px;padding:0 20px;font-size:13px;border-radius:9px;color:var(--dim)}#setting button[aria-pressed=true]{background:#ffffff2e;color:#fff}
 /* ---- things that are said ---- */
 #say{position:fixed;left:50%;transform:translateX(-50%);top:68px;max-width:min(480px,calc(100% - 32px));width:max-content;text-align:center;border-radius:16px;padding:11px 20px;font-weight:500;font-size:15px;line-height:1.35;pointer-events:none;transition:opacity .3s}#say.film{top:auto;bottom:calc(3.5vh - 13px);padding:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font-size:19px;text-shadow:0 1px 3px #000,0 0 12px #000}#say.film.sung{white-space:nowrap;max-width:none;font-size:min(14px,3.3vw);font-weight:400;color:#a8a1b0;text-shadow:0 1px 2px #000}
+#home{position:fixed;left:max(12px,env(safe-area-inset-left,0px));top:max(10px,env(safe-area-inset-top,0px));width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;background:none;border:0;color:#fff;opacity:.34;transition:opacity .2s;touch-action:manipulation}#home[hidden]{display:none}#home::before{content:'';position:absolute;inset:6px;border-radius:50%;background:var(--glass);box-shadow:var(--edge);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}#home svg{position:relative;width:16px;height:16px}#home .t{display:none}#home:hover,#home:focus-visible,#home:active{opacity:1}
 #skip{position:fixed;right:14px;top:max(6px,calc(3.5vh - 20px));border-radius:22px;padding:8px 18px}
 #tip{position:fixed;left:0;top:0;width:max-content;max-width:min(244px,calc(100% - 20px));border-radius:14px;padding:11px 14px 12px;pointer-events:none;display:grid;gap:3px;font-size:13px;line-height:1.35;background:var(--sheet)}#tip b{font-size:15px;font-weight:600;line-height:1.2}#tip em{font-style:normal;font-weight:600;display:flex;align-items:center;gap:8px;margin-top:5px}#tip em svg{width:24px;height:24px;padding:5px;border-radius:7px;background:#ffffff26}
 /* ---- sheets ---- */
@@ -143,20 +144,21 @@ body.onCairn,body.onCairn canvas,body.onCairn #card{cursor:pointer}
 <div id="term" hidden><section aria-label="ELIZA"><button id="hangup" aria-label="Close ELIZA">&#215;</button><div id="roll" role="log"></div><form id="asking"><span>&gt;</span><input id="line" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="120" aria-label="Type to ELIZA"></form><div id="chips"></div></section></div>
 <div id="tip" role="status" hidden></div>
 <button id="skip" hidden>Skip opening</button>
+<button id="home" hidden>Title page</button>
 <div id="card" class="title"><div><h1>Loading the planet</h1></div></div>
-<script src="matter.min.js?v=0.5.9"></script>
-<script src="stars.js?v=0.5.9"></script>
-<script src="constellations.js?v=0.5.9"></script>
-<script src="paint.js?v=0.5.9"></script>
-<script src="hard.js?v=0.5.9"></script>
-<script src="cairns.js?v=0.5.9"></script>
-<script src="ship.js?v=0.5.9"></script>
-<script src="wreck.js?v=0.5.9"></script>
-<script src="carriage.js?v=0.5.9"></script>
-<script src="names.js?v=0.5.9"></script>
-<script src="volcano.js?v=0.5.9"></script>
-<script src="song.js?v=0.5.9"></script>
-<script src="planetarium.js?v=0.5.9"></script>
-<script src="eliza.js?v=0.5.9"></script>
-<script src="game.js?v=0.5.9"></script>
+<script src="matter.min.js?v=0.5.10"></script>
+<script src="stars.js?v=0.5.10"></script>
+<script src="constellations.js?v=0.5.10"></script>
+<script src="paint.js?v=0.5.10"></script>
+<script src="hard.js?v=0.5.10"></script>
+<script src="cairns.js?v=0.5.10"></script>
+<script src="ship.js?v=0.5.10"></script>
+<script src="wreck.js?v=0.5.10"></script>
+<script src="carriage.js?v=0.5.10"></script>
+<script src="names.js?v=0.5.10"></script>
+<script src="volcano.js?v=0.5.10"></script>
+<script src="song.js?v=0.5.10"></script>
+<script src="planetarium.js?v=0.5.10"></script>
+<script src="eliza.js?v=0.5.10"></script>
+<script src="game.js?v=0.5.10"></script>
 </body></html>

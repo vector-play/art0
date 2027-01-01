@@ -4,7 +4,7 @@
 
 # ART-0
 
-Version 0.5.9. The number goes up by 0.0.1 with every release and is set at the top of `game.js`.
+Version 0.5.10. The number goes up by 0.0.1 with every release and is set at the top of `game.js`.
 
 You are set down on a moon called Tor in a small white gun carriage. The Cairns, who live there and are made of stone, see you, panic, and bury you under boulders. ART-0 is a browser artillery game by David M. Berry about digging yourself out of that misunderstanding. You have plenty of ways to break rock and no reason to hurt anyone. The aim is first contact.
 
@@ -62,7 +62,7 @@ They also sing. Each song is a few notes at different heights, and you answer by
 | <img src="docs/images/rock-sand.jpg" alt="Sandstone" width="160"> | <img src="docs/images/rock-ice.jpg" alt="Frostrock" width="160"> | <img src="docs/images/rock-glass.jpg" alt="Glassrock" width="160"> | <img src="docs/images/rock-iron.jpg" alt="Ironstone" width="160"> | <img src="docs/images/rock-fire.jpg" alt="Firestone" width="160"> |
 | The common rock of Tor. The right tool depends on its size | Melts at any size, and floats | Light passes through it, but one shock wave shatters it | Shells skid off, so burst it from inside | Full of gas. Drill it before anything hot comes near |
 
-Point at a rock to see what it is and which tool suits it. The probe goes further, and shows what a rock is made of, what it weighs and what it is holding up. Some rocks glint. They hold crystals that recharge you, which careful tools set free and blasts shatter.
+Point at a rock to see what it is and which tool suits it. The probe goes further, and shows what a rock is made of, what it weighs and what it is holding up. Some rocks have dull gold seams. They hold crystals that recharge you, which careful tools set free and blasts shatter.
 
 <img src="docs/images/probe.jpg" alt="The probe reading a sandstone boulder, with its minerals, hardness and weight, and a warning that it is holding up two others" width="70%">
 
@@ -121,7 +121,7 @@ It is a static site with no build step. Download the repository and serve the fo
 - `cairns.js` draws the Cairns. Their design is by Hedda the Amazing
 - `volcano.js` draws the two volcanoes and keeps the time of their eruptions
 - `song.js` holds Bach's Prelude in C, BWV 846, as notes, and the sounds that play it
-- `song.mp3` is the ending, laid down ahead of time from those notes, and `hall.mp3` holds two echoes that the singing in the game is played through. `rocks.mp3` holds the sounds of stones landing, breaking and falling into water, `cable.mp3` the cables that lower ART-0 and the bump as it lands, `belt.mp3` the wind round a thrown stone and the thump when it comes down, and `machines.mp3` what ART-0 and its tools sound like
+- `song.mp3` is the ending, laid down ahead of time from those notes, and `hall.mp3` holds two echoes that the singing in the game is played through. `rocks.mp3` holds the sounds of stones landing, breaking and falling into water, `landing.mp3` the ship coming down, the winch that lowers ART-0, the thud as it lands and the ship leaving, `belt.mp3` the wind round a thrown stone and the thump when it comes down, and `machines.mp3` what ART-0 and its tools sound like
 - `names.js` holds the names of the stone people and their worlds, in one place
 - `constellations.js` holds the names and figures of the constellations, which are easy to change
 - `ship.js` draws the ship that sets you down

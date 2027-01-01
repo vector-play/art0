@@ -13,23 +13,24 @@ const tile=document.createElement('canvas');tile.width=tile.height=256;{const q=
 
 const cv=document.createElement('canvas');let gl=null,U={},ok=false,lights=[];
 const VS='attribute vec2 a;uniform vec4 box;uniform vec3 V;uniform vec2 res;varying vec2 p;void main(){p=mix(box.xy,box.zw,a);vec2 s=p*V.x+V.yz;gl_Position=vec4(s.x/res.x*2.-1.,1.-s.y/res.y*2.,0,1);}';
-const FS=`precision highp float;varying vec2 p;uniform vec2 P[28];uniform int n;uniform vec3 C;uniform vec4 S;uniform vec3 V,tint,kdir,kcol,mdir,mcol;uniform vec4 glow,haze;uniform int mat;uniform vec2 E;uniform sampler2D T;uniform vec4 L[8];uniform vec3 K[8];
+const FS=`precision highp float;varying vec2 p;uniform vec2 P[28];uniform int n;uniform vec3 C;uniform vec4 S;uniform vec3 V,tint,kdir,kcol,mdir,mcol;uniform vec4 glow,haze;uniform int mat;uniform vec2 E;uniform sampler2D T;uniform vec4 L[8];uniform vec3 K[8];uniform vec4 G[18];uniform vec2 Gw[18];uniform vec4 gold;uniform int gn;
 // S is rounding, size, seed, edge roughness. C is centre and angle.
 void main(){vec2 o=p-C.xy;float ca=cos(C.z),sa=sin(C.z);vec2 l=vec2(o.x*ca+o.y*sa,-o.x*sa+o.y*ca)*(mat==7?2.1:1.)+S.z*311.;
  vec4 big=texture2D(T,l/900.),mid=texture2D(T,l/330.+big.ab*.06),fine=texture2D(T,l.yx/118.);
- vec2 q=p+(mid.rg-.5)*S.w*2.2+(fine.rg-.5)*S.w*.8;
+ // The outline is worn by smooth noise. The slope channels are too fine for it and made it crinkle from pixel to pixel
+ vec2 q=p;float soft=texture2D(T,l/210.+.3,1.).b,chip=(mid.a-.5)*1.5+(soft-.5)*1.3+max(0.,soft-.60)*3.2;
  float d=1e9;vec2 g=vec2(0);float s=1.;vec2 b=P[0];for(int i=0;i<28;i++)if(i==n-1)b=P[i];
  for(int i=0;i<28;i++){if(i>=n)break;vec2 a=P[i],e=b-a,w=q-a;vec2 r=w-e*clamp(dot(w,e)/dot(e,e),0.,1.);float m=dot(r,r);if(m<d){d=m;g=r;}
   bvec3 c=bvec3(q.y>=a.y,q.y<b.y,e.x*w.y>e.y*w.x);if(all(c)||all(not(c)))s=-s;b=a;}
- d=sqrt(d);g=d>1e-4?g/d*s:vec2(0);d=d*s-S.x;float aa=.9/V.x,A=1.-smoothstep(-aa,aa,d);if(A<.004)discard;
+ d=sqrt(d);g=d>1e-4?g/d*s:vec2(0);d=d*s-S.x+chip*S.w;float aa=1./V.x,A=1.-smoothstep(-aa,aa,d);if(A<.004)discard;
  float dep=clamp(-d/(S.y*.62),0.,1.),t=pow(1.-dep,1.7);vec2 bm=(mid.rg-.5)*1.5+(fine.rg-.5)*1.15;bm=vec2(bm.x*ca-bm.y*sa,bm.x*sa+bm.y*ca);
- bool hard=mat!=1&&mat!=2;vec3 al;float h=mid.b*.65+fine.b*.35;float cut=1.;vec3 fn=vec3(0.,0.,1.);
+ bool hard=mat!=1&&mat!=2;vec3 al;float h=mid.b*.65+fine.b*.35,zf=0.;float cut=1.;vec3 fn=vec3(0.,0.,1.);
  // Broken rock. The face is the nearest of thirteen planes, so light falls in hard facets with worn arrises
- if(hard){vec2 lp=(l-S.z*311.)/E/(mat==7?2.1:1.)+(mid.rg-.5)*.30+(fine.rg-.5)*.06;float z1=9.,z2=9.;vec3 n2=fn;for(int i=0;i<13;i++){float k=float(i);vec3 r=fract(sin(vec3(k*12.99+S.z*78.2,k*39.35+S.z*27.1,k*7.73+S.z*161.))*4375.85);float az=(k+r.x*.9)*2.4,ti=i<3?.12+.3*r.y:.5+.72*r.y;vec3 m=vec3(cos(az)*sin(ti),sin(az)*sin(ti),cos(ti));float z=((i<3?.62:.70)+.26*r.z-dot(m.xy,lp))/m.z;if(z<z1){z2=z1;n2=fn;z1=z;fn=m;}else if(z<z2){z2=z;n2=m;}}
-  float e=smoothstep(0.,.13,z2-z1);fn=normalize(mix(fn+n2,fn*2.,.5+.5*e));cut=e;fn.xy=vec2(fn.x*ca-fn.y*sa,fn.x*sa+fn.y*ca);}float rough=1.;vec3 em=vec3(0);
+ if(hard){vec2 lp=(l-S.z*311.)/E/(mat==7?2.1:1.)+(vec2(mid.a,soft)-.5)*.16;float z1=9.,z2=9.;vec3 n2=fn;for(int i=0;i<13;i++){float k=float(i);vec3 r=fract(sin(vec3(k*12.99+S.z*78.2,k*39.35+S.z*27.1,k*7.73+S.z*161.))*4375.85);float az=(k+r.x*.9)*2.4,ti=i<3?.12+.3*r.y:.5+.72*r.y;vec3 m=vec3(cos(az)*sin(ti),sin(az)*sin(ti),cos(ti));float z=((i<3?.62:.70)+.26*r.z-dot(m.xy,lp))/m.z;if(z<z1){z2=z1;n2=fn;z1=z;fn=m;}else if(z<z2){z2=z;n2=m;}}
+  float w=(z2-z1)/max(.15,length(fn.xy/fn.z-n2.xy/n2.z))*min(E.x,E.y),e=smoothstep(0.,max(1.5/V.x,(min(S.y*.05,1.9)+.4)*(.35+1.3*soft)),w);fn=normalize(mix(fn+n2,fn*2.,e));cut=smoothstep(0.,max(2./V.x,S.y*.11*soft),w+max(0.,.52-mid.a)*S.y*.5);zf=z1;fn.xy=vec2(fn.x*ca-fn.y*sa,fn.x*sa+fn.y*ca);}float rough=1.;vec3 em=vec3(0);
  if(mat==0||mat==7){vec4 lam=texture2D(T,vec2(l.x/1500.,l.y/170.)+mid.ab*.012),grit=texture2D(T,mat2(.80,.60,-.60,.80)*l/61.+mid.ab*.09);float bed=lam.b*.6+lam.a*.4;
   al=mix(vec3(.20,.145,.105),vec3(.62,.475,.34),smoothstep(.28,.74,h*.45+bed*.55));al=mix(al,vec3(.36,.20,.125),smoothstep(.52,.72,big.b)*.55);al=mix(al,vec3(.52,.48,.42),smoothstep(.60,.78,lam.a)*.45);al*=.72+.56*grit.b;
-  float cr=smoothstep(.016,.002,abs(big.a-.5+(fine.b-.5)*.05))*smoothstep(.45,.6,mid.a);al*=1.-.72*cr;al=mix(al*1.22,al,cut);bm=bm*.42+(grit.rg-.5)*.42+vec2(0.,(lam.g-.5)*.4);
+  float cr=smoothstep(.016,.002,abs(big.a-.5+(fine.b-.5)*.05))*smoothstep(.45,.6,mid.a);al*=1.-.72*cr;al=mix(al*1.14,al,cut);bm=bm*.42+(grit.rg-.5)*.42+vec2(0.,(lam.g-.5)*.4);
   // A Tor is crazed all over, with copper green in a few of the cracks. The cracks light when it sings
   // The Cairns are a mauve-grey stone, finer in the grain than the boulders. Their carvings are cut afterwards
   if(mat==7){float v=dot(al,vec3(.36,.40,.24));al=mix(vec3(v),al,.16)*vec3(1.08,.975,1.07);al=al*.86+.030;vec4 c1=texture2D(T,l/340.+mid.ab*.05+fine.rg*.03);al*=1.-.5*smoothstep(.014,.002,abs(c1.a-.5))*smoothstep(.48,.62,mid.b);bm*=.85;}}
@@ -40,13 +41,21 @@ void main(){vec2 o=p-C.xy;float ca=cos(C.z),sa=sin(C.z);vec2 l=vec2(o.x*ca+o.y*s
  else if(mat==6){al=mix(vec3(.06,.05,.05),vec3(.27,.22,.20),h);float v=smoothstep(.055,.0,abs(big.b-.5))+smoothstep(.03,0.,abs(mid.b-.52))*.6;em=vec3(1.7,.46,.07)*v*(.65+.35*sin(big.a*30.+S.z*60.));}
  else if(mat==8){vec2 ve=texture2D(T,l/46.).ba;float hole=smoothstep(.66,.74,ve.x);al=mix(vec3(.035,.037,.044),vec3(.155,.155,.17),h);al*=1.-.7*hole;al=mix(al*1.5,al,cut);bm=bm*.8+(ve-.5)*.5;rough=.45;float ck=smoothstep(.03,.0,abs(mid.a-.5+(fine.b-.5)*.1));al*=1.-.6*ck;float w=clamp(glow.a/1.7,0.,1.),m=mid.b*.5+fine.b*.5,op=max(smoothstep(.80-w*.5,.92-w*.5,m),ck*smoothstep(.0,.3,w));em=mix(vec3(.85,.10,.015),vec3(2.3,.95,.20),smoothstep(.40,.72,m)*w)*op*(.25+.85*w);}
  else{al=mix(vec3(.055,.075,.075),vec3(.30,.36,.34),smoothstep(.2,.9,h));al=mix(al,vec3(.62,.62,.55),smoothstep(.79,.86,mid.b)*.5);bm*=.42;t=pow(1.-dep,1.25)*1.25;rough=.35;}
- al*=tint;vec3 N;float ao;if(hard){float rim=pow(1.-clamp(dep*3.2,0.,1.),2.);N=normalize(vec3(fn.xy*1.05+g*rim*.9+bm*.85,fn.z));ao=mix(.72,1.,smoothstep(0.,.07,dep))*mix(.70,1.08,h)*mix(1.,.50,smoothstep(.05,.95,N.y));}
+ al*=tint;
+ // Seams of gold, for a stone with a crystal in it. They are laid over the height of the faces, so they bend where two faces meet
+ float gm=0.,gh=0.;vec2 gg=vec2(0.);if(gn>0){vec2 u=vec2(o.x*ca+o.y*sa,-o.x*sa+o.y*ca)+vec2(.16,-.13)*zf*min(E.x,E.y)+(vec2(mid.a,texture2D(T,l/210.+.3,1.).b)-.5)*S.y*.17;float gd=1e9,gr=1e9;
+  for(int i=0;i<18;i++){if(i>=gn)break;vec2 e=G[i].zw-G[i].xy,w=u-G[i].xy;float k=clamp(dot(w,e)/dot(e,e),0.,1.);vec2 v=w-e*k;float q=length(v),x=q-mix(Gw[i].x,Gw[i].y,k)*(.25+1.5*fine.b);if(x<gd){gd=x;gg=v/max(q,.001);}gr=min(gr,q);}
+  float px=.8/V.x;gm=1.-smoothstep(-px,px,gd-px*.5);gh=exp(-gr*gr/(S.y*S.y*.012));gg=vec2(gg.x*ca-gg.y*sa,gg.x*sa+gg.y*ca);}
+ vec3 N;float ao;if(hard){float rim=1.-smoothstep(0.,.20,dep);rim*=rim;N=normalize(vec3(fn.xy*1.05+vec2(g.x,min(g.y,0.))*rim*.55+bm*.85,fn.z));ao=mix(.70,1.08,h)*mix(1.,mat==7?.50:.72,smoothstep(.05,.95,N.y));}
  else{N=normalize(vec3(g*t*1.55+bm,1.));ao=mix(.3,1.,smoothstep(0.,.3,dep))*mix(.72,1.06,h);}
+ if(gm>0.){al=mix(al,gold.rgb*(.55+.65*fine.b),gm);N=normalize(mix(N,vec3(fn.xy*.8+gg*.55,fn.z),gm));ao=mix(ao,1.,gm);rough=mix(rough,.35,gm);}
  vec3 key=kdir,vio=normalize(vec3(-.85,-.25,.3));
  float kd=max(0.,dot(N,key));vec3 c=al*(vec3(.10,.085,.125)+kcol*kd+mcol*max(0.,dot(N,mdir))+vec3(.46,.38,1.05)*max(0.,dot(N,vio))*.85)*ao;
  float sp=pow(max(0.,dot(N,normalize(key+vec3(0,0,1)))),mix(46.,10.,rough));c+=(kcol*sp+mcol*pow(max(0.,dot(N,normalize(mdir+vec3(0,0,1)))),mix(46.,10.,rough)))*mix(.26,.03,rough);
  for(int i=0;i<8;i++){if(L[i].w<=0.)continue;vec3 D=vec3(L[i].xy-p,L[i].z);float r=length(D);float f=clamp(1.-r/L[i].w,0.,1.);c+=(al*.9+.03)*K[i]*max(0.,dot(N,D/r))*f*f*ao*2.;}
+ if(gn>0)c+=gold.rgb*gold.a*(gm*(.07+.14*pow(max(0.,dot(N,normalize(key+vec3(0.,0.,1.)))),9.))+gh*.012);
  c+=em;c+=(mat==7?.12:mat==8?.10:1.)*glow.rgb*glow.a*(.10+pow(1.-dep,3.)*1.1);
+ if(hard&&mat!=7)c+=al*vec3(.20,.135,.118)*smoothstep(-.1,.9,N.y);
  c=mix(c,haze.rgb,haze.a);c=c/(c*.55+.75)*1.2;gl_FragColor=vec4(c*A,A);}`;
 // The sky. Each pixel looks along a real direction, so the heavens turn as a sphere about the pole.
 const QV='attribute vec2 a;varying vec2 s;uniform vec2 res;void main(){s=a*res;gl_Position=vec4(a*2.-1.,0,1);}';
@@ -100,7 +109,7 @@ const start=()=>{try{gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:tru
  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.bindAttribLocation(pr,0,'a');gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw gl.getProgramInfoLog(pr);main=pr;extra(sh);gl.useProgram(pr);quadB=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quadB);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,N,N,0,gl.RGBA,gl.UNSIGNED_BYTE,tex);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
- for(const k of['box','V','res','n','C','S','tint','glow','haze','mat','kdir','kcol','mdir','mcol','E'])U[k]=gl.getUniformLocation(pr,k);for(const k of['P','L','K'])U[k]=gl.getUniformLocation(pr,k+'[0]');
+ for(const k of['box','V','res','n','C','S','tint','glow','haze','mat','kdir','kcol','mdir','mcol','E','gold','gn'])U[k]=gl.getUniformLocation(pr,k);for(const k of['P','L','K','G','Gw'])U[k]=gl.getUniformLocation(pr,k+'[0]');
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);ok=true}catch(e){console.warn('Plain drawing in use',e);ok=false}};
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=false});cv.addEventListener('webglcontextrestored',start);start();
 const buf=new Float32Array(56),NO=[0,0,0,0];let W=1,Hh=1,view=[1,0,0],K=[[.6,-.68,.42],[1.75,1.32,.9],[0,-1,0],[0,0,0]];
@@ -119,5 +128,5 @@ return{get ok(){return ok},cv,tile,
  stone(v,o){if(!ok)return;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const k=1-(o.round||0),n=Math.min(28,v.length),c=o.c;let ex=1,ey=1;const qa=Math.cos(o.a||0),qb=Math.sin(o.a||0);for(let i=0;i<n;i++){const dx=v[i].x-c.x,dy=v[i].y-c.y;ex=Math.max(ex,Math.abs(dx*qa+dy*qb));ey=Math.max(ey,Math.abs(dy*qa-dx*qb));const X=c.x+(v[i].x-c.x)*k,Y=c.y+(v[i].y-c.y)*k;buf[i*2]=X;buf[i*2+1]=Y;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}
   const R=(o.round||0)*o.r,m=R+(o.rough||0)*2+2;x0-=m;y0-=m;x1+=m;y1+=m;const[s,ox,oy]=view;if(x1*s+ox<0||x0*s+ox>W||y1*s+oy<0||y0*s+oy>Hh)return;
   x0=Math.max(x0,-ox/s);x1=Math.min(x1,(W-ox)/s);y0=Math.max(y0,-oy/s);y1=Math.min(y1,(Hh-oy)/s);
-  gl.uniform4f(U.box,x0,y0,x1,y1);gl.uniform2fv(U.P,buf);gl.uniform1i(U.n,n);gl.uniform3f(U.C,c.x,c.y,o.a||0);gl.uniform2f(U.E,ex,ey);gl.uniform4f(U.S,R,o.r,o.seed||0,o.rough||0);gl.uniform3fv(U.tint,o.tint||[1,1,1]);gl.uniform4fv(U.glow,o.glow||NO);gl.uniform4fv(U.haze,o.haze||NO);gl.uniform1i(U.mat,o.mat||0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}};
+  gl.uniform4f(U.box,x0,y0,x1,y1);gl.uniform2fv(U.P,buf);gl.uniform1i(U.n,n);gl.uniform3f(U.C,c.x,c.y,o.a||0);gl.uniform2f(U.E,ex,ey);gl.uniform4f(U.S,R,o.r,o.seed||0,o.rough||0);gl.uniform3fv(U.tint,o.tint||[1,1,1]);gl.uniform4fv(U.glow,o.glow||NO);gl.uniform4fv(U.haze,o.haze||NO);gl.uniform1i(U.mat,o.mat||0);const sm=o.seam;gl.uniform1i(U.gn,sm?sm.n:0);if(sm){gl.uniform4fv(U.G,sm.g);gl.uniform2fv(U.Gw,sm.w);gl.uniform4fv(U.gold,sm.c)}gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}};
 })();
