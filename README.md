@@ -4,7 +4,7 @@
 
 # ART-0
 
-Version 0.5.1. The number goes up by 0.0.1 with every release and is set at the top of `game.js`.
+Version 0.5.2. The number goes up by 0.0.1 with every release and is set at the top of `game.js`.
 
 You are set down on a moon called Tor in a small white gun carriage. The Cairns, who live there and are made of stone, see you, panic, and bury you under boulders. ART-0 is a browser artillery game by David M. Berry about digging yourself out of that misunderstanding. You have plenty of ways to break rock and no reason to hurt anyone. The aim is first contact.
 
@@ -121,7 +121,7 @@ It is a static site with no build step. Download the repository and serve the fo
 - `cairns.js` draws the Cairns. Their design is by Hedda the Amazing
 - `volcano.js` draws the two volcanoes and keeps the time of their eruptions
 - `song.js` holds Bach's Prelude in C, BWV 846, as notes, and the sounds that play it
-- `song.mp3` is the ending, laid down ahead of time from those notes, and `hall.mp3` holds two echoes that the singing in the game is played through. `rocks.mp3` holds the sounds of stones landing, breaking and falling into water, and `cable.mp3` the cables that lower ART-0 and the bump as it lands
+- `song.mp3` is the ending, laid down ahead of time from those notes, and `hall.mp3` holds two echoes that the singing in the game is played through. `rocks.mp3` holds the sounds of stones landing, breaking and falling into water, `cable.mp3` the cables that lower ART-0 and the bump as it lands, `belt.mp3` the wind round a thrown stone and the thump when it comes down, and `machines.mp3` what ART-0 and its tools sound like
 - `names.js` holds the names of the stone people and their worlds, in one place
 - `constellations.js` holds the names and figures of the constellations, which are easy to change
 - `ship.js` draws the ship that sets you down

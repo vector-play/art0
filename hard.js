@@ -32,25 +32,26 @@ const steady=(g,box,f,own)=>{const m=g.getTransform(),k=Math.hypot(m.a,m.b),n=k<
  for(let i=n;i>1;i--,S/=2){q=pad(i-1,w*S/2,h*S/2);q.drawImage(pads[i],0,0,w*S,h*S,0,0,w*S/2,h*S/2)}
  g.save();g.setTransform(1,0,0,1,0,0);const z=n?2:1;g.drawImage(pads[z-1],0,0,w*z,h*z,x0,y0,w,h);g.restore()};
 // o holds x, y, tilt, a (gun angle), kick, roll, lamp (0 to 1), beacon (0 or 1), dim (0 to 1)
-let links=null,cover=null;const machine=(g,o)=>{const fine=Carriage.parts();if(!fine)return;if(hull!==fine.hull)({hull,tur,gun,wheel,sprk,cover,links}=fine);const up=o.up||0;g.save();g.globalAlpha*=Carriage.shown();g.translate(o.x,o.y);
+let links=null,cover=null,lens=null,mast=null;const machine=(g,o)=>{const fine=Carriage.parts();if(!fine)return;if(hull!==fine.hull)({hull,tur,gun,wheel,sprk,cover,links,lens,mast}=fine);const up=o.up||0;g.save();g.globalAlpha*=Carriage.shown();g.translate(o.x,o.y);
  if(up<300){g.save();g.globalAlpha*=1-up/300;g.scale(1,.09);const k=g.createRadialGradient(-6,8,20,-10,8,82);k.addColorStop(0,'#040203e0');k.addColorStop(.6,'#04020390');k.addColorStop(1,'#04020300');g.fillStyle=k;g.beginPath();g.arc(-10,8,82,0,TAU);g.fill();g.restore()}
  g.translate(0,-up);g.rotate(o.tilt||0);
  const a=o.a-(o.tilt||0),tx=Math.cos(a)*84,ty=-50+Math.sin(a)*84;steady(g,[Math.min(-68,tx-8),Math.min(-87,ty-8),Math.max(60,tx+8),4],g=>{
- // Aerial, slightly bowed
- g.strokeStyle='#1a1816';g.lineWidth=.9;g.beginPath();g.moveTo(-29.5,-45);g.quadraticCurveTo(-31,-66,-36,-84);g.stroke();g.strokeStyle='#8f8b7c';g.lineWidth=.3;g.stroke();
  g.save();g.translate(0,-50);g.rotate(a);if(Math.abs(a)>Math.PI/2)g.scale(1,-1);shrink(g,gun,-(o.kick||0)*9,-12,92,24);g.restore();
  shrink(g,tur,-30,-70,60,34);
- shrink(g,hull,-65,-80,130,84);
+ shrink(g,hull,-65,-80,130,84);shrink(g,mast,-42,-88,16,46);shrink(g,lens[(o.lamp??1)?1:0],44.5,-43.6,8,9);
  const r=o.roll||0;const put=(c,x,y,k,n)=>{g.save();g.translate(x,y);g.save();g.rotate(r/7.1+n*1.9);shrink(g,c,-10*k,-10*k,20*k,20*k);g.restore();shrink(g,cover[n],-10*k,-10*k,20*k,20*k);g.restore()};
  put(sprk[0],46,-16.5,1,5);put(sprk[1],-46,-16.5,1,6);for(let i=0;i<5;i++)put(wheel[i],-31+i*15.5,-10.4,.98,i);track(g,r);
  // Skirts hang over the upper run of the track
  g.save();g.beginPath();for(const[x0,x1]of[[-52,-31],[-30.4,-10],[11.6,32]])g.rect(x0-.3,-31.4,x1-x0+.6,13);g.clip();shrink(g,hull,-65,-80,130,84);g.restore();
  // In low light the whole machine is shaded, and the lamps drawn after it are not
  if(o.dim){g.globalCompositeOperation='source-atop';g.globalAlpha=o.dim;g.fillStyle='#0f0a14';g.fillRect(-200,-200,400,400)}},o.dim);
- // Lamp behind a wire guard
+ // The headlamp's light, and the one on the aerial
  const add=(X,Y,R,c,k)=>{g.save();g.globalCompositeOperation='lighter';g.globalAlpha=k;const q=g.createRadialGradient(X,Y,0,X,Y,R);q.addColorStop(0,c);q.addColorStop(.25,c+'55');q.addColorStop(1,c+'00');disc(g,X,Y,R,q);g.restore()};
- const L=o.lamp??1;disc(g,48.7,-36.4,2.1,L?'#fff3d8':'#4b473f');line(g,'#15130f',.45,[47.6,-38.6],[49.9,-34.2]);if(L){add(48.9,-36.4,15,'#ffdda0',.55*L);g.save();g.globalCompositeOperation='lighter';g.fillStyle=lin(g,49,0,210,0,'#ffe2a824','#ffe2a800');path(g,[[49,-37.6],[210,-62],[210,2],[49,-35.2]]);g.fill();g.restore()}
- disc(g,-36,-84,.9,o.beacon?'#ffd9a0':'#7a2c18');if(o.beacon)add(-36,-84,o.flare||9,'#ff9a50',.7);
+ const L=o.lamp??1;if(L){const X=49.2,Y=-39.1;g.save();g.globalCompositeOperation='lighter';g.globalAlpha*=L;shrink(g,lens[2],X,Y-42,168,84);
+  const q=g.createRadialGradient(X,Y,0,X,Y,17);q.addColorStop(0,'#ffdca070');q.addColorStop(.12,'#ffcf8c48');q.addColorStop(.35,'#ffc07a1c');q.addColorStop(.65,'#ffb87008');q.addColorStop(1,'#ffb87000');disc(g,X,Y,17,q);
+  // A few grains of dust cross the beam, slowly
+  const t=performance.now()/1000,f=g.globalAlpha;g.fillStyle='#ffe9c4';for(let i=0;i<16;i++){const u=(i*.6180+t*(.006+.004*(i%3)))%1,x=6+u*95,y=(((i*.7548)%1)*2-1)*(1.5+x*.075)+Math.sin(t*.35+i*2)*1.5;g.globalAlpha=f*.55*Math.sin(u*Math.PI)*(.6+.4*Math.sin(t*.8+i));g.beginPath();g.arc(X+x,Y+y,.13+.07*(i%3),0,TAU);g.fill()}g.restore()}
+ disc(g,-36,-84.3,.9,o.beacon?'#ffd9a0':'#6a2416');if(!o.beacon)disc(g,-36.25,-84.6,.28,'#b8644a');if(o.beacon)add(-36,-84,o.flare||9,'#ff9a50',.7);
  g.restore()};
 // The field. No glass and no highlight, only a thin disturbance that thickens near the ground and where rock leans on it
 const field=(g,o)=>{const{x,y,r,ground,power,hit=0,t=0}=o,low=power<=0,c=low?'#ff7a45':'#9d90e8';g.save();g.beginPath();g.rect(x-r-20,y-r-20,r*2+40,ground-(y-r-20));g.clip();g.globalCompositeOperation='lighter';
