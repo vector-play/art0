@@ -4,7 +4,7 @@
 
 # ART-0
 
-Version 0.5.11. The number goes up by 0.0.1 with every release and is set at the top of `game.js`.
+Version 0.5.12. The number goes up by 0.0.1 with every release and is set at the top of `game.js`.
 
 You are set down on a moon called Tor in a small white gun carriage. The Cairns, who live there and are made of stone, see you, panic, and bury you under boulders. ART-0 is a browser artillery game by David M. Berry about digging yourself out of that misunderstanding. You have plenty of ways to break rock and no reason to hurt anyone. The aim is first contact.
 
@@ -32,7 +32,7 @@ Each tool does something different to the pile.
 
 | Tool | What it does |
 | --- | --- |
-| Borer | Drills a clean channel and barely shakes the pile |
+| Borer | Drills a clean channel until it is spent, and barely shakes the pile |
 | Melter | A sweeping laser that melts small stones. Large boulders stop it |
 | Breaker | Shatters rock where it lands and shakes everything |
 | Mine | Burrows into a boulder, then bursts it from inside a moment later |
