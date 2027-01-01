@@ -2,7 +2,7 @@
 {
 // ---------- Setup ----------
 // World units are pixels. The ground is y = 0 and up is negative. Time runs in fixed steps of 1/60 s.
-const VERSION='0.5.13'; // Goes up by 0.0.1 with every release
+const VERSION='0.5.14'; // Goes up by 0.0.1 with every release
 window.ART0V='?v='+VERSION;
 // Browsers keep old files. Every address carries the version, and the title page asks the site which version is newest. If this one is older it goes and gets it,
 // only ever from the title page. Just after a release the site can name the new version and still send the old page, so it looks at the page first, and if that
@@ -805,7 +805,7 @@ const stepGems=()=>{gems=gems.filter(q=>{q.t+=DT;const dx=tank.x-q.x,dy=tank.y-3
   if(q.k==='field')field=Math.min(100,field+60);else if(q.k==='charge'){for(const w of WEAPONS)if(w.max)stock[w.id]=w.max}else{hull=Math.min(100,hull+30);if(jumps){jumps--;hudShow()}}
   say(GEMS[q.k].say,2.2);rings.push({x:tank.x,y:tank.y-35,r:130,t:0,l:.8,c:GEMS[q.k].c});[660,880,1320].forEach((f,i)=>tone(f*(1+i*.01),.5+i*.2,.07,'sine'));return false}
  q.v=Math.min(12,q.v+GRAV);if(q.v>0&&(q.y+10>=ledge(q.x)||hitAt(q.x,q.y+12)))q.v=0;else q.y+=q.v;return true})};
-const drawGems=()=>{for(const q of gems){const d=Math.hypot(tank.x-q.x,tank.y-30-q.y),b=hitAt(q.x,q.y+14);Crystals.draw(g,q,b||q.v===0?q.y+11:ledge(q.x),q.t>.5?clamp(1-(d-26)/(FIELD+20),0,1):0,calm?0:real,GEMS[q.k].c,b&&b.vertices,clamp((.75-cam.s)/.35,0,1))}}; // the star was here
+const drawGems=()=>{for(const q of gems){const d=Math.hypot(tank.x-q.x,tank.y-30-q.y),b=hitAt(q.x,q.y+14);Crystals.draw(g,q,b||q.v===0?q.y+11:ledge(q.x),q.t>.5?clamp(1-(d-26)/(FIELD+20),0,1):0,calm?0:real,b&&b.vertices,rocks.filter(r=>r.bounds.min.x<q.x+30&&r.bounds.max.x>q.x-30&&r.bounds.min.y<q.y+35&&r.bounds.max.y>q.y-25).map(r=>r.vertices),clamp((.75-cam.s)/.35,0,1))}}; // the star was here
 // Seed crystals through the rocks. The choice follows the level's own random numbers
 const seedGems=(n,ok)=>{const L=live().filter(b=>b.area>2600&&b.kind!=='iron'&&b.kind!=='fire'&&ok(b));for(let i=0;i<n&&L.length;i++)L.splice(R()*L.length|0,1)[0].gem=GK[i%3]};
 
@@ -1030,8 +1030,9 @@ const seamOf=b=>{let m=seamed.get(b);if(m&&m.k===b.gem&&m.a===b.area)return m;co
  const th=Math.atan2(B[1]-hub[1],B[0]-hub[0]),ta=Math.atan2(A[1]-hub[1],A[0]-hub[0]),turn=d=>((d%TAU)+TAU)%TAU,gap=turn(ta-th);for(const[p,a]of[[M[3],th+gap*(.4+o()*.2)],[M[o()<.5?2:4],th-(TAU-gap)*(.4+o()*.2)]]){const e=out(a),q=[0,1].map(k=>p[k]+(e[k]-p[k])*(.45+o()*.1)),j=(o()-.5)*.3,x=e[0]-p[0],y=e[1]-p[1];q[0]-=y*j;q[1]+=x*j;put(p,q,.85,.6);put(q,e,.6,.5);
   const h=Math.atan2(y,x)+(o()<.5?-1:1)*(.8+o()*.5),L=z*(.2+o()*.14),v=[q[0]+Math.cos(h)*L,q[1]+Math.sin(h)*L];put(q,v,.5,.3);put(v,[v[0]+Math.cos(h+.5)*L*.6,v[1]+Math.sin(h+.5)*L*.6],.3,.08)}
  for(const k of[1,5]){const p=M[k],q=M[k+1],h=Math.atan2(q[1]-p[1],q[0]-p[0])+(o()<.5?-1:1)*(.8+o()*.6),L=z*(.16+o()*.16);put(p,[p[0]+Math.cos(h)*L,p[1]+Math.sin(h)*L],.55,.1)}
- m={k:b.gem,a:b.area,g,w,n:i,c:GOLD[b.gem]};seamed.set(b,m);return m};
-const rockLook=b=>{const r=Math.sqrt(b.area/Math.PI),f=b.bound<2;return{c:b.position,a:b.angle,r,round:b.skin?.2:b.ruin?.05:.08,rough:clamp(r*.05,.8,3.4),seed:b.seed,seam:b.gem?seamOf(b):null,mat:KINDS[b.kind].mat,tint:b.ruin?[1.22,1.14,1.02]:b.kind!=='sand'?[1,1,1]:[[1,1,1],[.86,.82,.8],[1.1,1.03,.95],[.95,.8,.72],[.84,.86,.9]][b.look],glow:b.heat>.02?[1,.34,.07,Math.min(1,b.heat)*1.7]:b.bound&&!b.weld?(f?[1,.3,.12,.5]:[1,.62,.18,.22]):0}};
+ m={k:b.gem,a:b.area,g,w,n:i,c:[...GOLD[b.gem]]};seamed.set(b,m);return m};
+const seamLit=b=>{const m=seamOf(b);m.c[3]=1+1.1*Crystals.swell(calm?0:real,b.seed*997);return m};
+const rockLook=b=>{const r=Math.sqrt(b.area/Math.PI),f=b.bound<2;return{c:b.position,a:b.angle,r,round:b.skin?.2:b.ruin?.05:.08,rough:clamp(r*.05,.8,3.4),seed:b.seed,seam:b.gem?seamLit(b):null,mat:KINDS[b.kind].mat,tint:b.ruin?[1.22,1.14,1.02]:b.kind!=='sand'?[1,1,1]:[[1,1,1],[.86,.82,.8],[1.1,1.03,.95],[.95,.8,.72],[.84,.86,.9]][b.look],glow:b.heat>.02?[1,.34,.07,Math.min(1,b.heat)*1.7]:b.bound&&!b.weld?(f?[1,.3,.12,.5]:[1,.62,.18,.22]):0}};
 const plainLand=()=>{poly(RIDGEV.map(p=>[p.x,p.y]),'#6d4a30');g.fillStyle='#8a6444';g.fillRect(-4000,0,12000,900)};
 const land=ls=>{const home=mode==='title'; // On the title page one volcano stands by itself, with the rocks cleared from in front of it
  const s=cam.s*DPR,H=VH-hudH;{g.save();if(home){const Y=(0-cam.y)*cam.s+H,tall=VH>VW,k=Y*(tall?.12:.082)/186;g.setTransform(k*DPR,0,0,k*.74*DPR,(VW*(tall?.5:.043)-430*k)*DPR,(Y-2)*DPR);Volcano.draw(g,real,{day:H0.day,dusk:.9,far:.62},0)}else{g.setTransform(s*1.05,0,0,s*1.05,(VW/2)*DPR-(cam.x-900)*s*.07,((0-cam.y)*cam.s+H+6)*DPR);Volcano.draw(g,real,H0);}g.restore()}Paint.begin(viewOf(),[]);FAR.forEach((F,l)=>{const k=.14+l*.17,z=s*(.5+l*.2);Paint.view([z,(VW/2)*DPR-(cam.x-900)*s*k-400*z,((0-cam.y)*cam.s+H+6)*DPR]);const X=(VW/2)*DPR-(cam.x-900)*s*k-400*z;for(const b of F)if(!home||VH>VW||X+b.c.x*z+b.r*z>VW*.33*DPR)Paint.stone(b.v,{...b,haze:HAZE[l]})});
@@ -1112,9 +1113,10 @@ const drawGift=ls=>{const X=tank.x-128,S=.94;cine.set??=[];Hard.shadow(g,X-4,2,4
 const murk=()=>cine?.k==='song'||cine?.k==='end'?.04:act<2?.5:act===2?lerp(.16,.46,clamp(fear/75,0,1)):act===3?.16:act>=HILL?.06:.1;
 // Great Mis, the elder, whose stone has sodalite in it. A slight deep blue, and nobody else has it
 let BLUE=0;
-const drawStones=(a,x,y,s,up,col,sing,shape,tremble,gone,carry,mood,more)=>{const m=mood||(tremble||carry?'scared':sing>.15?'sing':'look'),e=glows.length?glows[glows.length-1]:{x:tank.x,y:tank.y-50},X=x+(tremble&&!calm?Math.sin(real*50+x)*1.1*s:0);
- if(!gone&&!more?.air)Hard.shadow(g,X-3*s,y+1,54*s);
- Cairns.add({x:X,y,s,key:keyOf(shape),knock:a&&a.hitAt!=null&&!gone?swing(a):0,t:calm?0:mode==='title'?real*.3:real,up,col,sing:m==='sing'?Math.min(1,sing):0,mood:m,carry:carry||0,gone,walk:a&&(a.going||a.walk)?1:0,phase:x*.244/s,gaze:[clamp((e.x-x)/260,-1,1),clamp((e.y-y+44*s)/260,-1,1)],dark:gloom*(1-.45*clamp(sing||0,0,1)),...more})};
+const drawStones=(a,x,y,s,up,col,sing,shape,tremble,gone,carry,mood,more)=>{const m=mood||(tremble||carry?'scared':sing>.15?'sing':'look'),e=glows.length?glows[glows.length-1]:{x:tank.x,y:tank.y-50},X=x;
+ // The shadow stays on the ground when they jump or climb. The higher they are, the smaller, softer and fainter it gets
+ const floor=Math.max(y,more?.base??(mode==='title'?0:Math.min(0,ledge(x)))),high=floor-y;if(!gone&&high<110)Hard.shadow(g,X-3*s,floor+1,54*s*(1-.4*Math.min(1,high/60)),.75*(1-high/110),Math.min(1,high/50));
+ Cairns.add({x:X,y,s,lift:high,key:keyOf(shape),knock:a&&a.hitAt!=null&&!gone?swing(a):0,t:calm?0:mode==='title'?real*.3:real,up,col,sing:m==='sing'?Math.min(1,sing):0,mood:m,carry:carry||0,gone,walk:a&&(a.going||a.walk)?1:0,phase:x*.244/s,gaze:[clamp((e.x-x)/260,-1,1),clamp((e.y-y+44*s)/260,-1,1)],dark:gloom*(1-.45*clamp(sing||0,0,1)),cower:tremble?1:0,sway:act===2&&mode!=='title'||cine?.k==='song'?1:0,...more})};
 const folk=ls=>Cairns.render(g,{plain:!Paint.ok,paint:L=>{Paint.begin(viewOf(),ls);for(const[v,o]of L)Paint.stone(v,o);flush()}});
 // The carriage is painted once at high resolution, with worn paint, grime and two-sided light.
 const P2=(q,p,c)=>{q.fillStyle=c;q.beginPath();p.forEach((a,i)=>i?q.lineTo(...a):q.moveTo(...a));q.closePath();q.fill()},GR=(q,y0,y1,...c)=>{const k=q.createLinearGradient(0,y0,0,y1);c.forEach((v,i)=>k.addColorStop(i/(c.length-1),v));return k};
@@ -1154,7 +1156,7 @@ let grain=null;const draw=()=>{if(scan)tube();g.setTransform(DPR,0,0,DPR,0,0);sk
   if(answer.length)answer.forEach((k,i)=>disc(tank.x+20+i*34,-110,9,BANDS[k].c))}
  for(const a of aliens)drawStones(a,a.x,a.y,a.s,a.up,a.c,a.sing,a.shape,act===2&&fear>60||cine?.k==='intro'&&cine.t>7,a.gone,a.arm||(cine?.k==='intro'&&cine.t>7.8?1:0),cine?.k==='end'&&a.walk||a.joy?'happy':a.sing>.1&&a.c!=='#ff7a3a'?'sing':glows.length&&act===2&&fear<75?'happy':a.face,{...(a.i===1&&BLUE?{blue:BLUE}:{}),...(a.reach?{reach:a.reach}:{})});
  if(mode==='title'&&Paint.ok)nameScene(ls);
- if(act===0&&mode!=='title')drawStones(0,1530,-120,.55,.5,'#ffd166',0,KID,0,0,0);
+ if(act===0&&mode!=='title')drawStones(0,1530,-120,.55,.5,'#ffd166',0,KID,0,0,0,'look',{base:-120});
  folk(ls);
  if(song?.o){const o=song.o,b=BANDS[o.k],t=ease(o.t/.35),x=lerp(o.x,1180,t),y=lerp(o.y,b.y,t);g.globalAlpha=.3;g.fillStyle=b.c;g.fillRect(tank.x-120,b.y-46,1700,92);disc(x,y,46,b.c);g.globalAlpha=1;disc(x,y,20,b.c)}
  if(act===2&&line<3){const x=LINES[line]+62;for(let i=-2;i<3;i++){g.globalAlpha=.3+.15*Math.sin(real*3+i);disc(x+i*11,-7,15,'#a99bff');g.globalAlpha=1;disc(x+i*11,-5,5.5,'#e2dcff')}}
@@ -1237,7 +1239,7 @@ const tidy=function*(k){const w=who[k],K=w.s*1.15,q=KIN[k].filter(i=>pose0[i].m)
   P.x=o.position.x;P.y=o.position.y;P.a=o.angle;P.m=2;Body.setStatic(o,true);o.collisionFilter.mask=0;
   // Down it goes, gets hold of the stone, and heaves. It gives a little before it comes
   const a0=P.a%TAU,a1=a0-TAU*Math.round(a0/TAU),x0=P.x,y0=P.y,top=-(72*K+S.h*.9),hv=.36+NAME[i].r*.004;yield*carryTo(w,i,.2,t=>{w.up=lerp(1,.6,ease(t))});noise(.12,170,.05);
-  yield*carryTo(w,i,hv,(t,P)=>{const e=t<.3?.07*Math.sin(t/.3*Math.PI):ease((t-.3)/.7);w.up=lerp(.6,1,ease(Math.min(1,t*1.2)));P.x=lerp(x0,w.x,e);P.y=lerp(y0,Math.min(y0,top),e)+(t>.3&&t<.8?Math.sin(t*40)*.5:0);P.a=lerp(a1,0,e)});
+  yield*carryTo(w,i,hv,(t,P)=>{const e=t<.3?.07*Math.sin(t/.3*Math.PI):ease((t-.3)/.7);w.up=lerp(.6,1,ease(Math.min(1,t*1.2)));P.x=lerp(x0,w.x,e);P.y=lerp(y0,Math.min(y0,top),e);P.a=lerp(a1,0,e)});
   // The lowest place to stand from which its arms will reach, either the ground or a stone already set
   const X=GC[i].x,Y=GC[i].y,need=-Y-S.h*.8-82*K;let at={x:X,e:0};if(need>0){const L=KIN[k].filter(j=>j!==i&&!pose0[j].m).map(j=>({x:GC[j].x,e:-(GC[j].y-WIDE[j].h*.8)})).filter(s=>Math.abs(s.x-X)<46*K).sort((a,b)=>a.e-b.e);at=L.find(s=>s.e>=need)||L[L.length-1]||at;at={x:lerp(at.x,X,.35),e:Math.min(at.e,Math.max(need+8,0))}}
   const x1=at.e?at.x:X;if(Math.abs(w.x-x1)>4){const dx=Math.abs(w.x-x1),h0=P.y,s=w.x,tt=dx/190+.06;w.walk=1;yield*carryTo(w,i,tt,(t,P)=>{w.x=lerp(s,x1,t);P.x=w.x;P.y=h0+Math.abs(Math.sin(w.x*.12))*1.6});w.walk=0}
@@ -1333,7 +1335,7 @@ const stepRock=()=>{rocker.forEach((q,i)=>{const r=NAME[i].r,k=LETTER(i);q.lag+=
   const was=q.th,g=(q.th||q.om)>0?1:-1;q.om-=g*DT*(260/r);q.th+=q.om*DT;if(was*q.th<0||!was&&q.om*g<0){if(Math.abs(q.om)>.16&&real-clack>.05){clack=real;noise(.07,520-r*6,Math.min(.05,Math.abs(q.om)*.05))}q.om*=.7;if(Math.abs(q.om)<DT*(260/r)*1.8||real-q.at>4)q.om=q.th=0}q.th=clamp(q.th,-.16,.16)})};
 // Where a standing stone has got to, carried by whatever it stands on
 const rest0=i=>{const q=rocker[i],F=FOOT[i],a=q.th,px=a>0?F.r:F.l,c=Math.cos(a),n=Math.sin(a);let x=px-(px*c-F.h*n),y=F.h-(px*n+F.h*c);const u=UNDER[i];if(u>=0){const b=rocker[u].th,f=FOOT[u],o=b>0?f.r:f.l,dx=GC[i].x-GC[u].x-o,dy=-(f.h+NAME[u].r*.8);x+=-dy*b*.9;y+=dx*b*.5}return{x:x+q.lag,y,a}};
-const nameScene=ls=>{if(!who.length)resetStage();const put=w=>drawStones({going:w.walk,hitAt:w.hitAt,get anv(){return w.anv},set anv(v){w.anv=v},get chip(){return w.chip},set chip(v){w.chip=v},x:w.x,y:0,s:w.s*1.25,shape:aliens[w.i].shape},w.x,w.scare>.9?-Math.sin((1.3-w.scare)/.4*Math.PI)*16:-(w.hop||0)-(w.e||0),w.s*1.25,w.up,'#a99bff',w.sing||0,aliens[w.i].shape,0,0,w.carry||0,w.scare>0?'scared':w.hi?'happy':'look',{push:w.push||0,doze:w.doze,wob:w.wob||0,lean:w.lean||0,reach:w.reach,top:w.top,pebble:w.pebble,air:(w.e||0)>4,dark:Math.min(.94,(w.dark??.8)+(w.hide||0)*.14),...(w.gaze?{gaze:w.gaze}:{})});
+const nameScene=ls=>{if(!who.length)resetStage();const put=w=>drawStones({going:w.walk,hitAt:w.hitAt,get anv(){return w.anv},set anv(v){w.anv=v},get chip(){return w.chip},set chip(v){w.chip=v},x:w.x,y:0,s:w.s*1.25,shape:aliens[w.i].shape},w.x,w.scare>.9?-Math.sin((1.3-w.scare)/.4*Math.PI)*16:-(w.hop||0)-(w.e||0),w.s*1.25,w.up,'#a99bff',w.sing||0,aliens[w.i].shape,0,0,w.carry||0,w.scare>0?'scared':w.hi?'happy':'look',{push:w.push||0,doze:w.doze,wob:w.wob||0,lean:w.lean||0,reach:w.reach,top:w.top,pebble:w.pebble,dark:Math.min(.94,(w.dark??.8)+(w.hide||0)*.14),...(w.gaze?{gaze:w.gaze}:{})});
  for(const w of who)if(!w.busy)put(w);folk(ls);[[-349,0],[-169,0],[-65,1],[57,1],[225,2],[435,3],[510,3]].forEach(([x,k])=>{if(!KIN[k].some(i=>pose0[i]?.m))Hard.shadow(g,x-10+shove[k],2,76,.85)});pose0.forEach((P,i)=>{if(P.m&&P.y>-130)Hard.shadow(g,P.x-6,2,NAME[i].r*1.9,.8*(1+P.y/140))});Paint.begin(viewOf(),ls);const lay=f=>NAME.forEach((b,i)=>{if((pose0[i]?.m===2)!==f)return;b=moved(b,i);Paint.stone(b.v,b)});lay(false);flush();
  // Whoever is building stands in front of the letter, with the stone it is carrying in front of that
  if(who.some(w=>w.busy)){for(const w of who)if(w.busy)put(w);folk(ls);Paint.begin(viewOf(),ls);lay(true);flush()}};

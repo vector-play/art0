@@ -63,5 +63,6 @@ const field=(g,o)=>{const{x,y,r,ground,power,hit=0,t=0}=o,low=power<=0,c=low?'#f
   // Where it is strained the light spreads inwards, and turns from violet towards white
   if(f>.25){g.strokeStyle=low?'#ffc0a0':'#e6e0ff';g.lineWidth=.8+f*.8;g.globalAlpha=(f-.25)*.9;g.stroke();g.strokeStyle=c;g.lineWidth=5+f*9;g.globalAlpha=(f-.25)*.17;g.stroke()}}
  g.restore()};
-const shadow=(g,x,y,w,a=.75)=>{g.save();g.translate(x,y);g.scale(1,.11);const q=g.createRadialGradient(0,0,w*.25,0,0,w);q.addColorStop(0,`rgba(5,3,4,${a})`);q.addColorStop(.55,`rgba(5,3,4,${a*.55})`);q.addColorStop(1,'rgba(5,3,4,0)');g.fillStyle=q;g.beginPath();g.arc(0,0,w,0,TAU);g.fill();g.restore()};
+// soft (0 to 1) blurs it out, for something off the ground
+const shadow=(g,x,y,w,a=.75,soft=0)=>{g.save();g.translate(x,y);g.scale(1,.11);const q=g.createRadialGradient(0,0,w*.25*(1-soft),0,0,w);q.addColorStop(0,`rgba(5,3,4,${a})`);q.addColorStop(.55,`rgba(5,3,4,${a*(.55-.25*soft)})`);q.addColorStop(1,'rgba(5,3,4,0)');g.fillStyle=q;g.beginPath();g.arc(0,0,w,0,TAU);g.fill();g.restore()};
 return{shrink,machine,field,shadow}})();
