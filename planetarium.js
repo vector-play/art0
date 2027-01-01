@@ -67,6 +67,7 @@ const html=(version,history)=>{const W=WORLDS,x=t=>`<span class="x">${t}</span>`
  +row('The place',`${W.home}, named after the granite outcrops of Dartmoor, is a moon of the banded giant ${W.giant} in the ${W.star} system. Its sun is ${W.sun} and its sister moons are ${W.moons[0]} and ${W.moons[1]}. See ${out(history,`A History of ${W.home}`)}`)
  +row('The stars','Peter Samson’s Expensive Planetarium, 1962.'+x(' All 469 of its stars turn over the game in their true places'))
  +row('The music','Prelude in C by Johann Sebastian Bach, 1722. Music inspired by the version by Peter Samson for the PDP-1')
+ +row('Title music',`Requiem for Joe Plant by meme, 2026. Made with ${out('https://vector-lab-tools.github.io/abliterator/','Abliterator')}`)
  +row('Spacewar!',`Steve Russell with Martin Graetz, Wayne Wiitanen and others, for the PDP-1 at MIT, 1961 to 1962.${x(' Hyperspace and the probe’s round tube come from it.')} In the public domain, from ${out('https://spacewar1962.github.io/spacewar/','the Spacewar! 1962 archive')}`)
  +row('ELIZA','Inspired by the program Joseph Weizenbaum described in 1966. Her words are new, and the pattern matching is Anthony Hay’s JavaScript')
  +row('Rockfall','Matter.js by Liam Brummitt')}</dl>${stars()}</div></div><p class="aboutver">Version ${version}</p>`};

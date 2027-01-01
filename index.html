@@ -57,7 +57,7 @@ button:hover{background:#ffffff33}button:focus-visible{outline:3px solid #a99bff
 #setting{display:flex;padding:3px;border-radius:12px;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:var(--edge);pointer-events:auto}#setting button{background:none;min-height:36px;padding:0 20px;font-size:13px;border-radius:9px;color:var(--dim)}#setting button[aria-pressed=true]{background:#ffffff2e;color:#fff}
 /* ---- things that are said ---- */
 #say{position:fixed;left:50%;transform:translateX(-50%);top:68px;max-width:min(480px,calc(100% - 32px));width:max-content;text-align:center;border-radius:16px;padding:11px 20px;font-weight:500;font-size:15px;line-height:1.35;pointer-events:none;transition:opacity .3s}#say.film{top:auto;bottom:calc(3.5vh - 13px);padding:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font-size:19px;text-shadow:0 1px 3px #000,0 0 12px #000}#say.film.sung{white-space:nowrap;max-width:none;font-size:min(14px,3.3vw);font-weight:400;color:#a8a1b0;text-shadow:0 1px 2px #000}
-#home{position:fixed;left:max(12px,env(safe-area-inset-left,0px));top:max(10px,env(safe-area-inset-top,0px));width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;background:none;border:0;color:#fff;opacity:.34;transition:opacity .2s;touch-action:manipulation}#home[hidden]{display:none}#home::before{content:'';position:absolute;inset:6px;border-radius:50%;background:var(--glass);box-shadow:var(--edge);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}#home svg{position:relative;width:16px;height:16px}#home .t{display:none}#home:hover,#home:focus-visible,#home:active{opacity:1}
+#home{position:fixed;left:max(12px,env(safe-area-inset-left,0px));top:max(10px,env(safe-area-inset-top,0px));width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;background:none;border:0;color:#fff;opacity:.34;transition:opacity .2s;touch-action:manipulation}#home[hidden]{display:none}#home::before{content:'';position:absolute;inset:6px;border-radius:50%;background:var(--glass);box-shadow:var(--edge);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}#home svg{position:relative;width:16px;height:16px}#home .t{display:none}#home:focus-visible,#home:active{opacity:1}@media(hover:hover){#home:hover{opacity:1}}
 #skip{position:fixed;right:14px;top:max(6px,calc(3.5vh - 20px));border-radius:22px;padding:8px 18px}
 #tip{position:fixed;left:0;top:0;width:max-content;max-width:min(244px,calc(100% - 20px));border-radius:14px;padding:11px 14px 12px;pointer-events:none;display:grid;gap:3px;font-size:13px;line-height:1.35;background:var(--sheet)}#tip b{font-size:15px;font-weight:600;line-height:1.2}#tip em{font-style:normal;font-weight:600;display:flex;align-items:center;gap:8px;margin-top:5px}#tip em svg{width:24px;height:24px;padding:5px;border-radius:7px;background:#ffffff26}
 /* ---- sheets ---- */
@@ -89,7 +89,7 @@ kbd{font:600 12px/1 var(--sys);display:inline-block;min-width:22px;text-align:ce
 #card.title{align-items:end;padding:0 12px max(18px,env(safe-area-inset-bottom,0px))}#card.title h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #card.title{touch-action:none}
 #tdock{margin:0!important;flex-direction:row!important;width:max-content;max-width:100%;flex-wrap:nowrap!important;gap:4px!important;border-radius:22px;padding:8px 10px;background:var(--dock);-webkit-backdrop-filter:blur(9px) saturate(1.5);backdrop-filter:blur(9px) saturate(1.5);box-shadow:var(--edge),var(--lift)}
-#names{position:absolute;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));display:flex;align-items:center;gap:7px;min-height:44px;margin:0;padding:0 16px 0 12px;border-radius:22px;border:0;font-size:14px;font-weight:500;color:#e4dcd8;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:var(--edge),var(--lift)}#names svg{width:20px;height:20px}#names:hover{color:#fff}#names[aria-pressed=true]{background:#cdd6ffe8;color:#1a1a2c}#names:focus-visible{outline:2px solid #cfc4ff;outline-offset:2px}
+#corner{position:absolute;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));display:flex;gap:8px}#hush .t{display:none}#card #hush{width:44px;padding:0;justify-content:center}#names,#hush{display:flex;align-items:center;gap:7px;min-height:44px;margin:0;padding:0 16px 0 12px;border-radius:22px;border:0;font-size:14px;font-weight:500;color:#e4dcd8;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:var(--edge),var(--lift)}#names svg,#hush svg{width:20px;height:20px}#names:hover,#hush:hover{color:#fff}#names[aria-pressed=true]{background:#cdd6ffe8;color:#1a1a2c}#names:focus-visible,#hush:focus-visible{outline:2px solid #cfc4ff;outline-offset:2px}
 #tdock .tile{text-shadow:0 1px 3px #000c}#tdock .hot{display:flex;align-items:center;gap:8px;height:52px;padding:0 28px 0 20px;margin-right:8px;border-radius:14px;font-size:17px;font-weight:600;background:#f6f0eabd;color:#140f12;box-shadow:inset 0 0 0 .5px #ffffff80}#tdock .hot svg{width:22px;height:22px}#tdock .hot:hover{background:#fff}
 #tdock .tile{background:none;display:grid;justify-items:center;gap:3px;width:68px;min-height:0;padding:3px 0;border-radius:12px;font-size:12px;line-height:1.1;font-weight:500;color:#d9d0cc;text-decoration:none}#tdock .tile svg{width:36px;height:36px;padding:7px;color:#d5cbc3;transition:transform .18s cubic-bezier(.3,1.5,.5,1)}#tdock .tile:hover{color:#fff}#tdock .tile:hover svg{transform:translateY(-2px);color:#fff}#tdock :focus-visible{outline:2px solid #cfc4ff;outline-offset:2px}
 #parts{display:grid;gap:8px;margin:0 0 6px}#parts button{text-align:left;border-radius:12px;background:#ffffff14}#parts button:hover{background:#ffffff2b}
@@ -146,19 +146,21 @@ body.onCairn,body.onCairn canvas,body.onCairn #card{cursor:pointer}
 <button id="skip" hidden>Skip opening</button>
 <button id="home" hidden>Title page</button>
 <div id="card" class="title"><div><h1>Loading the planet</h1></div></div>
-<script src="matter.min.js?v=0.5.10"></script>
-<script src="stars.js?v=0.5.10"></script>
-<script src="constellations.js?v=0.5.10"></script>
-<script src="paint.js?v=0.5.10"></script>
-<script src="hard.js?v=0.5.10"></script>
-<script src="cairns.js?v=0.5.10"></script>
-<script src="ship.js?v=0.5.10"></script>
-<script src="wreck.js?v=0.5.10"></script>
-<script src="carriage.js?v=0.5.10"></script>
-<script src="names.js?v=0.5.10"></script>
-<script src="volcano.js?v=0.5.10"></script>
-<script src="song.js?v=0.5.10"></script>
-<script src="planetarium.js?v=0.5.10"></script>
-<script src="eliza.js?v=0.5.10"></script>
-<script src="game.js?v=0.5.10"></script>
+<script src="matter.min.js?v=0.5.11"></script>
+<script src="stars.js?v=0.5.11"></script>
+<script src="constellations.js?v=0.5.11"></script>
+<script src="paint.js?v=0.5.11"></script>
+<script src="hard.js?v=0.5.11"></script>
+<script src="cairns.js?v=0.5.11"></script>
+<script src="ship.js?v=0.5.11"></script>
+<script src="wreck.js?v=0.5.11"></script>
+<script src="carriage.js?v=0.5.11"></script>
+<script src="crystals.js?v=0.5.11"></script>
+<script src="names.js?v=0.5.11"></script>
+<script src="volcano.js?v=0.5.11"></script>
+<script src="song.js?v=0.5.11"></script>
+<script src="theme.js?v=0.5.11"></script>
+<script src="planetarium.js?v=0.5.11"></script>
+<script src="eliza.js?v=0.5.11"></script>
+<script src="game.js?v=0.5.11"></script>
 </body></html>
