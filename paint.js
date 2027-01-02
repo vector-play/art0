@@ -129,7 +129,7 @@ const MOF=`precision highp float;varying vec2 u;uniform vec3 m,S,tint;uniform fl
 // The banded giant on the horizon. Belts drift at different speeds, and one old storm comes round with them.
 const JOF=`precision highp float;varying vec2 u;uniform vec3 m,S;uniform float t,dusk;uniform sampler2D T;
 vec3 belt(float y){float a=.5+.5*sin(y*21.+sin(y*9.)*1.7),b=.5+.5*sin(y*47.+1.3);vec3 c=mix(vec3(.50,.25,.15),vec3(.93,.80,.62),smoothstep(.25,.75,a*.75+b*.25));c=mix(c,vec3(.74,.42,.24),smoothstep(.55,.95,b)*.45);return mix(c,vec3(.42,.34,.46),smoothstep(.55,.95,abs(y))*.75);}
-void main(){float r=dot(u,u),d=sqrt(r),A=1.-smoothstep(1.-2.5/m.z,1.,d);vec3 atm=vec3(.52,.40,1.)*exp(-max(0.,d-1.)*26.)*.5*smoothstep(1.16,1.,d);if(d>1.16)discard;float z=sqrt(max(0.,1.-r));vec3 n=vec3(u,z);
+void main(){float r=dot(u,u),d=sqrt(r),A=1.-smoothstep(1.-3./m.z,1.+.5/m.z,d);vec3 atm=vec3(.52,.40,1.)*exp(-max(0.,d-1.)*26.)*.5*smoothstep(1.16,1.,d);if(d>1.16)discard;float z=sqrt(max(0.,1.-r));vec3 n=vec3(u,z);
  float c=cos(-.16),s=sin(-.16);vec2 k=vec2(u.x*c-u.y*s,u.x*s+u.y*c);float y=k.y,lo=atan(k.x,max(z,1e-3)),sp=t*(.012+.007*sin(y*13.));
  vec2 q=vec2((lo+sp)*.30,y*.62);vec4 a=texture2D(T,q),b=texture2D(T,vec2(q.x*2.1,q.y*3.3)+a.ab*.05),e=texture2D(T,vec2(q.x*4.3,q.y*9.)+b.rg*.05);
  float shear=(a.a-.5)*.09+(b.b-.5)*.050+(e.b-.5)*.022;vec3 al=belt(y+shear);al*=.80+.40*e.b;
@@ -137,7 +137,7 @@ void main(){float r=dot(u,u),d=sqrt(r),A=1.-smoothstep(1.-2.5/m.z,1.,d);vec3 atm
  al=mix(al,vec3(.95,.82,.66),smoothstep(1.35,1.05,g)*.8);al=mix(al,mix(vec3(.62,.20,.10),vec3(.86,.40,.22),sw),smoothstep(1.02,.86,g));
  float l=max(0.,dot(n,S))*smoothstep(-.08,.2,dot(n,S));vec3 sun=mix(vec3(1.,.92,.84),vec3(1.15,.80,.55),dusk);
  vec3 col=al*(sun*l*1.05+vec3(.13,.10,.25))*mix(.35,1.,pow(z,.45));col+=vec3(.42,.30,.95)*pow(1.-z,3.)*(.16+l*.5);col=col/(col*.35+.85);
- gl_FragColor=vec4(col*A+atm*(1.-A)*(.35+.65*max(0.,dot(normalize(vec3(u,.25)),S))),A);}`;
+ vec3 o_=col*A+atm*(1.-A)*(.35+.65*max(0.,dot(normalize(vec3(u,.25)),S)));gl_FragColor=vec4(o_,max(A,max(o_.r,max(o_.g,o_.b))));}`;
 // Water. a holds x, y, the height of the surface there and the height of the bed, so the picture follows whatever shape the game gives it
 const WV='attribute vec4 a;varying vec4 q;uniform vec3 V;uniform vec2 res;void main(){q=a;vec2 s=a.xy*V.x+V.yz;gl_Position=vec4(s.x/res.x*2.-1.,1.-s.y/res.y*2.,0,1);}';
 const WF=`precision highp float;varying vec4 q;uniform sampler2D T;uniform vec3 V;uniform float t,front,day;uniform vec2 run,ends;uniform vec4 spr;uniform float thin;
