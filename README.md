@@ -4,7 +4,7 @@
 
 # ART-0
 
-Version 0.5.19. The number goes up by 0.0.1 with every release and is set at the top of `game.js`.
+Version 0.5.20. The number goes up by 0.0.1 with every release and is set at the top of `game.js`.
 
 You are set down on a moon called Tor in a small white gun carriage. The Cairns, who live there and are made of stone, see you, panic, and bury you under boulders. ART-0 is a browser artillery game by David M. Berry about digging yourself out of that misunderstanding. You have plenty of ways to break rock and no reason to hurt anyone. The aim is first contact.
 
@@ -35,7 +35,7 @@ Each tool does something different to the pile.
 | Borer | Drills a narrow channel until it is spent, and barely shakes the pile. It glances off ironstone and basalt. Drive over one on the ground to take it back |
 | Melter | A sweeping laser that melts small stones. Large boulders stop it |
 | Breaker | Shatters rock where it lands and shakes everything |
-| Mine | Burrows into a boulder, then bursts it from inside a moment later |
+| Mine | Burrows into a boulder, then bursts it from inside. Stand well back, or behind rock |
 | Glue | Seals a ceiling so that you can tunnel beneath it. Blasts crack the seal |
 | Pulse | Shoves loose stone away without breaking it |
 
@@ -86,7 +86,7 @@ Tor is a moon of the banded giant Gabbro, which rises and sets with the sun and 
 
 The game borrows from [Spacewar!](https://spacewar1962.github.io/spacewar/), written for the PDP-1 at MIT in 1961 and 1962 by Steve Russell with Martin Graetz, Wayne Wiitanen, Dan Edwards, Peter Samson, Alan Kotok and Robert A. Saunders.
 
-- The bright stars are the 469 of Peter Samson's Expensive Planetarium, dated March 1962. The fainter stars around them are invented.
+- Peter Samson wrote the Expensive Planetarium in March 1962 to put a real night sky behind Spacewar! Its 469 stars are the bright stars over this game, in their true places. The fainter stars around them are invented.
 - Cairns' Song is Johann Sebastian Bach's Prelude in C, BWV 846. The music is inspired by the version by Peter Samson for the PDP-1, and is made fresh in the game.
 - Hyperspace keeps the original's eight jumps, and each jump adds an eighth to the odds of failure.
 - The About box shows the original at play on a round display. The Needle and the Wedge, drawn from the original outline tables, circle the star in front of the Expensive Planetarium.
@@ -140,7 +140,7 @@ It is a static site with no build step. Download the repository and serve the fo
 
 ## Credits
 
-Designed by David M. Berry. The Cairns' design is by Hedda the Amazing. The stars are Peter Samson's, and the music is inspired by the version by Peter Samson for the PDP-1. The title page music is *Requiem for Joe Plant* by meme (2026), made with [Abliterator](https://vector-lab-tools.github.io/abliterator/). Spacewar! is by Steve Russell with Martin Graetz, Wayne Wiitanen, Dan Edwards, Peter Samson, Alan Kotok and Robert A. Saunders. ELIZA is inspired by Joseph Weizenbaum's program of 1966, with JavaScript adapted from Anthony Hay's recreation. The physics is Matter.js by Liam Brummitt.
+Designed by David M. Berry. The Cairns' design is by Hedda the Amazing. The stars are from the Expensive Planetarium, which Peter Samson wrote for Spacewar!, and the music is inspired by the version by Peter Samson for the PDP-1. The title page music is *Requiem for Joe Plant* by meme (2026), made with [Abliterator](https://vector-lab-tools.github.io/abliterator/). Spacewar! is by Steve Russell with Martin Graetz, Wayne Wiitanen, Dan Edwards, Peter Samson, Alan Kotok and Robert A. Saunders. ELIZA is inspired by Joseph Weizenbaum's program of 1966, with JavaScript adapted from Anthony Hay's recreation. The physics is Matter.js by Liam Brummitt.
 
 ## Copyright
 
