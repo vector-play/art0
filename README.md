@@ -4,8 +4,6 @@
 
 # ART-0
 
-Version 0.5.39. The number goes up by 0.0.1 with every release and is set at the top of `game.js`.
-
 You are set down on a moon called Tor in a small white gun carriage. The Cairns, who live there and are made of stone, see you, panic, and bury you under boulders. ART-0 is a browser artillery game by David M. Berry about digging yourself out of that misunderstanding. You have plenty of ways to break rock and no reason to hurt anyone. The aim is first contact.
 
 **[Play it now](https://vector-play.github.io/art0/)** in any recent browser, on a computer or on a phone held sideways. There is nothing to install, and the game keeps your place in the browser until you choose New game. The people of the moon have a past of their own, which is told in [A History of Tor](https://vector-play.github.io/art0/history/).
