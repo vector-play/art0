@@ -137,9 +137,8 @@ body.onCairn,body.onCairn canvas,body.onCairn #card{cursor:pointer}
 @media(max-height:400px){#welcome section{padding:20px 28px 18px}#welcome p{margin-bottom:16px}}
 @media(prefers-reduced-motion:reduce){#welcome,#card.title{transition:none}}
 #desk{position:fixed;inset:0;height:100dvh;z-index:40;touch-action:none;user-select:none;-webkit-user-select:none}#desk [hidden]{display:none!important}#mpic{position:absolute;inset:0}#mcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}body.desk #hud,body.desk #top,body.desk #say,body.desk #tip{opacity:0;transition:opacity .25s}
-#mbar{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px 10px 8px 18px;border-radius:20px;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:var(--edge),var(--lift);opacity:var(--on,0);font-size:15px;line-height:1.35}#mnote{padding:10px 8px 10px 0;max-width:min(430px,100%)}#mnote:empty{display:none}#mbar button{min-width:48px;min-height:46px;padding:0 15px;justify-content:center;touch-action:none}#mbar button:disabled{opacity:.35}#mbar svg{width:20px;height:20px;display:block;margin:auto}
-#mbar.side{left:auto;right:calc(8px + env(safe-area-inset-right,0px));bottom:50%;transform:translateY(50%);width:min(284px,34vw);flex-direction:row;padding:12px}#mbar.side #mnote{flex:1 1 100%;text-align:center;padding:2px 4px 6px;min-height:3.9em}
-#mclose{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));width:46px;height:46px;min-height:46px;padding:0;justify-content:center;border-radius:23px;font-size:21px;background:var(--glass);opacity:var(--on,0)}@media(max-width:520px){#mbar{width:calc(100% - 20px);padding:8px 10px}#mnote{flex:1 1 100%;text-align:center;padding:4px 4px 2px;min-height:2.9em;display:grid;place-content:center}#mbar button{flex:1 1 0;padding:0 8px}}
+#mbar{position:absolute;opacity:var(--on,0)}#mkeys{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 5px 9px #000a)}#mbar button{position:absolute;margin:0;padding:0;min-width:0;min-height:0;background:none!important;box-shadow:none;border:0;border-radius:6px;opacity:1;touch-action:none;cursor:pointer}#mbar button:disabled{cursor:default}#mnote{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#mclose{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px));width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border-radius:22px;font-size:21px;background:var(--glass);opacity:var(--on,0)}
 </style></head><body>
 <canvas id="c" aria-label="Game view. Aim with the pointer and click to fire."></canvas>
 <div id="top" hidden>
@@ -154,29 +153,29 @@ body.onCairn,body.onCairn canvas,body.onCairn #card{cursor:pointer}
 </div>
 <aside id="info" hidden></aside>
 <div id="term" hidden><section aria-label="ELIZA"><button id="hangup" aria-label="Close ELIZA">&#215;</button><div id="roll" role="log"></div><form id="asking"><span>&gt;</span><input id="line" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="120" aria-label="Type to ELIZA"></form><div id="chips"></div></section></div>
-<div id="desk" role="dialog" aria-label="The old computer" hidden><div id="mpic"><canvas id="mcv"></canvas></div><div id="mbar"><span id="mnote" role="status"></span><button type="button" id="mup" aria-label="The line above" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button><button type="button" id="mdown" aria-label="The line below" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><button type="button" id="mless" aria-label="Tab it left" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="mmore" aria-label="Tab it right" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" id="msend" class="hot" hidden>Upload to ART-0</button><button type="button" id="wl" aria-label="Turn left" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="wr" aria-label="Turn right" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" id="wu" hidden>Burn</button><button type="button" id="wf" hidden>Fire</button><button type="button" id="mtune" hidden>Tune</button><button type="button" id="mclear" hidden>Clear</button><button type="button" id="mback" hidden>Reset</button><button type="button" id="mwar" hidden>Spacewar!</button><button type="button" id="mleave" hidden>Leave</button></div><button type="button" id="mclose" aria-label="Leave it">&#215;</button></div>
+<div id="desk" role="dialog" aria-label="The old computer" hidden><div id="mpic"><canvas id="mcv"></canvas></div><div id="mbar"><canvas id="mkeys" aria-hidden="true"></canvas><span id="mnote" role="status"></span><button type="button" id="kup" aria-label="The line above" disabled></button><button type="button" id="kdown" aria-label="The line below" disabled></button><button type="button" id="kleft" aria-label="Tab it left" disabled></button><button type="button" id="kright" aria-label="Tab it right" disabled></button><button type="button" id="kgo" aria-label="Go" disabled></button><button type="button" id="kcode" aria-label="The code" disabled></button><button type="button" id="ktune" aria-label="The tune" disabled></button><button type="button" id="kwar" aria-label="Spacewar" disabled></button><button type="button" id="kclear" aria-label="Clear the tune" disabled></button></div><button type="button" id="mclose" aria-label="Leave it">&#215;</button></div>
 <div id="tip" role="status" hidden></div>
 <button id="skip" hidden>Skip opening</button>
 <button id="home" hidden>Title page</button>
 <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wname" aria-describedby="wline" hidden><section tabindex="-1"><h1 id="wname">Welcome to ART-0</h1><p id="wline">You come in peace…<br>the trouble is they don’t realise it…</p><button type="button">Begin</button></section></div>
 <div id="card" class="title"><div><h1>Loading the planet</h1></div></div>
-<script src="matter.min.js?v=0.5.14"></script>
-<script src="stars.js?v=0.5.14"></script>
-<script src="constellations.js?v=0.5.14"></script>
-<script src="paint.js?v=0.5.14"></script>
-<script src="hard.js?v=0.5.14"></script>
-<script src="cairns.js?v=0.5.14"></script>
-<script src="ship.js?v=0.5.14"></script>
-<script src="wreck.js?v=0.5.14"></script>
-<script src="carriage.js?v=0.5.14"></script>
-<script src="crystals.js?v=0.5.14"></script>
-<script src="machine.js?v=0.5.14"></script>
-<script src="names.js?v=0.5.14"></script>
-<script src="volcano.js?v=0.5.14"></script>
-<script src="song.js?v=0.5.14"></script>
-<script src="theme.js?v=0.5.14"></script>
-<script src="planetarium.js?v=0.5.14"></script>
-<script src="eliza.js?v=0.5.14"></script>
-<script src="console.js?v=0.5.14"></script>
-<script src="game.js?v=0.5.14"></script>
+<script src="matter.min.js?v=0.5.15"></script>
+<script src="stars.js?v=0.5.15"></script>
+<script src="constellations.js?v=0.5.15"></script>
+<script src="paint.js?v=0.5.15"></script>
+<script src="hard.js?v=0.5.15"></script>
+<script src="cairns.js?v=0.5.15"></script>
+<script src="ship.js?v=0.5.15"></script>
+<script src="wreck.js?v=0.5.15"></script>
+<script src="carriage.js?v=0.5.15"></script>
+<script src="crystals.js?v=0.5.15"></script>
+<script src="machine.js?v=0.5.15"></script>
+<script src="names.js?v=0.5.15"></script>
+<script src="volcano.js?v=0.5.15"></script>
+<script src="song.js?v=0.5.15"></script>
+<script src="theme.js?v=0.5.15"></script>
+<script src="planetarium.js?v=0.5.15"></script>
+<script src="eliza.js?v=0.5.15"></script>
+<script src="console.js?v=0.5.15"></script>
+<script src="game.js?v=0.5.15"></script>
 </body></html>

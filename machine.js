@@ -45,7 +45,7 @@ const tall=function(){const{hash,fbm}=Wreck.kit,inP=Carriage.inP,rc=Carriage.rc,
   if(k===0&&(fbm(x*.09+n*7,y*.07,5)>.57||e<2.4&&fbm(x*.5,y*.5,3)>.5))k=fbm(x*.2,y*.2,3)>.47?4:1;return put(o,z,al,k,e)}};
 // The hatch in its side. Six brass terminals on a black strip, five holes the wires come out of, and a mains inlet at the foot
 const TERM=i=>[-52+i*26,36],HOLE=i=>[-40+i*26,-64],INLET=[-88,70],MARKS=['12','17','15','23','31','26'];
-const side=function(){const{hash,fbm,stencil}=Wreck.kit,inP=Carriage.inP,rc=Carriage.rc,hy=Math.hypot,ab=Math.abs,NUM=MARKS.map(stencil),DO=stencil('TAPE 2'),put=(o,z,a,k,e)=>{o[0]=z;o[1]=a;o[2]=k;o[3]=e;return true},OUT=[[-112,-82],[-102,-92],[102,-92],[112,-82],[112,82],[102,92],[-102,92],[-112,82]];
+const side=function(){const{hash,fbm,stencil}=Wreck.kit,inP=Carriage.inP,rc=Carriage.rc,hy=Math.hypot,ab=Math.abs,NUM=MARKS.map(stencil),DO=stencil('CHIME PLAYER'),put=(o,z,a,k,e)=>{o[0]=z;o[1]=a;o[2]=k;o[3]=e;return true},OUT=[[-112,-82],[-102,-92],[102,-92],[112,-82],[112,82],[102,92],[-102,92],[-112,82]];
  return(x,y,o)=>{let e=inP(OUT,x,y);const q=inP(rc(-103,56,-73,98),x,y);
   // The inlet hangs below the plate, and its mouth opens downwards
   if(q>0){if(ab(x+88)<9&&y>84)return put(o,y>95?9:3,.5,6,q);let z=19-Math.max(0,1.6-q)*1.6,w=fbm(x*.3,y*.3,4);if(hy(ab(x+88)-11.6,y-61)<1.5)z+=1;return put(o,z,.95,w>.58?4:1,q)}
@@ -57,7 +57,7 @@ const side=function(){const{hash,fbm,stencil}=Wreck.kit,inP=Carriage.inP,rc=Carr
    for(let i=0;i<6;i++)if(ab(x-TERM(i)[0])<9&&y>49&&y<58&&NUM[i]((x-TERM(i)[0])/7.2,(y-53.6)/7.2)>.5&&fbm(x*.6,y*.6,2)<.8)return put(o,.4,1.15,0,e);
    return put(o,-1+fbm(x*.2,y*.2,3),.9+.4*fbm(x*.08,y*.08,3),fbm(x*.12+5,y*.12,4)>.6?4:6,e)}
   let z=12-Math.max(0,1.5-e)*1.6,k=7,al=1+.5*fbm(x*.06+7,y*.06,3);const w=fbm(x*.14+40,y*.14,5),fl=fbm(x*.5,y*.5,4);
-  if(y>-88&&y<-79&&x>-60&&x<-4&&DO((x+32)/6.4,(y+84)/6.4)>.5&&fl<.72)return put(o,z,1.2,0,e);
+  const np=inP(rc(-68,-90.4,34,-77.6),x,y);if(np>0){const burn=x-17+(fbm(x*.16,y*.16+3,4)-.5)*34,ink=ab(y+84)<3.6&&x>-62&&x<29&&DO((x+17)/6,(y+84)/6)>.5&&fl<.74;if(hy(x+65.4,y+84)<1.2||hy(x-31.4,y+84)<1.2)return put(o,z+2.4,.9,1,e);return put(o,z+1.5-Math.max(0,.9-np)*1.2,ink?1.2:burn>10?.5:1.05,ink?6:burn>10?6:burn>2||fl>.66?4:0,e)}
   if(y>70&&y<73&&x>-60||y>75&&y<76.2&&x>-60){if(fbm(x*.22,y*.22,4)<.58){k=2;al=1.05}}
   for(const a of[-104,104])for(const b of[-84,0,82])if(hy(x-a,y-b)<2.1)return put(o,z+1.5,.9,fbm(x,y,2)>.5?4:1,e);
   if(k===7&&(w>.64||fl>.69||e<3&&fl>.5)){k=w>.66||fl>.72?4:1;al=.65;z-=.3}
@@ -79,14 +79,14 @@ const field=(g,R,F,n,calm)=>{if(!trace||trace.width!==n){trace=document.createEl
  g.globalAlpha=.55;g.drawImage(trace,-R,-R,R*2,R*2);const k=R/512;g.save();g.scale(k,k);g.translate(-512,-512);g.fillStyle='#cfe6ff';for(const lv of[0,1,2]){g.globalAlpha=[.34,.68,1][lv];g.beginPath();for(const p of F){if((p[2]<.5?0:p[2]<.9?1:2)!==lv)continue;const z=p[2]>1.2?2.9:2.1;g.moveTo(p[0]+512+z,p[1]+512);g.arc(p[0]+512,p[1]+512,z,0,TAU)}g.fill()}g.restore()};
 const face=(pts,n)=>{const mk=c=>{const e=document.createElement('canvas');e.width=e.height=n;const q=e.getContext('2d'),u=n/1024;q.fillStyle=c;for(let i=0;i<pts.length;i+=3){const b=pts[i+2];q.globalAlpha=Math.min(1,b);const r=(b>1?2.5:1.95)*u;q.beginPath();q.arc((pts[i]+512)*u,(pts[i+1]+512)*u,Math.max(.55,r),0,TAU);q.fill()}return e};return{hot:mk('#cfe6ff'),warm:mk('#a6df72')}};
 // What is on the glass is a list of points under a name. When the name changes, the old points glow on as the new ones are struck
-const show=(key,pts,n,t)=>{if(cur?.key===key&&cur.n===n)return;if(cur)faces.push({f:cur.f,at:t});faces=faces.slice(-5);cur={key,n,f:face(pts(),n),from:t}};
+const show=(key,pts,n,t)=>{if(cur?.key===key&&cur.n===n)return;if(cur)faces.push({f:cur.f,at:t,w:key[0]==='m'?.1:1});faces=faces.slice(-5);cur={key,n,f:face(pts(),n),from:t}};
 const tube=(g,R,s)=>{const t=s.t,px=g.getTransform(),n=Math.round(clamp(R*2*Math.hypot(px.a,px.b),40,1100)/20)*20;g.save();g.beginPath();g.arc(0,0,R,0,TAU);g.clip();
  // The face of the tube is a pale thing even when it is dark
  let q=g.createRadialGradient(-R*.1,-R*.16,0,0,0,R);q.addColorStop(0,s.on?'#1b211c':'#23261f');q.addColorStop(.62,s.on?'#11161a':'#181a17');q.addColorStop(.93,'#0a0c0e');q.addColorStop(1,'#020303');g.fillStyle=q;g.fillRect(-R,-R,R*2,R*2);
  if(s.small);else if(s.key)show(s.key,s.pts,n,t);else if(cur){faces.push({f:cur.f,at:t});cur=null}
- g.globalCompositeOperation='lighter';if(!s.small)for(const f of faces){const k=Math.exp(-(t-f.at)/.75);g.globalAlpha=k*.8;g.drawImage(f.f.warm,-R,-R,R*2,R*2)}if(!s.small)faces=faces.filter(f=>t-f.at<4);if(s.field)field(g,R,s.field,Math.min(n,720),s.calm);
+ g.globalCompositeOperation='lighter';if(!s.small)for(const f of faces){const k=Math.exp(-(t-f.at)/.75);g.globalAlpha=k*.8*(f.w??1);g.drawImage(f.f.warm,-R,-R,R*2,R*2)}if(!s.small)faces=faces.filter(f=>t-f.at<4);if(s.field)field(g,R,s.field,Math.min(n,720),s.calm);
  if(cur&&!s.small){const k=Math.min(1,(t-cur.from)*5),w=s.calm?1:.93+.07*Math.sin(t*37);g.globalAlpha=.42;g.drawImage(cur.f.warm,-R,-R,R*2,R*2);g.globalAlpha=k*w;g.drawImage(cur.f.hot,-R,-R,R*2,R*2);if(R>60){g.globalAlpha=.20;const b=R*.012;for(const[a,c]of[[b,0],[-b,0],[0,b],[0,-b]])g.drawImage(cur.f.warm,-R+a,-R+c,R*2,R*2)}}
- if(s.flick!=null&&cur&&!s.small){const y=(LY(s.flick)-8)/512*R,h=44/512*R;g.save();g.beginPath();g.rect(-R,y,R*2,h);g.clip();g.globalAlpha=.3+.3*Math.sin(t*6.5);g.drawImage(cur.f.hot,-R,-R,R*2,R*2);g.restore()}
+ if(s.flick!=null&&cur&&!s.small){const y=(LY(s.flick)-3)/512*R,h=37/512*R;g.save();g.beginPath();g.rect(-R,y,R*2,h);g.clip();g.globalAlpha=.3+.3*Math.sin(t*6.5);g.drawImage(cur.f.hot,-R,-R,R*2,R*2);g.restore()}
  const u=R/512;for(const[x,y,b,r]of s.marks||[]){g.globalAlpha=Math.min(1,b);g.fillStyle='#e2f0ff';g.beginPath();g.arc(x*u,y*u,(r||4)*u,0,TAU);g.fill()}
  for(const p of s.live||[]){const a=t-p.at,f=Math.exp(-a/.12),w=p.quick?0:Math.exp(-a/.8);if(a<0||f<.02&&w<.02)continue;g.globalAlpha=Math.min(1,w*.75*(p.b||1));g.fillStyle='#a6df72';g.beginPath();g.arc(p.x*u,p.y*u,(p.r||3)*u,0,TAU);g.fill();if(f>.04){g.globalAlpha=Math.min(1,f*(p.b||1));g.fillStyle='#e2f0ff';g.beginPath();g.arc(p.x*u,p.y*u,(p.r||3)*u,0,TAU);g.fill()}}
  if(s.on){g.globalAlpha=1;q=g.createRadialGradient(0,0,0,0,0,R);q.addColorStop(0,'#6f9a5a1c');q.addColorStop(1,'#6f9a5a04');g.fillStyle=q;g.fillRect(-R,-R,R*2,R*2)}
@@ -99,6 +99,44 @@ let grime=null;const dirt=()=>{const{fbm,ease}=Wreck.kit,n=420,c=document.create
 // Draws it whole. s.on is the glass, s.lit how far the lamps have come up, s.ac and s.pc what they say, s.dim how far it stands in the dark
 const draw=(g,s)=>{const m=work().get(),c=s.dim?dark(m.b,s.dim):m.b;Hard.shrink(g,c,-120,-94,240,252);tube(g,GLASS,s);
  if(s.lit)LAMPS.forEach((q,i)=>{if(i/LAMPS.length>s.lit||!((((q.r?s.ac:s.pc)>>q.bit)&1)||s.lit<1&&i/LAMPS.length>s.lit-.35))return;const k=s.glow??1;g.save();g.globalAlpha=k;Carriage.bulb(g,q.x,q.y,1.9,1,'#ffb45a','#c8481c');Carriage.glow(g,q.x,q.y,6.5,'#ff8a3a',.6*k);g.restore()})};
+// ---------- The control plate. One place and one size from first to last. Measured in halves of a screen point ----------
+// wide puts the message window and all nine keys in a row, and otherwise they stand in three
+const NAMES=['up','down','left','right','go','code','tune','war','clear'],deck=(W,wide)=>{const K={},B=(n,x,y,w,h)=>{K[n]={x,y,w,h}};let win,H,cover;
+ if(wide){H=62;win=[10,9,142,44];let x=160;for(let i=0;i<9;i++){const w=i<4?24.5:i===4?31:27;B(NAMES[i],x,9,w,44);x+=w+(i===4?7:1.5)}W=x+8;cover=[K.code.x-2,7.5,x-K.code.x+2,47]}
+ else{H=112;win=[9,8,W-18,35];const a=(W-18-4*2)/5.25;let x=9;for(let i=0;i<5;i++){const w=i===4?a*1.25:a;B(NAMES[i],x,48,w,28);x+=w+2}const b=(W-18-3*2)/4;for(let i=0;i<4;i++)B(NAMES[5+i],9+i*(b+2),79,b,27);cover=[7,77.5,W-14,30]}
+ return{W,H,win,K,cover}};
+const WAY={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+// The bat itself, lying along y with its foot at nought
+const batArt=function(){const{fbm}=Wreck.kit,ab=Math.abs;return(x,y,o)=>{if(y<-11||y>1.5)return false;const w=y<-7?Math.sqrt(Math.max(0,1-((y+7)/4)**2))*2.7:1.5+1.2*(-y/7),e=w-ab(x);if(e<=0)return false;o[0]=3+Math.sqrt(Math.max(0,1-(x/w)**2))*w*1.1;o[1]=1.1;o[2]=fbm(x*.5,y*.5,3)>.68?4:1;o[3]=e;return true}};
+const deckArt=function(D){const{fbm,stencil}=Wreck.kit,inP=Carriage.inP,rc=Carriage.rc,ab=Math.abs,hy=Math.hypot,{W,H,win:[wx,wy,ww,wh]}=D,put=(o,z,a,k,e)=>{o[0]=z;o[1]=a;o[2]=k;o[3]=e;return true},L={};for(const n of NAMES.slice(4))L[n]=stencil({go:'G0',code:'C0DE',clear:'WIPE'}[n]||n.toUpperCase());
+ const OUT=[[0,5],[5,0],[W-5,0],[W,5],[W,H-5],[W-5,H],[5,H],[0,H-5]],C=NAMES.map(n=>[n,D.K[n]]);
+ return(x,y,o)=>{const e=inP(OUT,x,y);if(e<=0)return false;const fl=fbm(x*.5,y*.5,4),w=fbm(x*.14+9,y*.14+30,5);
+  const q=inP(rc(wx,wy,wx+ww,wy+wh),x,y);if(q>-1.6&&q<=0&&x>wx-1.6&&x<wx+ww+1.6&&y>wy-1.6&&y<wy+wh+1.6)return put(o,13.4,.9,fl>.56?4:1,e);if(q>0)return put(o,4,.5,6,e);
+  for(const[n,k]of C){if(x<k.x||x>k.x+k.w||y<k.y||y>k.y+k.h)continue;const cx=k.x+k.w/2;
+   // A little lamp over each key, and the key in its well
+   if(hy(x-cx,y-k.y-3)<2.3)return put(o,hy(x-cx,y-k.y-3)<1.4?8:12.6,.9,1,e);if(y<k.y+6)break;
+   if(n in WAY){const[ax,ay]=WAY[n],cy=k.y+6+(k.h-6)/2,u=x-cx,v=y-cy,b=inP(rc(k.x+.4,k.y+6,k.x+k.w-.4,k.y+k.h-.4),x,y),r=hy(u,v);if(b<=0)break;if(b<.9)return put(o,10.6,1.1,6,e);
+    // A bat handled switch in a steel bush, and an arrow for the way it throws
+    if(r<5.6){if(r<2.9)return put(o,7,.6,6,e);const t=Math.atan2(v,u),hex=5.4*Math.cos(Math.PI/6)/Math.cos(((t+TAU)%(TAU/6))-Math.PI/6);return r<hex?put(o,15.4-(r>hex-.8?.8:0),1,fl>.62?4:1,e):put(o,11.6,1,7,e)}
+    const D=(ax?k.w/2:(k.h-6)/2)-3.6,f=u*ax+v*ay-D,s=ab(u*ay-v*ax);if(f>-3&&f<1.4&&s<(1.4-f)*.85&&fl<.74)return put(o,12,1.25,0,e);break}
+   const b=inP(rc(k.x+.4,k.y+6,k.x+k.w-.4,k.y+k.h-.4),x,y);if(b<=0)break;if(b<1.1)return put(o,3,1.2,6,e);const u=x-cx,v=y-(k.y+6+k.h)/2-.2-k.y/2,z=17-Math.max(0,3.4-b)*1.5+(b>3.4?-.5*(1-Math.min(1,hy(u,v)/12)):0);let ink=0;
+   if(b>3.2){const s=n==='go'?8:H<70?4.9:5.4;ink=L[n](u/s,v/s)>.5}
+   const red=n==='go';if(ink&&fl<.8)return put(o,z-.3,red?1.5:1.3,red?0:6,e);const wear=fl>.73||b<3.4&&fl>.54;return put(o,z,wear?.8:1,wear?(fl>.7?4:1):red?2:0,e)}
+  let z=12-Math.max(0,1.6-e)*1.6,k=7,a=1+.5*fbm(x*.06+70,y*.06,3);for(const u of[4.6,W-4.6])for(const v of[4.6,H-4.6])if(hy(x-u,y-v)<1.9)return put(o,z+1.4,.9,fl>.5?4:1,e);
+  if(w>.63||fl>.69||e<2.6&&fl>.5){k=w>.655||fl>.72?4:1;a=.66;z-=.3}return put(o,z,a,k,e)}};
+// Bolted over the last four keys until there is something for them to do
+const coverArt=function(W,H){const{fbm}=Wreck.kit,inP=Carriage.inP,rc=Carriage.rc,hy=Math.hypot;return(x,y,o)=>{const e=inP(rc(.5,.5,W-.5,H-.5),x,y);if(e<=0)return false;const fl=fbm(x*.5+30,y*.5,4),w=fbm(x*.1+3,y*.1+8,5);let z=21-Math.max(0,1.6-e)*1.6,k=0,a=.9;for(const u of[5,W-5])for(const v of[5,H-5])if(hy(x-u,y-v)<2.1){o[0]=z+1.5;o[1]=.9;o[2]=fl>.5?4:1;o[3]=e;return true}
+ const s=(x+y)%22;if(s<5&&y>H*.3&&y<H*.7&&fl<.6){k=2;a=1}if(w>.56||fl>.68||e<2.4&&fl>.5){k=w>.6||fl>.7?4:1;a=.7;z-=.3}o[0]=z;o[1]=a;o[2]=k;o[3]=e;return true}};
+const decks=new Map(),deckWork=(W,wide)=>{const key=W+(wide?'w':'s');let d=decks.get(key);if(!d){const D=deck(W,wide);d={D,w:Wreck.kit.work(function*(){const k=coarse?4:3.4,p=yield*Carriage.bake(D.W,D.H,0,0,deckArt(D),0,k,1.02),c=yield*Carriage.bake(D.cover[2],D.cover[3],0,0,coverArt(D.cover[2],D.cover[3]),0,k,1.04),b=yield*Carriage.bake(8,15,-4,-12,batArt(),0,6,1);return{p,c,b}})};decks.set(key,d)}return d};
+// s has lit (how bright each lamp is, by name), down (the key held), text (lines), open (0 to 1, the cover coming away)
+const drawDeck=(g,d,s)=>{const{D}=d,m=d.w.get();g.clearRect(-20,-20,D.W+40,D.H+60);Hard.shrink(g,m.p,0,0,D.W,D.H);
+ for(const n of NAMES){const k=D.K[n],l=s.lit[n]||0,cx=k.x+k.w/2;const held=s.down[n]>0;if(held&&!(n in WAY)){g.save();g.beginPath();g.rect(k.x+1.4,k.y+7,k.w-2.8,k.h-8.4);g.clip();g.translate(0,1.1);Hard.shrink(g,m.p,0,0,D.W,D.H);g.translate(0,-1.1);g.fillStyle='#0a060e59';g.fillRect(k.x,k.y,k.w,k.h);g.restore()}
+  if(n in WAY){const[ax,ay]=WAY[n],cy=k.y+6+(k.h-6)/2;g.save();g.translate(cx,cy);g.rotate(Math.atan2(ax,-ay));g.fillStyle='#05030799';g.beginPath();g.ellipse(1,held?-3:.6,3,held?6.4:3.4,0,0,TAU);g.fill();g.scale(1,held?.86:.36);if(!held)g.translate(0,4);Hard.shrink(g,m.b,-4,-12,8,15);g.restore()}
+  if(!l){g.fillStyle='#08050b8c';g.fillRect(k.x+1.4,k.y+7,k.w-2.8,k.h-8.4)}else{g.save();g.globalAlpha=l;Carriage.bulb(g,cx,k.y+3,1.5,1,'#ffb45a','#c8481c');Carriage.glow(g,cx,k.y+3,6,'#ff8a3a',.7*l);g.restore()}}
+ if(s.open<1){const[x,y,w,h]=D.cover,e=s.open*s.open;g.save();g.translate(x,y+e*26);g.rotate(e*.12);g.globalAlpha=1-e;g.fillStyle='#04020666';g.fillRect(1.4,2.2,w,h);Hard.shrink(g,m.c,0,0,w,h);g.restore()}
+ // Words in small lamps behind a dusty pane
+ const[x,y,w,h]=D.win,c=1,n=s.text.length,Y=y+(h-(n*7+(n-1)*3.4)*c)/2;s.text.forEach((t,i)=>{const P=[];word(P,t,0,0,c,1);const X=x+(w-(t.length*6-1)*c)/2;g.globalAlpha=.22;g.fillStyle='#ff7a2a';g.beginPath();for(let j=0;j<P.length;j+=3){const a=X+P[j]+.5,b=Y+i*10.4*c+P[j+1]+.5;g.moveTo(a+1,b);g.arc(a,b,1,0,TAU)}g.fill();g.globalAlpha=1;g.fillStyle='#ffc98a';g.beginPath();for(let j=0;j<P.length;j+=3){const a=X+P[j]+.5,b=Y+i*10.4*c+P[j+1]+.5;g.moveTo(a+.44,b);g.arc(a,b,.44,0,TAU)}g.fill()});
+ const q=g.createLinearGradient(x,y,x+w*.5,y+h);q.addColorStop(0,'#ffe2b81a');q.addColorStop(.5,'#ffe2b806');q.addColorStop(1,'#00000000');g.globalAlpha=1;g.fillStyle=q;g.fillRect(x,y,w,h)};
 // The wiring card, scorched across one corner. It says which wire goes to which terminal
 const COLS=[['#a8463a',0],['#c08a35',1],['#4f7691',2],['#b9ad97',3],['#5f7a52',4]],TO=[2,4,0,5,1];let paper=null;
 const cardPic=()=>{if(paper)return paper;const{fbm,stencil}=Wreck.kit,k=6,w=46,h=74,c=document.createElement('canvas');c.width=w*k;c.height=h*k;const q=c.getContext('2d'),d=q.createImageData(w*k,h*k),N=['15','31','12','26','1'].map(stencil),hx=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),C=COLS.map(a=>hx(a[0]));
@@ -157,16 +195,18 @@ const cpu=ring=>{const M=new Int32Array(4096),c={M,ac:0,pc:B0,t:0,idle:0,load(sr
   case 0o70:c.ac=w&0o10000?0o777777-y:y;us=5;break;case 0o72:if((w&0o7777)===0o21)ring(c.ac&0o37,c.t);us=5;break;default:us=5}c.t+=us*1e-6}if(c.t<to)c.t=to}};return c};
 const TUNE=[1,2,4,8,16,4,8,16,1,2,8,16,4,8,16,8];
 // Where the seventeen lines stand on the glass
-const LY=i=>-354+i*42,lineAt=y=>clamp(Math.round((y+337)/42),0,16);
+const LY=i=>-282+i*37,lineAt=y=>clamp(Math.round((y+266)/37),0,16);
+const head=(P,H)=>H.forEach((t,i)=>word(P,t,-(t.length*6-1)*2.1,-412+i*50,4.2,1.15));
 // Each line may stand some tab stops out of true. A true line is bright, and the faint uprights show where the columns belong
 const TAB=64,OFF=[0,1,0,-1,2,0,-2,1,0,0,-1,2,1,0,-2,0,1];
-const listing=(off,sel,tune,gone=0)=>{const P=[];if(!gone)for(const x of[-328,-216,-102,148])for(let y=-374;y<350;y+=17)P.push(x,y,.25);MENDED.forEach((v,i)=>{if(i<gone)return;const on=i===sel,b=on?1.5:off[i]?.58:1,c=on?1.5:off[i]?.4:.62,l=LINES[i],x=-318+off[i]*TAB,y=LY(i);word(P,oct(B0+i,3),x,y,4.6,c);word(P,l[0]?l[0]+',':'',x+112,y,4.6,b);word(P,v==='tune'?'...':v,x+226,y,4.6,b);word(P,oct(v==='tune'?tune[0]:asm(v),6),x+476,y,4.6,c)});return P};
+const listing=(off,sel,tune,gone=0,H=[])=>{const P=[];head(P,H);if(!gone)for(const x of[-328,-216,-102,148])for(let y=-296;y<350;y+=17)P.push(x,y,.25);MENDED.forEach((v,i)=>{if(i<gone)return;const on=i===sel,b=on?1.5:off[i]?.58:1,c=on?1.5:off[i]?.4:.62,l=LINES[i],x=-318+off[i]*TAB,y=LY(i);word(P,oct(B0+i,3),x,y,4.6,c);word(P,l[0]?l[0]+',':'',x+112,y,4.6,b);word(P,v==='tune'?'...':v,x+226,y,4.6,b);word(P,oct(v==='tune'?tune[0]:asm(v),6),x+476,y,4.6,c)});return P};
 // The tune, sixteen rows of five stones, laid on its side so that it reads from left to right
-const GX=i=>-372+i*49.6,GY=k=>196-k*92,grid=tune=>{const P=[];for(let i=0;i<16;i++)for(let k=0;k<5;k++){const x=GX(i),y=GY(k);if(tune[i]>>k&1){P.push(x,y,1.6);for(let a=0;a<7;a++)P.push(x+Math.cos(a/7*TAU)*8,y+Math.sin(a/7*TAU)*8,1.3);for(let a=0;a<12;a++)P.push(x+Math.cos(a/12*TAU)*16,y+Math.sin(a/12*TAU)*16,1.1)}else P.push(x,y,i%4?.5:.95)}
+const GX=i=>-372+i*49.6,GY=k=>196-k*92,grid=(tune,at,H=[])=>{const P=[];head(P,H);if(at)for(let a=0;a<4;a++)for(let j=6;j<13;j+=3)for(const q of[-1,1]){const u=(a&1?1:-1)*(25-(q<0?j:0)),v=(a&2?1:-1)*(25-(q>0?j:0));P.push(GX(at[0])+u,GY(at[1])+v,1.2)}
+ for(let i=0;i<16;i++)for(let k=0;k<5;k++){const x=GX(i),y=GY(k);if(tune[i]>>k&1){P.push(x,y,1.6);for(let a=0;a<7;a++)P.push(x+Math.cos(a/7*TAU)*8,y+Math.sin(a/7*TAU)*8,1.3);for(let a=0;a<12;a++)P.push(x+Math.cos(a/12*TAU)*16,y+Math.sin(a/12*TAU)*16,1.1)}else P.push(x,y,i%4?.5:.95)}
  // A stone for each row, the largest at the foot
  for(let k=0;k<5;k++){const r=27-k*4;for(let a=0;a<16;a++){const t=a/16*TAU,z=1+.1*Math.sin(t*3+k*2);P.push(-444+Math.cos(t)*r*z,GY(k)+Math.sin(t)*r*.62*z,.9)}}
- word(P,'tun,',-62,-298,5.2,.9);for(let i=0;i<16;i+=4)for(let a=-4;a<5;a++)P.push(GX(i)-24.8,0+a*50,.28);return P};
+ for(let i=0;i<16;i+=4)for(let a=-4;a<5;a++)P.push(GX(i)-24.8,0+a*50,.28);return P};
 const cellAt=(x,y)=>{const i=Math.round((x+372)/49.6),k=Math.round((196-y)/92);return i>=0&&i<16&&k>=0&&k<5?[i,k]:null};
 // Samson's stars, for when it has been mended
 const sky=ra=>{const P=[];(window.SAMSON||[]).forEach((L,m)=>{for(const[X,Y]of L){const x=-(((X-ra+4096)%8192+8192)%8192-4096);if(x*x+Y*Y<480*480)P.push(x,-Y,[1.9,1.2,.8,.45][m])}});return P};
-return{work,draw,wire,pic,cardPic,COLS,TO,TERM,HOLE,INLET,TAB,OFF,wipe,tube,cabinets,word,cpu,listing,grid,sky,lineAt,cellAt,GX,GY,LY,LINES,MENDED,TUNE,B0,asm,oct,GLASS,STONES:[146.83,220,293.66,392,493.88]}})();
+return{head,work,draw,deckWork,drawDeck,NAMES,wire,pic,cardPic,COLS,TO,TERM,HOLE,INLET,TAB,OFF,wipe,tube,cabinets,word,cpu,listing,grid,sky,lineAt,cellAt,GX,GY,LY,LINES,MENDED,TUNE,B0,asm,oct,GLASS,STONES:[146.83,220,293.66,392,493.88]}})();
