@@ -63,16 +63,16 @@ let deckD=null,words=[],down={},dirty=1,cover=0,cur=[0,0],plate=[0,0,0,0];
 const note=t=>{if(t!==say0||!t)$('mnote').textContent=t;say0=t;words=t?[t.toUpperCase()]:[];dirty=1};
 // Which keys can be used now. The rest stay where they are, dark or under their cover
 const lamps=()=>{const L={},n=left();if(stage==='list'){if(n){L.up=L.down=1;L.left=off[sel]>-2?1:0;L.right=off[sel]<2?1:0}else L.go=1}else if(stage==='tune'){L.up=L.down=L.left=L.right=L.go=L.clear=1}else if(stage==='war'&&war?.play)L.up=L.left=L.right=L.go=1;
- if(loaded&&stage!=='send'){L.code=stage==='done'?1:.4;L.tune=stage==='tune'?1:.4;L.war=stage==='war'?1:.4}return L};
+ if(stage==='done')L.go=1;if(loaded&&stage!=='send'){L.code=stage==='done'?1:.4;L.tune=stage==='tune'?1:.4;L.war=stage==='war'?1:.4}return L};
 const bar=()=>{let t='';const n=left();
  if(stage==='power')t='Plug in the lead from ART-0';else if(stage==='wires')t='Join the loose wires';
  else if(stage==='list')t=!n?'GO sends it to ART-0':n===BAD&&!sel?FINE()?'Cursor keys or WASD line it up':'Tap a line, then tab it across':M.LINES[sel][2];
- else if(stage==='send')t='ART-0 is listening';else if(stage==='done')t='Tape is now one of your tools';else if(stage==='tune')t='Tap a point to give it a beat';else if(stage==='war'&&war?.play)t=FINE()?'WASD or cursors. Space fires':'Up burns. GO fires';
+ else if(stage==='send')t='ART-0 is listening';else if(stage==='done')t='Press LEAVE, then choose Tape';else if(stage==='tune')t='Tap a point to give it a beat';else if(stage==='war'&&war?.play)t=FINE()?'WASD or cursors. Space fires':'Up burns. GO fires';
  note(t);keys()};
-const keys=()=>{const L=lamps();for(const n of M.NAMES){const b=$('k'+n),o=!(L[n]>0);if(b.disabled!==o)b.disabled=o}dirty=1};
+const keys=()=>{$('kgo').setAttribute('aria-label',stage==='done'?'Leave':'Go');const L=lamps();for(const n of M.NAMES){const b=$('k'+n),o=!(L[n]>0);if(b.disabled!==o)b.disabled=o}dirty=1};
 // What it says of itself, over the listing, always in the same two lines
-const HEAD=()=>stage==='tune'?['CHIME PLAYER','WRITE IT A TUNE']:loaded&&stage!=='send'?['TAPE IS ABOARD ART-0','USE TAPE WHERE CAIRNS SING']:stage==='send'?['CHIME PLAYER','SENDING TO ART-0']:left()||stage==='war'?['CHIME PLAYER. DAMAGED','LINE IT UP AND IT WILL PLAY']:['CHIME PLAYER. READY','PRESS GO AND ART-0 PLAYS IT'];
-const act=n=>{if(stage==='list'){if(n==='up')pick(sel-1);else if(n==='down')pick(sel+1);else if(n==='left')tab(-1);else if(n==='right')tab(1);else if(n==='go'&&!left())send()}
+const HEAD=()=>stage==='tune'?['CHIME PLAYER','WRITE IT A TUNE']:loaded&&stage!=='send'?['DONE. ART-0 HAS THE TAPE','NOW IT CAN PLAY THE CHIMES']:stage==='send'?['CHIME PLAYER','SENDING TO ART-0']:left()||stage==='war'?['CHIME PLAYER. DAMAGED','LINE IT UP AND IT WILL PLAY']:['CHIME PLAYER. READY','PRESS GO AND ART-0 PLAYS IT'];
+const act=n=>{if(stage==='done'&&n==='go'){if(T-at0>.5)shut();return}if(stage==='list'){if(n==='up')pick(sel-1);else if(n==='down')pick(sel+1);else if(n==='left')tab(-1);else if(n==='right')tab(1);else if(n==='go'&&!left())send()}
  else if(stage==='tune'&&M.NAMES.indexOf(n)<5){if(n==='go')return cell(...cur);cur=[clamp(cur[0]+(n==='right')-(n==='left'),0,15),clamp(cur[1]+(n==='up')-(n==='down'),0,4)];rev++;click(.3)}
  if(!loaded||stage==='send')return;if(n==='clear'&&stage==='tune'){const empty=tune.every(v=>v===32);tune=empty?[...M.TUNE]:tune.map(()=>32);rows();rev++;click();save();note(empty?'The old tune is back':'Again for the old tune');return}
  if(n==='code'&&stage!=='done'||n==='tune'&&stage!=='tune'){click();M.wipe();war=null;rev++;go(n==='code'?'done':'tune')}else if(n==='war'&&stage!=='war'){click();startWar(1);go('war')}};
@@ -83,7 +83,7 @@ const FLY={left:'l',right:'r',up:'u',go:'f'};
 // The plate never moves. Its size is settled by the screen alone, and not by the step
 const measure=()=>{const pw0=Math.min(W-16,1360),how=W<H&&W<700?2:pw0>=1210?0:1,w=how===2?Math.min(W-12,440):how?Math.min(pw0,960):pw0;deckD=M.deckWork(Math.floor(w/2),how);deckD.w.warm(2);const{D}=deckD,pw=D.W*2,ph=D.H*2,x=(W-pw)/2,y=H-ph-6;plate=[x,y,pw,ph];foot=ph+10;
  const b=$('mbar');Object.assign(b.style,{left:x+'px',top:y+'px',width:pw+'px',height:ph+'px'});const c=$('mkeys'),dp=Math.min(3,devicePixelRatio||1);c.width=Math.round(pw*dp);c.height=Math.round(ph*dp);for(const n of M.NAMES){const k=D.K[n];Object.assign($('k'+n).style,{left:k.x*2-5+'px',top:k.y*2-2+'px',width:k.w*2+10+'px',height:k.h*2+4+'px'})}note(say0)};
-const deckDraw=dt=>{const want=loaded?1:0;if(cover<want){cover=calm?1:Math.min(1,cover+dt*1.1);dirty=1}for(const n in down)if(down[n]<=T){delete down[n];dirty=1}if(!dirty||!deckD?.w.done())return;dirty=0;const c=$('mkeys'),q=c.getContext('2d'),k=c.width/deckD.D.W;q.setTransform(k,0,0,k,0,0);M.drawDeck(q,deckD,{lit:lamps(),down,text:words,open:cover})};
+const deckDraw=dt=>{const want=loaded?1:0;if(cover<want){cover=calm?1:Math.min(1,cover+dt*1.1);dirty=1}for(const n in down)if(down[n]<=T){delete down[n];dirty=1}if(!dirty||!deckD?.w.done())return;dirty=0;const c=$('mkeys'),q=c.getContext('2d'),k=c.width/deckD.D.W;q.setTransform(k,0,0,k,0,0);M.drawDeck(q,deckD,{lit:lamps(),down,text:words,open:cover,leave:stage==='done'})};
 // ---------- Where the eye is ----------
 const view=()=>{const w=W,H1=H-foot,top=12;if(stage==='power'||stage==='wires'||stage==='send'){const join=stage==='wires',b=tall?[-122,join?-36:-98,122,join?372:416]:H<500&&join?[-10,-98,358,104]:[-126,-98,358,190],s=Math.min(w/(b[2]-b[0]+10),(H1-top)/(b[3]-b[1]+6));return{s,x:(b[0]+b[2])/2,y:(b[1]+b[3])/2,cx:w/2,cy:top+(H1-top)/2}}
  const s=Math.min(w,H1-4)/147;return{s,x:0,y:0,cx:w/2,cy:H1/2+1}};
@@ -145,13 +145,13 @@ const drop=e=>{if(!held)return;const k=held;held=null;const[x,y]=at(e),[px,py]=P
  else if(k.wire!=null&&k.moved){const i=k.wire,t=term(ends[i][0],ends[i][1]);if(t>=0)join(i,t);if(picked===i)picked=-1}else if(k.wire!=null&&k.was===k.wire)picked=-1};
 // Keys are known by where they lie, so that other keyboards work too
 const keyOf=e=>({ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Enter:'go',NumpadEnter:'go',Space:'go'})[e.code];
-const key=e=>{if(!up||e.key==='Escape'||e.ctrlKey||e.metaKey||e.altKey)return;const n=keyOf(e),on=document.activeElement?.tagName==='BUTTON'&&$('desk').contains(document.activeElement);e.stopPropagation();if(dir<0||on&&n==='go')return;let did=!!n;
+const key=e=>{if(up&&e.key==='Escape'){e.preventDefault();e.stopPropagation();return shut()}if(!up||e.ctrlKey||e.metaKey||e.altKey)return;const n=keyOf(e),on=document.activeElement?.tagName==='BUTTON'&&$('desk').contains(document.activeElement);e.stopPropagation();if(dir<0||on&&n==='go')return;let did=!!n;
  if(e.code==='Tab'){if(stage!=='list'||!left())return;did=1;wakeSound();tab(e.shiftKey?-1:1)}else if(e.repeat);
  else if(stage==='power'&&n==='go'){if(!plug.in){wakeSound();plugIn()}}else if(stage==='wires'&&e.key>='1'&&e.key<='6'){wakeSound();const i=+e.key-1;if(picked<0){if(i<5&&!joins[i])picked=i}else{join(picked,i);picked=-1}did=1}
  else if(n)throwOn(n);if(did)e.preventDefault()},
  take=()=>{if(!war.mine){war.mine=1;deal();bar()}},wakeSound=()=>{h.audio();ac=h.ac();room=h.room();out=h.out()};
 const wire=()=>{if(wired)return;wired=1;cv=$('mcv');g=cv.getContext('2d');new ResizeObserver(fit).observe($('mpic'));cv.onpointerdown=press;cv.onpointermove=drag;cv.onpointerup=drop;cv.onpointercancel=()=>{held=null};
- $('mclose').onclick=()=>shut();
+ $('mclose').onclick=()=>shut();Terminal.cross($('mx'),50,38);
  for(const n of M.NAMES){const b=$('k'+n);b.onpointerdown=e=>{if(b.disabled)return;b.setPointerCapture(e.pointerId);touched=1;throwOn(n)};b.onpointerup=b.onpointercancel=()=>{throwOff(n);b.blur()};b.onclick=e=>{if(touched){touched=0;return}throwOn(n);throwOff(n)};b.oncontextmenu=e=>e.preventDefault()}
  addEventListener('keydown',key,true);addEventListener('keyup',e=>{const n=keyOf(e);if(n)throwOff(n)},true);addEventListener('blur',()=>{for(const n in down)throwOff(n)})};
 const shut=()=>{if(!up||dir<0)return;dir=-1;held=null;wake=[];cpu=null;humOff();h.leave?.()};
