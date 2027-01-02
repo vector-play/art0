@@ -61,6 +61,11 @@ void main(){vec2 o=p-C.xy;float ca=cos(C.z),sa=sin(C.z);vec2 l=vec2(o.x*ca+o.y*s
   float pt=smoothstep(.60,.70,mid.b*.5+soft*.3+fine.b*.2+(w-1.)*.55);in0=max(in0,pt);hot=max(hot,pt*(.30+.35*fine.b));
   al=mix(al,vec3(.05,.015,.01),in0);vec3 rk=hot<.5?mix(vec3(.34,.022,.004),vec3(1.5,.24,.02),hot*2.):mix(vec3(1.5,.24,.02),vec3(3.0,1.45,.38),(hot-.5)*2.);
   em=rk*in0+vec3(.42,.045,.006)*w*w*(.25+.75*exp(-e*9.))*(1.-in0)*(.5+sk);}
+ else if(mat==11){vec4 gr=texture2D(T,l/41.);al=mix(vec3(.335,.325,.295),vec3(.66,.645,.60),smoothstep(.30,.72,h));al=mix(al,vec3(.47,.40,.31),smoothstep(.55,.72,big.b)*.5);al*=.78+.44*gr.b;al=mix(al*1.2,al,cut);bm=bm*.45+(gr.rg-.5)*.5;
+  float near=smoothstep(.55,1.6,V.x);for(int s=0;s<3;s++){float sz=s==0?15.:s==1?7.5:3.6;vec2 u=l/sz+(mid.ab-.5)*.9+float(s)*17.3,ic=floor(u),fc=u-ic;
+   for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 v=vec2(float(x),float(y)),k=ic+v;vec3 r=fract(sin(vec3(dot(k,vec2(127.1,311.7)),dot(k,vec2(269.5,183.3)),dot(k,vec2(74.7,246.1))))*437.585);if(r.z>.58)continue;vec2 w=v+.2+r.xy*.6-fc;w.y*=1.+.5*r.x;
+    float R=.14+.5*r.z,q=length(w)+(gr.a-.5)*.14,in0=1.-smoothstep(R*.80,R*1.02,q);al*=1.-(.80-.25*float(s)*.5)*in0*smoothstep(-R*1.5,R*.7,dot(w,vec2(ca*0.+.35,.94))+R*.35);bm-=w/max(R,.05)*in0*.9*near;float lip=smoothstep(R*.9,R*1.04,q)*(1.-smoothstep(R*1.04,R*1.35,q));al*=1.+.30*lip*near;}}
+  rough=1.;}
  else if(mat==8){vec2 ve=texture2D(T,l/46.).ba;float hole=smoothstep(.66,.74,ve.x);al=mix(vec3(.035,.037,.044),vec3(.155,.155,.17),h);al*=1.-.7*hole;al=mix(al*1.5,al,cut);bm=bm*.8+(ve-.5)*.5;rough=.45;float ck=smoothstep(.03,.0,abs(mid.a-.5+(fine.b-.5)*.1));al*=1.-.6*ck;float w=clamp(glow.a/1.7,0.,1.),m=mid.b*.5+fine.b*.5,op=max(smoothstep(.80-w*.5,.92-w*.5,m),ck*smoothstep(.0,.3,w));em=mix(vec3(.85,.10,.015),vec3(2.3,.95,.20),smoothstep(.40,.72,m)*w)*op*(.25+.85*w);}
  else{al=mix(vec3(.055,.075,.075),vec3(.30,.36,.34),smoothstep(.2,.9,h));al=mix(al,vec3(.62,.62,.55),smoothstep(.79,.86,mid.b)*.5);bm*=.42;t=pow(1.-dep,1.25)*1.25;rough=.35;}
  al*=tint;

@@ -4,7 +4,7 @@
 
 # ART-0
 
-Version 0.5.25. The number goes up by 0.0.1 with every release and is set at the top of `game.js`.
+Version 0.5.26. The number goes up by 0.0.1 with every release and is set at the top of `game.js`.
 
 You are set down on a moon called Tor in a small white gun carriage. The Cairns, who live there and are made of stone, see you, panic, and bury you under boulders. ART-0 is a browser artillery game by David M. Berry about digging yourself out of that misunderstanding. You have plenty of ways to break rock and no reason to hurt anyone. The aim is first contact.
 
@@ -38,6 +38,7 @@ Each tool does something different to the pile.
 | Mine | Burrows into a boulder, then bursts it from inside. Stand well back, or behind rock |
 | Glue | Seals a ceiling so that you can tunnel beneath it. Blasts crack the seal |
 | Pulse | Shoves loose stone away without breaking it |
+| Jets | Hold for a leap on cold gas. They fold away behind plates when they aren't in use, and a full tank is good for one long jump |
 
 Hyperspace is there for emergencies. Each jump is likelier to fail than the last.
 
@@ -61,6 +62,8 @@ They also sing. Each song is a few notes at different heights, and you answer by
 | :---: | :---: | :---: | :---: | :---: |
 | <img src="docs/images/rock-sand.jpg" alt="Sandstone" width="160"> | <img src="docs/images/rock-ice.jpg" alt="Frostrock" width="160"> | <img src="docs/images/rock-glass.jpg" alt="Glassrock" width="160"> | <img src="docs/images/rock-iron.jpg" alt="Ironstone" width="160"> | <img src="docs/images/rock-fire.jpg" alt="Firestone" width="160"> |
 | The common rock of Tor. The right tool depends on its size | Melts at any size, and floats | Light passes through it, but one shock wave shatters it | Shells skid off, so burst it from inside | Full of gas. Drill it before anything hot comes near |
+
+A pale sixth kind, Breathstone, is full of cold gas. Drill it close by and the gas goes into ART-0's tank for the jets.
 
 Point at a rock to see what it is and which tool suits it. The probe goes further, and shows what a rock is made of, what it weighs and what it is holding up. Some rocks have dull gold seams. They hold crystals that recharge you, which careful tools set free and blasts shatter.
 

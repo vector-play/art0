@@ -95,6 +95,48 @@ const whip=function*(put){const{fbm}=Wreck.kit;return yield*bake(16,46,-42,-88,(
  if(y>-46.6){const e=Math.min(2.2+(y+43)*.16-Math.abs(x+29.5),y+46.6);if(e>0)return put(o,2.5+Math.sqrt(Math.max(0,4.6-Math.pow(x+29.5,2)))*.6-(Math.abs((y+90)%1.15-.57)<.2?.9:0),.85,fbm(x*.9,y*.9,3)>.54?4:1,e)}
  const t=(42-Math.sqrt(Math.max(0,1764+12*(45+y))))/6,c=-29.5-3*t-3.5*t*t+.35*Math.sin(t*9)*t;let r=.52-.17*t,k=1,z=0;if(t<.13){r=1.0;z=Math.abs((y*1.25+x*.5+200)%1.2-.6)<.25?-.9:0}else for(const s of[.36,.70])if(Math.abs(t-s)<.018){r=.85;z=.4}if(Math.abs(t-.53)<.045){r=.72;k=2;z=Math.abs((y+x*.6+200)%.7-.35)<.1?-.3:0}
  const e=r-Math.abs(x-c);if(e<=0)return false;if(k===1&&fbm(x*.6,y*.34+4,3)>.53)k=4;return put(o,2+Math.sqrt(Math.max(0,r*r-(x-c)*(x-c)))*1.1+z,k===1?1.15:1,k,e)},0,K*1.5,1.06)};
+// The reversing light, a small square lamp on a bracket behind the last skirt. Its ribbed glass unlit and lit, and the spill of white light behind it
+const TX=-56.2,TY=-28.4,taillamp=function*(){const{fbm,hash,ease,mix,clamp,late}=Wreck.kit,k=WK*1.7,w=Math.round(4*k),h=Math.round(6*k),out=[];
+ for(const on of[0,1]){const c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d'),d=q.createImageData(w,h);
+  for(let j=0,i=0;j<h;j++){if(late())yield;for(let n=0;n<w;n++,i++){const x=(n+.5)/k-2,y=(j+.5)/k-3,u=Math.abs(x/1.02),v=Math.abs(y/2.12),r=Math.pow(Math.pow(u,3.2)+Math.pow(v,4.5),1/3.6);if(r>1.05)continue;
+   // Mouldings run across the glass. Mud lies in the foot of it, a corner is gone, and stones have scratched it
+   const rib=.5+.5*Math.cos(y*TAU/.62),dirt=clamp(ease((y/2.12+.05)*.8)*.72+(fbm(x*1.4+11,y*1.1,4)-.43)*1.6+ease((r-.74)/.28)*.5,0,1);
+   const cut=(a,b,s,t,z)=>Math.abs((x-a)*Math.cos(t)+(y-b)*Math.sin(t))<.045+.03*fbm(x*4,y*4,2)&&Math.abs(-(x-a)*Math.sin(t)+(y-b)*Math.cos(t))<z,mark=cut(.1,-.9,0,.5,1.1)||cut(-.3,.2,0,1.1,.7)||cut(.2,-.2,0,.72,.9)||cut(-.1,1.1,0,2.2,.5),gone=x-.35+(y+1.35)*.9<-1.15&&y<0;
+   let R,g,b;if(on){const hot=Math.exp(-(x*x*.8+(y+.15)*(y+.15)*.55)),t=(1-.42*dirt)*(.84+.16*rib+.35*hot);R=t*1.02;g=t*mix(.93,.99,hot);b=t*mix(.80,.96,hot);if(gone)R=g=b=1;if(mark){R*=.66;g*=.62;b*=.56}}
+   else{const sh=Math.exp(-Math.pow((x+.45+y*.05)/.2,2))*.26*(r<.86?1:0);R=.20+.13*rib+sh;g=R*1.02;b=R*1.04;R=mix(R,.36,dirt*.78);g=mix(g,.29,dirt*.78);b=mix(b,.22,dirt*.78);if(gone){R=.05;g=.045;b=.045}if(mark){R+=.15;g+=.145;b+=.13}}
+   d.data.set([255*clamp(R,0,1),255*clamp(g,0,1),255*clamp(b,0,1),255*clamp((1-r)*1.1*k+.5,0,1)],i*4)}}
+  q.putImageData(d,0,0);out.push(c)}
+ // The light is wider and shorter than the headlamp's, tips towards the ground, and is thick with dust off the tracks. The ribs leave it in uneven bands
+ const bk=3,c=document.createElement('canvas');c.width=140*bk;c.height=110*bk;const q=c.getContext('2d'),d=q.createImageData(c.width,c.height);
+ for(let j=0,i=0;j<c.height;j++){if(late())yield;for(let n=0;n<c.width;n++,i++){const x=140-n/bk,y=j/bk-50,a=(y-x*.10)/(2.2+x*.33),far=clamp(x/120,0,1);
+  const band=ease((fbm(a*2.6+31,x*.008,3)-.24)*1.9),m=ease((fbm(x*.050+60,y*.065,4)-.26)*2.1),low=1+.55*ease((y-4)/26)*fbm(x*.07+5,y*.12,3);
+  let v=Math.exp(-a*a*1.7)*Math.pow(1+x/26,-1.15)*(1-ease((x-52)/84))*ease((x+1)/2.4)*(.42+.58*band)*(.34+.95*m)*low;for(const b of[-.62,-.12,.44])v*=1-.20*Math.exp(-Math.pow((a-b)/.07,2));v*=1-ease((Math.abs(y-5)-38)/12);
+  d.data.set([255,mix(246,236,far),mix(228,206,far),Math.max(0,255*.62*v+hash(n,j)-.5)],i*4)}}
+ q.putImageData(d,0,0);out.push(c);return out};
+// The gas jets, drawn over the tracks. Where their mouths are, and how far each leans outwards
+const JET=[[-58,-14.6,-.5],[-4.2,-14.4,-.1],[6.4,-14.4,.1],[57.6,-14.2,.5]];
+const jetset=function*(put){const{fbm,ease}=Wreck.kit,rot=(x,y,s=.55,t=.54)=>fbm(x*s+70,y*s,4)>t;return yield*bake(130,24,-65,-33,(x,y,o)=>{let e;
+  // Four dented bells on bolted valves, one at each end and a pair between the skirts. u runs across each and v along it, 0 at the mouth
+  for(const[i,[X,Y,d]]of JET.entries()){const C=Math.cos(d),S=Math.sin(d),u=(x-X)*C-(y-Y)*S,v=(x-X)*S+(y-Y)*C;if(Math.abs(u)>6||v<-15||v>2.5)continue;
+   const a=Math.abs(u),n=i*17,L=v+8,dent=1.5*Math.exp(-(Math.pow((u+(i%2?1.2:-1.3))/1.1,2)+Math.pow((v+2.9+i%3*.7)/1.0,2)));
+   // The mouth, seen a little from below, with a beaten lip. Cold gas has left a bloom of frost about it
+   const el=Math.hypot(u/4.5,(v-.1)/1.25),frost=.55+.9*fbm(x*1.7+n,y*1.7,3);
+   if(el<.80)return put(o,2-(.8-el)*2,.25,6,1);
+   if(el<1.03+.05*Math.sin(u*3+n))return put(o,7.2+.7*Math.sin((el-.8)/.23*Math.PI),frost,fbm(x*1.2+n,y*1.2,3)>.55?4:1,(1.03-el)*4);
+   // The bell, bound with two hoops and scorched by nothing but weather
+   const R=1.75+2.7*Math.pow(Math.max(0,L)/8,1.7);
+   if(L>=0&&v<.3&&(e=R-a)>0){let z=5.2+Math.sqrt(Math.max(0,R*R-u*u))*.95-dent;const hoop=Math.min(Math.abs(v+5.1),Math.abs(v+2.1));if(hoop<.38)z+=.55*Math.sqrt(1-hoop*hoop/.1444);
+    const fr=ease((v+2.6+fbm(x*.9+n,y*.9,3)*2.4-1.2)/2.2);return put(o,z,.72+.35*fbm(x*.9+n,y*2,3)+fr*.75,rot(x+n,y,1,.56-.02*i)&&fr<.6?4:1,e)}
+   // A collar with its bolts
+   if((e=Math.min(3.1-a,.72-Math.abs(v+8.6)))>0)return put(o,7.1+Math.sqrt(Math.max(0,9.6-u*u))*.5+(Math.abs((u*1.15+40)%1.7-.85)<.34?.75:-.05)-Math.max(0,.25-e)*1.5,.9,rot(x+n,y,1,.53)?4:1,e);
+   // The valve, off-white once, with a thin red band and a maker's tag gone
+   if((e=Math.min(2.45-a,v+13.1,-9.2-v))>0){let z=6.1+Math.sqrt(Math.max(0,6.2-u*u))*.75-Math.max(0,.35-e)*1.6;if(Math.hypot(u-.3,v+11.9)<.62)z+=.9-(Math.abs(u-.3)<.15?.5:0);const w=fbm(x*1.4+n,y*1.4,3)>.53;return put(o,z,w?.8:1,w?(rot(x,y,1.2,.5)?4:1):Math.abs(v+10.3)<.38?2:0,e)}
+   // The feed, a ribbed hose at the ends and a straight pipe in the middle
+   if(v<-13&&(e=.85-Math.abs(u))>0)return put(o,4.9+Math.sqrt(e)*1.1+(Math.abs((v+40)%.9-.45)<.14?-.3:0),1.3,i%3?1:6,e)}
+})};
+// The plate that closes over a stowed jet, seen on its edge, with its hinge at the left. Off-white, with the paint gone along the free end
+const hatch=function*(put){const{fbm}=Wreck.kit;return yield*bake(14,5,-2,-2.5,(x,y,o)=>{let e;if((e=1.15-Math.hypot(x,y))>0)return put(o,2.4+Math.sqrt(e)*.8-(Math.hypot(x,y)<.35?.6:0),.9,fbm(x*1.3,y*1.3,3)>.5?4:1,e);
+ if((e=Math.min(x,10.4-x,.88+.06*Math.sin(x*1.9)-Math.abs(y-.1-.12*Math.sin(x*.7))))>0){const w=fbm(x*1.1+4,y*1.4,3)>.60-.12*(x>8.6);return put(o,1.9-Math.max(0,.5-e)*1.1+(Math.abs((x+.4)%2.6-1.3)<.26?.35:0),w?.75:.80,w?(fbm(x*.9,y,3)>.5?4:1):0,e)}})};
 const make=function*(){const{stencil,fbm,hash,ease,jag}=Wreck.kit,NAME=stencil('ART-0'),chip=(x,y,e)=>e<.75&&fbm(x*1.5,y*1.5,3)>.53+e*.16;
  // Bolts at even steps round the inside of an upright plate
  const bolts=(x,y,x0,y0,x1,y1,m=.95,step=2.6,r=.36)=>{let b=9;const nx=Math.max(1,Math.round((x1-x0-2*m)/step)),ny=Math.max(1,Math.round((y1-y0-2*m)/step)),sx=(x1-x0-2*m)/nx,sy=(y1-y0-2*m)/ny,i=Math.max(0,Math.min(nx,Math.round((x-x0-m)/sx))),j=Math.max(0,Math.min(ny,Math.round((y-y0-m)/sy)));
@@ -117,6 +159,15 @@ const make=function*(){const{stencil,fbm,hash,ease,jag}=Wreck.kit,NAME=stencil('
    // Cable, sagging on to the slope
    const s=Math.max(0,Math.min(1,(-5.6-u)/7.4)),cy=.15+2.3*Math.sin(s*2.0)*(1-.35*s)+.25*Math.sin(s*17);if(u<-5.5&&u>-13.1&&(e=.42-Math.abs(v-cy))>0)return put(o,4.2+Math.sqrt(e)*.8+(Math.abs((u+40)%.8-.4)<.12?-.25:0),1.7,6,e);
    if((e=.95-Math.hypot(u+13.1,v-1.55))>0)return put(o,4.1+(e>.5?-.8:.2),.9,rot(x,y,1)?4:1,e)}
+  // The reversing light. A pressed steel box with a knocked corner, a rim held by a clip, a lip over it, and a strap to the skirt
+  {const u=x-TX,v=y-TY,a=Math.abs(v);
+   if((e=Math.min(.36-Math.abs(v+2.72-(u<-.9?(u+.9)*.28:0)+.10*Math.sin(u*2.1)),u+2.7,2.3-u))>0)return put(o,7.4,1,rot(x,y,1,.5)?4:0,e);
+   if((e=Math.min(2.55-a,.52-Math.abs(u+.95)))>0)return put(o,5.9+Math.sqrt(e)*.5-(Math.abs(v*1.5+40)%2<.22?.3:0),.95,rot(x,y,1.1,.52)?4:1,e);
+   if((e=Math.min(2.15-a-.10*Math.max(0,u),u+.9,2.3-u))>0){let z=4.4+.9*(1-Math.pow(a/2.3,4))-Math.max(0,.4-e)*1.6;z-=1.4*Math.exp(-(Math.pow((u-1.5)/.8,2)+Math.pow((v+1.1)/.7,2)))+.8*Math.exp(-(Math.pow((u-.3)/.6,2)+Math.pow((v-1.3)/.5,2)));if(Math.abs(u-.55)<.13)z-=.45;if(Math.hypot(u-1.6,v-1.2)<.34)z+=.5;
+    const c=fbm(x*1.6+9,y*1.6,3)>.53-.1*(v>1);return put(o,z,c?.85:1,c?(rot(x,y,1.2,.5)?4:1):0,e)}
+   if((e=inP([[2.1,-1.0],[5.9,-1.5],[6.3,1.3],[2.1,1.2]],u,v))>0)return put(o,5.2-Math.max(0,.3-e)*1.5+(Math.min(Math.hypot(u-5.3,v+.65),Math.hypot(u-5.4,v-.55))<.38?.6:0),.85,rot(x,y,.9,.5)?4:1,e);
+   // Its cable goes up under the edge of the hull
+   const s=Math.max(0,Math.min(1,(-1.9-v)/3.0)),cx=1.5+2.6*s*s+.28*Math.sin(s*7);if(v<-1.8&&v>-4.9&&(e=.36-Math.abs(u-cx))>0)return put(o,3.8+Math.sqrt(e)*.8+(Math.abs((v+40)%.8-.4)<.12?-.25:0),1.6,6,e)}
   // Skirts, each two thicknesses of plate, scarred at the foot
   for(const[i,[a,b]]of SK.entries()){const P=[[a,-31],[b,-31],[b,-20.4],[b-2,-18.8],[a+2,-18.8],[a,-20.4]];e=inP(P,x,y);if(e<0)continue;let z=4.6-Math.max(0,.5-e)*1.5,al=1,k=0;const f=Math.min(x-a-2.6,b-2.6-x,y+28.6,-20.9-y);if(f>0)z+=.55*Math.min(1,f/.22);z+=f>0?0:bolts(x,y,a,-31,b,-18.8,1.25,3.9,.5);if(i===1&&f>.6&&Math.abs((x-a)%5-2.5)<.22)z-=.3;
    if(f>0&&y>-24.2&&y<-22.6&&fbm(x*.8,y*.8+3,3)<.60){k=2}z-=Math.max(0,fbm(x*.22+i*9,y*.22,2)-.62)*3*ease((y+27)/6);if(chip(x,y,e)){k=1;al=.75}return put(o,z,al,k,e)}
@@ -163,7 +214,7 @@ const make=function*(){const{stencil,fbm,hash,ease,jag}=Wreck.kit,NAME=stencil('
  const wheel=[],sprk=[],cover=[];for(let n=0;n<5;n++)wheel.push(yield*rolling(n,false));for(let n=0;n<2;n++)sprk.push(yield*rolling(n,true));for(let n=0;n<7;n++)cover.push(yield*fixed(n));
  // One link of the track, in four states of wear, as it lies on the ground and as it runs over the top
  const links=[];for(let n=0;n<8;n++)links.push(yield*bake(5.4,4.4,-2.7,-2.5,(x,y,o)=>{const e=inP(rc(-1.95,-1.2,1.75,1.05),x,y),pad=inP(rc(-.75,-2.3,.75,-1.0),x,y);if(e>0)return put(o,1.6-Math.max(0,.3-e)*2+(Math.abs(x)<.25?-.5:0)+(Math.abs(Math.abs(x)-1.2)<.2&&Math.abs(y)<.3?.3:0),.78+.5*fbm(x*.8+n*9,y*.8,3),fbm(x*.7+n*7,y*.7+5,3)>.56?4:1,e);if(pad>0&&n%4!==2)return put(o,1,.62,1,pad);const f=inP(rc(-2.5,-.75,2.5,.6),x,y);return f>0?put(o,.3,1.6,6,f):false},1,12,n>3?1.06:1.16));
- const lens=yield*headlamp(),mast=yield*whip(put);return{hull,tur,gun,wheel,sprk,cover,links,lens,mast}};
+ const lens=yield*headlamp(),mast=yield*whip(put),tail=yield*taillamp(),jets=yield*jetset(put),door=yield*hatch(put);return{jets,door,tail,hull,tur,gun,wheel,sprk,cover,links,lens,mast}};
 // Everything else of ours. Small, so each is made the first time it is wanted or soon after the carriage is done
 const things=function*(){const{hash,fbm,ease,stencil,jag}=Wreck.kit,T={},put=(o,z,a,k,e)=>{o[0]=z;o[1]=a;o[2]=k;o[3]=e;return true},chip=(x,y,e,w=.75)=>e<w&&fbm(x*1.3,y*1.3,3)>.50+e*.16,N3=stencil('03'),hy=Math.hypot,ab=Math.abs;
  const add=function*(n,w,h,ox,oy,at,k,d=1.10){T[n]={c:yield*bake(w,h,ox,oy,at,0,k||K,d),w,h,ox,oy}};
@@ -276,4 +327,4 @@ const mine=(g,x,y,on)=>{g.save();g.translate(x,y);put(g,'mine');bulb(g,0,0,2.3,o
 const shell=(g,q,c)=>{const a=Math.atan2(q.vy,q.vx);g.save();g.translate(q.x,q.y);g.rotate(a);const L=Math.min(52,Math.hypot(q.vx,q.vy)*.05),n=(q.t||0)*40|0,quiet=q.w==='chime';if(!quiet)for(let i=5;i>0;i--)puff(g,n+i,-8-L*i/5+Math.sin(n*3+i)*1.5,Math.sin(n*1.7+i*2)*.28*i,2.6+i*1.15,1.5+i*.55,'#a3958a',.50-i*.07,n+i);if(quiet)glow(g,0,0,17,c,.5);else{g.save();g.globalCompositeOperation='lighter';puff(g,n,-11,0,7,2.1,c,1);puff(g,n+1,-9,0,3.2,1.4,'#fff2d8',1);g.restore()}put(g,{borer:'borer',breaker:'breaker',mine:'mineS',chime:'chime',call:'chime'}[q.w]||'other');glow(g,-9,0,10,c,.55);g.restore()};
 const sat=(g,i,x,y,w,t=0)=>{g.save();g.translate(x,y);g.rotate(-.10+Math.sin(t*.5+i)*.05);put(g,'sat'+i,0,0,w/60);const b=Math.sin(t*4+i)>.3;if(b)glow(g,0,-w*.02,w*.22,'#ffe6c0',.8);g.restore()};
 const flag=(g,x,y)=>{Hard.shadow(g,x+3,y+1,15,.5);put(g,'flag',x,y)},stake=(g,x,y,t)=>{Hard.shadow(g,x+3,y+2,17,.6);put(g,'stake',x,y);glow(g,x,y-59.8,12+2*Math.sin(t*5),'#ff5a40',.9)},block=(g,x,y)=>put(g,'block',x,y);
-return{bake,inP,rc,parts:()=>done,now,shown,hurry:()=>ready().warm(2),all:()=>all().get(),rope,drone,mine,shell,sat,flag,stake,block,put,glow,bit,ring,ray,resin,flare,cloud,bulb,downlight,puff}})();
+return{JET,bake,inP,rc,parts:()=>done,now,shown,hurry:()=>ready().warm(2),all:()=>all().get(),rope,drone,mine,shell,sat,flag,stake,block,put,glow,bit,ring,ray,resin,flare,cloud,bulb,downlight,puff}})();
