@@ -13,9 +13,11 @@ const tile=document.createElement('canvas');tile.width=tile.height=256;{const q=
 
 const cv=document.createElement('canvas');let gl=null,U={},ok=false,lights=[];
 const VS='attribute vec2 a;uniform vec4 box;uniform vec3 V;uniform vec2 res;varying vec2 p;void main(){p=mix(box.xy,box.zw,a);vec2 s=p*V.x+V.yz;gl_Position=vec4(s.x/res.x*2.-1.,1.-s.y/res.y*2.,0,1);}';
-const FS=`precision highp float;varying vec2 p;uniform vec2 P[28];uniform int n;uniform vec3 C;uniform vec4 S;uniform vec3 V,tint,kdir,kcol,mdir,mcol;uniform vec4 glow,haze;uniform int mat;uniform vec2 E;uniform sampler2D T;uniform vec4 L[8];uniform vec3 K[8];uniform vec4 G[18];uniform vec2 Gw[18];uniform vec4 gold;uniform int gn;uniform vec4 D[32];uniform int cn;uniform float mth;uniform vec2 foot;uniform vec4 wx;
+const FS=`precision highp float;varying vec2 p;uniform vec2 P[28];uniform int n;uniform vec3 C;uniform vec4 S;uniform vec3 V,tint,kdir,kcol,mdir,mcol;uniform vec4 glow,haze;uniform int mat;uniform vec2 E;uniform sampler2D T;uniform vec4 L[8];uniform vec3 K[8];uniform vec4 G[18];uniform vec2 Gw[18];uniform vec4 gold;uniform int gn;uniform vec4 D[32];uniform int cn;uniform float mth;uniform vec2 foot;uniform vec4 wx;uniform float form;
 // S is rounding, size, seed, edge roughness. C is centre and angle.
-void main(){vec2 o=p-C.xy;float ca=cos(C.z),sa=sin(C.z);vec2 l=vec2(o.x*ca+o.y*sa,-o.x*sa+o.y*ca)*(mat==7?2.1:1.)+S.z*311.;
+// A shadow needs only the distance to the outline, so it is done before any of the stone is worked out
+void main(){if(mat==9&&S.x<=0.){float d=1e9,s=1.;vec2 b=P[0];for(int i=0;i<28;i++)if(i==n-1)b=P[i];for(int i=0;i<28;i++){if(i>=n)break;vec2 a=P[i],e=b-a,w=p-a,r=w-e*clamp(dot(w,e)/dot(e,e),0.,1.);d=min(d,dot(r,r));bvec3 c=bvec3(p.y>=a.y,p.y<b.y,e.x*w.y>e.y*w.x);if(all(c)||all(not(c)))s=-s;b=a;}float sh=glow.a*(1.-smoothstep(-S.y,S.y,sqrt(d)*s));if(sh<.004)discard;gl_FragColor=vec4(vec3(.030,.022,.045)*sh,sh);return;}
+ vec2 o=p-C.xy;float ca=cos(C.z),sa=sin(C.z);vec2 l=vec2(o.x*ca+o.y*sa,-o.x*sa+o.y*ca)*(mat==7?2.1:1.)+S.z*311.;
  vec4 big=texture2D(T,l/900.),mid=texture2D(T,l/330.+big.ab*.06),fine=texture2D(T,l.yx/118.);
  // The outline is worn by smooth noise. The slope channels are too fine for it and made it crinkle from pixel to pixel
  vec2 q=p;float soft=texture2D(T,l/210.+.3,1.).b,chip=(mid.a-.5)*1.5+(soft-.5)*1.3+max(0.,soft-.60)*3.2;
@@ -104,6 +106,7 @@ void main(){vec2 o=p-C.xy;float ca=cos(C.z),sa=sin(C.z);vec2 l=vec2(o.x*ca+o.y*s
  float sp=pow(max(0.,dot(N,normalize(key+vec3(0,0,1)))),mix(46.,10.,rough));c+=(kcol*sp+mcol*pow(max(0.,dot(N,normalize(mdir+vec3(0,0,1)))),mix(46.,10.,rough)))*mix(.26,.03,rough);
  if(gloss>0.)c+=vec3(.20,.19,.27)*gloss*pow(1.-N.z,2.2)*smoothstep(.3,-.7,N.y)*.9+(kcol*.5+mcol)*gloss*pow(max(0.,dot(N,normalize(key+vec3(0.,0.,1.)))),60.)*.30;
  for(int i=0;i<8;i++){if(L[i].w<=0.)continue;vec3 D=vec3(L[i].xy-p,L[i].z);float r=length(D);float f=clamp(1.-r/L[i].w,0.,1.);c+=(al*.9+.03)*K[i]*max(0.,dot(N,D/r))*f*f*ao*2.;}
+ if(form>0.&&hard)c*=1.+form*(.28-1.28*smoothstep(-.6,1.1,dot(o,-normalize(kdir.xy))/S.y))*(1.-.7*max(gm,cm));
  if(gn>0)c+=gold.rgb*gold.a*(gm*(.07+.14*pow(max(0.,dot(N,normalize(key+vec3(0.,0.,1.)))),9.))+gh*.012);
  if(mat==7)c*=mix(.48,1.,smoothstep(0.,foot.y,foot.x-p.y)); // Little light gets in where it meets the ground
  c+=em;c+=(mat==7?.12:mat==8?.10:mat==10?0.:1.)*glow.rgb*glow.a*(.10+pow(1.-dep,3.)*1.1);
@@ -215,11 +218,14 @@ const start=()=>{try{gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:tru
  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.bindAttribLocation(pr,0,'a');gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw gl.getProgramInfoLog(pr);main=pr;extra(sh);gl.useProgram(pr);quadB=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quadB);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,N,N,0,gl.RGBA,gl.UNSIGNED_BYTE,tex);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
- for(const k of['box','V','res','n','C','S','tint','glow','haze','mat','kdir','kcol','mdir','mcol','E','gold','gn','foot','cn','mth','wx'])U[k]=gl.getUniformLocation(pr,k);for(const k of['P','L','K','G','Gw','D'])U[k]=gl.getUniformLocation(pr,k+'[0]');
+ for(const k of['box','V','res','n','C','S','tint','glow','haze','mat','kdir','kcol','mdir','mcol','E','gold','gn','foot','cn','mth','wx','form'])U[k]=gl.getUniformLocation(pr,k);for(const k of['P','L','K','G','Gw','D'])U[k]=gl.getUniformLocation(pr,k+'[0]');
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);ok=true}catch(e){console.warn('Plain drawing in use',e);ok=false}};
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=false});cv.addEventListener('webglcontextrestored',start);start();
 const buf=new Float32Array(56),NO=[0,0,0,0];let W=1,Hh=1,view=[1,0,0],K=[[.6,-.68,.42],[1.75,1.32,.9],[0,-1,0],[0,0,0]];
-return{get ok(){return ok},cv,tile,
+// How much shadow there is. 0 is none, 1 is the light touch
+let shade=1.6;const lit=()=>clampd(K[1][0]/1.3,.45,1); // Less of it at night, when there is no sun to cast any
+const dropOf=(v,o)=>{const[x,y]=K[0],l=Math.hypot(x,y)||1,d=o.far||clampd(o.r*.24,2,15),X=-x/l*d,Y=-y/l*d;return[v.map(q=>({x:q.x+X,y:q.y+Y})),{c:{x:o.c.x+X,y:o.c.y+Y},r:clampd(o.r*.38,3,17),round:0,rough:0,seed:0,mat:9,glow:[0,0,0,Math.min(.9,(.62*o.drop*shade)*lit())]}]},clampd=(v,a,b)=>v<a?a:v>b?b:v;
+return{get ok(){return ok},cv,tile,get shade(){return shade},set shade(v){shade=v},get lit(){return lit()},
  size(w,h){W=w;Hh=h;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}},
  // s holds O (horizon centre), F (scale), M (local to celestial), sun, day, dusk, glare (0 to 1, how much the sun floods the sky), t and the moons
  sky(s){if(!ok)return;gl.viewport(0,0,W,Hh);const use=k=>{const q=Q[k];gl.useProgram(q.o);gl.uniform2f(q.u.res,W,Hh);if(q.u.O){gl.uniform2fv(q.u.O,s.O);gl.uniform1f(q.u.F,s.F);gl.uniformMatrix3fv(q.u.M,false,s.M);gl.uniform3fv(q.u.sun,s.sun);gl.uniform1f(q.u.day,s.day)}if(q.u.dusk)gl.uniform1f(q.u.dusk,s.dusk);return q.u};
@@ -234,7 +240,7 @@ return{get ok(){return ok},cv,tile,
  wet(k,mesh,n,o){const{o:pr,u}=Q[k];gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,wetB);gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.DYNAMIC_DRAW);gl.disableVertexAttribArray(1);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.uniform2f(u.res,W,Hh);gl.uniform3fv(u.V,view);for(const i in o){const v=o[i];typeof v==='number'?gl.uniform1f(u[i],v):v.length===2?gl.uniform2fv(u[i],v):gl.uniform4fv(u[i],v)}gl.drawArrays(gl.TRIANGLE_STRIP,0,n)},
  view(v){view=v;if(ok)gl.uniform3fv(U.V,v)},
  // verts is a list of {x,y}. Options are c (centre), a (angle), r (size), round, rough, seed, mat, tint, glow, haze
- stone(v,o){if(!ok)return;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const k=1-(o.round||0),n=Math.min(28,v.length),c=o.c;let ex=1,ey=1;const qa=Math.cos(o.a||0),qb=Math.sin(o.a||0);for(let i=0;i<n;i++){const dx=v[i].x-c.x,dy=v[i].y-c.y;ex=Math.max(ex,Math.abs(dx*qa+dy*qb));ey=Math.max(ey,Math.abs(dy*qa-dx*qb));const X=c.x+(v[i].x-c.x)*k,Y=c.y+(v[i].y-c.y)*k;buf[i*2]=X;buf[i*2+1]=Y;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}
+ stone(v,o){if(!ok)return;const dp=shade&&o.drop;if(dp&&!o.alone)this.stone(...dropOf(v,o));gl.uniform1f(U.form,dp?Math.min(.6,.28*shade*o.drop*lit()):0);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const k=1-(o.round||0),n=Math.min(28,v.length),c=o.c;let ex=1,ey=1;const qa=Math.cos(o.a||0),qb=Math.sin(o.a||0);for(let i=0;i<n;i++){const dx=v[i].x-c.x,dy=v[i].y-c.y;ex=Math.max(ex,Math.abs(dx*qa+dy*qb));ey=Math.max(ey,Math.abs(dy*qa-dx*qb));const X=c.x+(v[i].x-c.x)*k,Y=c.y+(v[i].y-c.y)*k;buf[i*2]=X;buf[i*2+1]=Y;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}
   const R=(o.round||0)*o.r,m=R+(o.rough||0)*2+2+(o.mat===9?o.r:0);x0-=m;y0-=m;x1+=m;y1+=m;const[s,ox,oy]=view;if(x1*s+ox<0||x0*s+ox>W||y1*s+oy<0||y0*s+oy>Hh)return;
   x0=Math.max(x0,-ox/s);x1=Math.min(x1,(W-ox)/s);y0=Math.max(y0,-oy/s);y1=Math.min(y1,(Hh-oy)/s);
   gl.uniform4f(U.box,x0,y0,x1,y1);gl.uniform2fv(U.P,buf);gl.uniform1i(U.n,n);gl.uniform3f(U.C,c.x,c.y,o.a||0);gl.uniform2f(U.E,ex,ey);gl.uniform4f(U.S,R,o.r,o.seed||0,o.rough||0);gl.uniform3fv(U.tint,o.tint||[1,1,1]);gl.uniform4fv(U.glow,o.glow||NO);gl.uniform4fv(U.haze,o.haze||NO);gl.uniform1i(U.mat,o.mat||0);const ft=o.foot;gl.uniform2f(U.foot,ft?ft[0]:1e5,ft?ft[1]:1);if(o.mat===9)gl.blendFunc(gl.DST_ALPHA,gl.ONE_MINUS_SRC_ALPHA);const cq=o.crack;gl.uniform1i(U.cn,cq?cq.n:0);if(cq){gl.uniform4fv(U.D,cq.d);gl.uniform1f(U.mth,cq.mouth)}const sm=o.seam;gl.uniform1i(U.gn,sm?sm.n:0);if(sm){gl.uniform4fv(U.G,sm.g);gl.uniform2fv(U.Gw,sm.w);gl.uniform4fv(U.gold,sm.c)}gl.drawArrays(gl.TRIANGLE_STRIP,0,4);if(o.mat===9)gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}};

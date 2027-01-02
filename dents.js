@@ -123,8 +123,8 @@ const fall=(knock)=>{if(!W)return;const{Engine,Body}=M();W.t+=1/60;if(W.t>7)retu
  const V=W.L.map(l=>l.b.velocity.y);Engine.update(W.e,1000/120);Engine.update(W.e,1000/120);let m=0,X=0,Y=0;W.L.forEach((l,i)=>{const b=l.b,v=Math.hypot(b.velocity.x,b.velocity.y);if(v>16)Body.setVelocity(b,{x:b.velocity.x*16/v,y:b.velocity.y*16/v});const j=V[i]-b.velocity.y;if(j>1.6&&b.mass*j>m){m=b.mass*j;X=b.position.x;Y=b.bounds.max.y}
   // The weight of old plate. It rocks once or twice and then lies still
   if(W.t>1.1){const k=clamp((W.t-1.1)*.06,0,W.t<3?.07:.2);Body.setVelocity(b,{x:b.velocity.x*(1-k),y:b.velocity.y*(1-k*.3)});Body.setAngularVelocity(b,b.angularVelocity*(1-k))}});if(m&&knock)knock(Math.min(1,m/9),X,Y)};
-const draw=(g,t,light=1)=>{if(!W)return;{const b=W.body;Hard.shadow(g,b.position.x+3,b.bounds.max.y-.5,98,.95*clamp(W.t*4,0,1))}
- for(const l of W.L){const b=l.b;g.save();g.translate(b.position.x,b.position.y);g.rotate(b.angle);l.draw(g);g.restore()}
+const draw=(g,t,light=1,tone=null)=>{if(!W)return;{const b=W.body;Hard.shadow(g,b.position.x+3,b.bounds.max.y-.5,98,.95*clamp(W.t*4,0,1))}
+ const put=g=>{for(const l of W.L){const b=l.b;g.save();g.translate(b.position.x,b.position.y);g.rotate(b.angle);l.draw(g);g.restore()}};tone?tone(g,W.L,put):put(g);
  // The light on the aerial goes on for a while, misses, and dies
  const T=W.t,on=T<2.9?Math.sin(t*3)>.6:T<3.9?Math.sin(t*3)>.6&&Math.sin(t*41)>-.2:T>4.35&&T<4.5,b=W.body,c=Math.cos(b.angle),s=Math.sin(b.angle),x=b.position.x+W.tip[0]*c-W.tip[1]*s,y=b.position.y+W.tip[0]*s+W.tip[1]*c;Carriage.bulb(g,x,y,1.1,on&&light,'#ff8a60');if(on&&light)Carriage.glow(g,x,y,T<3?26:17,'#ff5a40',.8)};
 return{AT,step,from,warm,smash,fall,draw,clear:()=>{W=null},get broken(){return W},save:()=>harm.map(v=>Math.round(v*10)/10),load:(a,hull)=>{const t=Array.isArray(a)?a.reduce((p,q)=>p+q,0):0,k=t>0?Math.min(1,(100-hull)/t):0;harm=AT.map((_,i)=>(a?.[i]||0)*k);last=hull;stale=1},set:(a,hull)=>{harm=a;last=hull;stale=1;dress()},get ready(){return shelf.size}}})();
