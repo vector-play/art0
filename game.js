@@ -2,7 +2,7 @@
 {
 // ---------- Setup ----------
 // World units are pixels. The ground is y = 0 and up is negative. Time runs in fixed steps of 1/60 s.
-const VERSION='0.5.43'; // Goes up by 0.0.1 with every release
+const VERSION='0.5.44'; // Goes up by 0.0.1 with every release
 window.ART0V='?v='+VERSION;
 // Browsers keep old files. Every address carries the version, and the title page asks the site which version is newest. If this one is older it goes and gets it,
 // only ever from the title page. Just after a release the site can name the new version and still send the old page, so it looks at the page first, and if that
@@ -61,7 +61,7 @@ try{best=+localStorage.art0act||1}catch{}
 // ---------- Sound ----------
 let ac,all,out,mus,hum,muted=false;try{muted=localStorage.art0mute==='1'}catch{}
 const audio=()=>{if(ac)return ac.resume();try{ac=new(window.AudioContext||webkitAudioContext)();all=ac.createGain();all.gain.value=muted?0:.5;({sounds:out,music:mus}=Levels.make(ac,all));hum=ac.createGain();hum.connect(out);
- for(const[f,v]of[[55,.05],[82.6,.03],[110.4,.02]]){const o=ac.createOscillator(),a=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();o.type='triangle';o.frequency.value=f;a.gain.value=v;l.frequency.value=.05+f/2000;lg.gain.value=v*.6;l.connect(lg).connect(a.gain);o.connect(a).connect(hum);o.start();l.start()}loadRocks();loadHull();loadMach();loadRev();loadSend();loadLava();loadBelt();loadCV();loadLand()}catch{ac=null}};
+ for(const[f,v]of[[55,.05],[82.6,.03],[110.4,.02]]){const o=ac.createOscillator(),a=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();o.type='triangle';o.frequency.value=f;a.gain.value=v;l.frequency.value=.05+f/2000;lg.gain.value=v*.6;l.connect(lg).connect(a.gain);o.connect(a).connect(hum);o.start();l.start()}loadRocks();loadHull();loadMach();loadRev();loadSend();loadLava();loadBelt();loadCV();loadLand();loadBach1()}catch{ac=null}};
 // Everything in play goes through fx, so that leaving for the title can fade it all at once. hushed keeps a new world quiet whilst its rocks settle
 let fx=null,hushed=0;const fxOut=()=>{if(!fx||fx.context!==ac){fx=ac.createGain();fx.connect(out)}return fx};
 // Nothing but the tune sounds while the song plays. Any note that rings has a little of the cave behind it
@@ -95,6 +95,11 @@ const loadCV=()=>{if(!cvB&&ac)loadFile('cairns.mp3',b=>{cvB=b})};
 const cvPlay=(k,v,rate,d)=>{const[t0,L]=CV[k],s=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime,l=L/rate,e=d?Math.min(l,Math.max(.5,d*1.6)):l;s.buffer=cvB;s.playbackRate.value=rate;g.gain.setValueAtTime(v*10**((Math.random()-.5)*3/20),t);if(e<l)g.gain.setTargetAtTime(0,t+e*.45,e*.18);s.connect(g).connect(inCave());s.start(t,t0,L);if(e<l)s.stop(t+e*1.4)};
 const cvReady=()=>{if(typeof cvB==='object'&&cvB)return true;loadCV();return false};
 // Same arguments as before, height, length and loudness. Until the file is in, a plain struck stone stands in
+// Out of the rocks, ART-0 plays them the opening of Bach's Prelude in C on its old loudspeaker, and one of them, out of sight, tries the first three notes. They will stumble on the same three in level 5.
+// It is laid down in bach1.mp3 and nobody has to wait for it. The low hum is an A, so it sinks while the tune plays. Without the file there are two bells, as before
+let bach1=null;const loadBach1=()=>{if(!bach1&&ac)loadFile('bach1.mp3',b=>{bach1=b})};
+const playThem=()=>{if(!ac||hushed||typeof bach1!=='object'||!bach1){bell(220);after(.5,()=>bell(330));return 0}const s=ac.createBufferSource(),t=ac.currentTime;s.buffer=bach1;s.connect(fxOut());s.start();hum.gain.setTargetAtTime(.2,t,.5);hum.gain.setTargetAtTime(1,t+12.5,1.2);
+ for(let i=0;i<5;i++)after2(.6+i*1.6,()=>onPlain()&&rings.push({x:tank.x,y:tank.y-62,t:0,soft:1,l:1.3,r:64,c:'#ffd9a0'}));return 1};
 const voice=(f,d=.8,v=.16)=>{if(!ac||hushed||singing())return;if(!cvReady())return strike(0,f,d,v*.8);const h=['73.4','147','220','330','523'].reduce((a,b)=>Math.abs(Math.log(f/b))<Math.abs(Math.log(f/a))?b:a);let k=h+(Math.random()<.5?'a':'b');if(k===cvLast)k=h+(k.endsWith('a')?'b':'a');cvLast=k;cvPlay(k,v*2.3,f/h*2**((Math.random()-.5)*10/1200),d)};
 // Fear. s is the Cairn's own size, a.s, so the small one is higher. Never a growl
 // The Harrow. Stone and glass, from real recordings. Steps keep time with its legs, and its other sounds are played once each
@@ -103,7 +108,7 @@ const loadHarrow=()=>{if(!harrowB&&ac)loadFile('harrow.mp3',b=>{harrowB=b})};
 const harrowFar=x=>1/(1+(Math.max(0,Math.abs(x-cam.x)-VW/2/cam.s*.7)/620)**2);      // full loudness in view, and fading as it goes off the side
 const harrowPlay=(k,x,v=1)=>{if(!ac||hushed||singing())return;if(typeof harrowB!=='object'||!harrowB)return loadHarrow();const t=ac.currentTime,step=k==='heavy'||k==='light',L=HARROW[k],[a,l]=L[Math.random()*L.length|0],s=ac.createBufferSource(),g=ac.createGain(),p=ac.createStereoPanner?.();
  harrowNow=harrowNow.filter(q=>q.end>t);if(!step)for(const q of harrowNow)if(!q.step)q.g.gain.setTargetAtTime(0,t,.12);if(step&&harrowNow.filter(q=>q.step).length>6)return;
- s.buffer=harrowB;s.playbackRate.value=step?.95+Math.random()*.1:1;g.gain.value=.94*v*harrowFar(x)*(step?.88+Math.random()*.24:1);if(p)p.pan.value=clamp((x-cam.x)*cam.s/VW*1.3,-.6,.6);s.connect(g);(p?g.connect(p):g).connect(landOut());s.start(t,a,l);harrowNow.push({g,step,end:t+l*1.06})};
+ s.buffer=harrowB;s.playbackRate.value=step?.95+Math.random()*.1:1;g.gain.value=1.25*v*harrowFar(x)*(step?.88+Math.random()*.24:1);if(p)p.pan.value=clamp((x-cam.x)*cam.s/VW*1.3,-.6,.6);s.connect(g);(p?g.connect(p):g).connect(landOut());s.start(t,a,l);harrowNow.push({g,step,end:t+l*1.06})};
 // Once a step while it walks, with ph as given to Monster.draw. A set of legs comes down each time ph passes a multiple of pi, and every fourth is a heavy one
 const harrowWalk=(ph,x,walk=1)=>{const n=Math.floor(ph/Math.PI);if(harrowSet!==null&&n!==harrowSet&&walk>.25)harrowPlay(harrowN++%4?'light':'heavy',x,.6+.4*walk);harrowSet=n};
 const whimper=(s=1,v=.4)=>{if(!ac||hushed||singing()||!cvReady())return;const small=s<.7;cvPlay(small?'whimperSmall':Math.random()<.5?'whimperA':'whimperB',v*(small?.85:1),(small?1:s**-.35)*(.96+Math.random()*.08))};
@@ -345,7 +350,7 @@ say(`Level 1, ${LEVELS[0]}`,2.2);after(2.5,()=>act===1&&say('The '+FOLK.many+' l
  if(n===PLAIN){if(quick&&!spot){const L=new Set(rocks);fastPile();for(const b of[...rocks])if(!L.has(b)&&b.bounds.max.x>EXIT-10)drop(b)}placeTank();if(quick){wep='pulse';aim={x:tank.x+220,y:-120};for(const b of[...rocks])if(Math.abs(b.position.x-tank.x)<FIELD+10)drop(b)}
   goal(spot?'Cross the plain and follow the '+FOLK.many+'':'Follow the '+FOLK.many+' across the plain')}
  if(n===CHASM){placeTank();parts=[];shake=0;Auto.warm();if(deepAt>=2)toRim();else{SHAFT.enter(borne);if(!borne&&!deepAt)card(head(6),`<p>The dam holds, but the old chasm beside it has begun to widen, and something at the bottom is singing.</p><p>It is a long way down. The tank is full, and there are Breathstones on the ledges. Mind the glass, and keep the jets off the firestone.</p>`,[['Fly down',()=>{}]])}}
- if(n===WALLS){tank.x=150;placeTank();tankB.collisionFilter.mask=0;wep='chime';aim={x:620,y:-170};calls=0;JETS.fuel=0;skyAt=-38-real;loadHarrow();seedWall();for(let i=0;i<260;i++)phys();setIce();parts=[];shake=0;phase='shoot';goal('');
+ if(n===WALLS){tank.x=150;placeTank();tankB.collisionFilter.mask=0;wep='chime';aim={x:620,y:-170};calls=0;JETS.fuel=0;skyAt=-38-real;loadHarrow();loadBach();seedWall();for(let i=0;i<260;i++)phys();setIce();parts=[];shake=0;phase='shoot';goal('');
   openWith(head(5),`<p>There is something in the iron field that the ${FOLK.many} will not talk about. Today it is walking towards the houses.</p>`,[['Stand with them',()=>{}]])}
  if(n===HILL){tank.x=-60;placeTank();wep='breaker';aim={x:420,y:-120};calls=0;seedHill();goal('Drive up to the hill');for(let i=0;i<220;i++)phys();parts=[];shake=0;
   openWith(head(4),`<p>Now that there is water the families want to live beside it. The only ground here is a hillside, with a hollow at the foot of it.</p><p>Everything above the line has to go below the line. Blast stone into the hollow, or push it with the field. Break a stone over the hollow and the pieces run down into the gaps, so nothing is lost. Low stone is ground up under your tracks, carried in the hopper and poured out where it is wanted. If you run short, burst a Call over the hollow and they will throw more in.</p>`,[['Plant the mast',()=>goal('Drive up to the hill')]])}
@@ -1425,9 +1430,18 @@ const stepWall=()=>{if(way||act!==WALLS||!wall||mode==='card')return;const W=wal
 const splashIn=()=>{const Y=lerp(HOLLOW.d,POOLW,wall.fill);for(let i=0;i<26&&parts.length<420;i++)parts.push({x:POOL5+jig(-150,150),y:Y,vx:jig(-60,60),vy:jig(-170,-40),r:jig(1.5,4),l:jig(.5,1.1),t:0,c:'#c6d0ff'});noise(.8,900,.14)};
 const melted=b=>{dust(b.position.x,b.position.y,16,Math.sqrt(b.area),'#cfe6ff',60);free(b);drop(b);puddle5(b)},puddle5=b=>{if(wall.fill<.2)Weather.melt(b);else splashIn()};
 // 5. They come out from among the houses and sing, each on its own height, as they did on the ridge. Nothing has to be answered
-const TUNE5=[0,1,2,3,2,1,2,0, 1,2,3,2,3,1,2,1, 0,2,1,3,2,3,1,0];
-const beginSinging=()=>{const W=wall,S=[[600,678,756,834,912].filter(x=>Math.abs(x-tank.x)>98).slice(0,3),[1462,1550]].flat();W.end=1;W.st=5;W.t=0;W.song=-1;over=true;goal('');learn('feel');hull=field=100;drive=0;JETS.fuel=0;hudShow();say(`The ${FOLK.many} are coming out`,4);for(const[i,a]of aliens.entries()){a.run=null;a.fx=a.fy=0;a.face='happy';a.out5=S[i]}$('skip').hidden=false;$('skip').textContent='Skip the song'};
-const endSinging=()=>{const W=wall;if(!W?.end||W.done)return;W.done=1;$('skip').hidden=true;later=[];over=false;for(const a of aliens){a.sing=0;a.going=false;a.y=0}nextStage(6);keep();say('Two of them have gone to fetch you something',4)};
+
+// The song after the Harrow is calm, and a mirror of the end of level 1. There ART-0 played them four bars of Bach's Prelude in C, BWV 846, and one of them tried the first three notes.
+// Here they try the three notes, stop, and sing the same four bars at the same pace, and ART-0 says nothing.
+// It is laid down in bach5.mp3, made from these notes alone, so that no note comes late. Each Cairn has the part it will have at the end of the game
+// [seconds, Cairn, MIDI note, loudness]
+const BACH5=(()=>{const L=[[0,0,48,.78],[.62,1,52,.66],[1.3,2,55,.5]],S=.2;[[48,52,55,60,64],[48,50,57,62,65],[47,50,55,62,65],[48,52,55,60,64]].forEach((c,b)=>[0,1,2,3,4,2,3,4].forEach((v,i)=>L.push([3+(b*8+i)*S,v,c[v],i?i===4?.86:.78:1])));
+ L.push([3+32*S,0,48,.9],[3+32*S+.05,3,60,.6]);return L})(),BACH5END=BACH5.at(-1)[0];
+const hz=m=>440*2**((m-69)/12),bachY=m=>lerp(-170,-485,clamp((m-47)/18,0,1)),bachC=m=>BANDS[clamp(Math.round((m-47)/6),0,3)];
+let bachB=null;const loadBach=()=>{if(!bachB&&ac)loadFile('bach5.mp3',b=>{bachB=b})};
+const playBach=()=>{if(!ac||hushed||typeof bachB!=='object'||!bachB)return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=bachB;s.connect(g).connect(fxOut());s.start();return{g,at:ac.currentTime}};
+const beginSinging=()=>{const W=wall,S=[[600,678,756,834,912].filter(x=>Math.abs(x-tank.x)>98).slice(0,3),[1462,1550]].flat();W.end=1;W.st=5;W.t=0;W.song=-1;hum?.gain.setTargetAtTime(0,ac.currentTime,.8);over=true;goal('');learn('feel');hull=field=100;drive=0;JETS.fuel=0;hudShow();say(`The ${FOLK.many} are coming out`,4);for(const[i,a]of aliens.entries()){a.run=null;a.fx=a.fy=0;a.face='happy';a.out5=S[i]}$('skip').hidden=false;$('skip').textContent='Skip the song'};
+const endSinging=()=>{const W=wall;if(!W?.end||W.done)return;W.done=1;$('skip').hidden=true;later=[];hum?.gain.setTargetAtTime(1,ac.currentTime,1);W.bach?.g?.gain.setTargetAtTime(0,ac.currentTime,.35);over=false;for(const a of aliens){a.sing=0;a.going=false;a.y=0}nextStage(6);keep();say('Two of them have gone to fetch you something',4)};
 // 6. Two of them carry out a Breathstone as a gift. Drilled, it fills the tank for the long flight, over the hollow and the mountain to the chasm. Should ART-0 come down on the water, the animal in there takes fright and throws it off.
 // Wherever it lands, gas seeps up and fills the tank again, so a short flight costs only a wait
 const lift5=()=>{const u=wall.uns[0];splashIn();u.hum=2;voice(73.4,2,.13);shake=Math.max(shake,5);if(!wall.told.lift){wall.told.lift=1;say('You landed on it, and it threw you off',3)}};
@@ -1456,8 +1470,13 @@ const meltFrom=(l=.9)=>{const c=document.createElement('canvas');c.width=cv.widt
 const gulf=()=>{const k=act===WALLS&&wall?.st===6&&tank.x>CHASMX.a&&tank.x<CHASMX.b?clamp((tank.y-30)/260,0,1):inShaft()?1-clamp((real-gulfAt-.3)/1.3,0,1):0;if(k<=0)return;g.save();g.setTransform(DPR,0,0,DPR,0,0);const s=cam.s,x=(tank.x+20-cam.x)*s+VW/2,y=(tank.y-40-cam.y)*s+VH-hudH,q=g.createRadialGradient(x,y,70*s,x,y,330*s);q.addColorStop(0,'rgba(5,3,8,0)');q.addColorStop(.5,`rgba(5,3,8,${.72*k})`);q.addColorStop(1,`rgba(5,3,8,${.985*k})`);g.fillStyle=q;g.fillRect(0,0,VW,VH);g.restore()};
 let borne=null;const downTo6=()=>{if(act!==WALLS||!wall?.gone)return;const m=meltFrom(),X=32000-CHASMX.o,a=JETS.air||{};borne={x:tank.x+X,y:tank.y-CHASMX.d,vx:a.vx||0,vy:a.vy||120,tilt:tank.tilt||0,drive,hold:JETS.hold,cam:{x:cam.x+X,y:cam.y-CHASMX.d,s:cam.s}};deepAt=0;startAct(CHASM,true);borne=null;fade=0;seam=m;gulfAt=real;say(`Level 6, ${LEVELS[5]}`,2.6)};
 const stepSinging=()=>{const W=wall,u=W.uns[0];for(const a of aliens){const d=clamp(a.out5-a.x,-4,4);a.x+=d;a.going=Math.abs(d)>.1;a.y=-(a.going?Math.abs(Math.sin(a.x*.045))*26:0);a.sing=Math.max(0,a.sing-DT)}
- if(W.t<3.4)return;const i=Math.floor((W.t-3.4)/.46);if(i>W.song&&i<TUNE5.length){W.song=i;const k=TUNE5[i],a=aliens[i%5],f=BANDS[k].f;a.sing=.9;a.c=BANDS[k].c;strike(a,f,1.6,.24);if(i%4===0)strike(0,f/2,2,.1);rings.push({x:a.x,y:BANDS[k].y,t:0,l:1.3,r:74,c:BANDS[k].c,soft:1});(W.lit??=[]).push({x:a.x,y0:-70*a.s,k,t:0});if(i%8===7){u.hum=2.6;voice(73.4,2.4,.13);ringWall(k,.06)}}
- for(const q of W.lit||[])q.t+=DT;if(W.t>3.4+TUNE5.length*.46+3)endSinging()};
+ if(W.t<3.4)return;if(!W.bach)W.bach=playBach()||{};
+ // The lights follow the recording's own clock. Should there be no sound, they follow the game's
+ const L=W.t-3.4,A=W.bach.g&&ac.state==='running'?ac.currentTime-W.bach.at:L,S=Math.abs(A-L)<4?A:L;
+ while(W.song+1<BACH5.length&&S>=BACH5[W.song+1][0]){const[,v,m,l]=BACH5[++W.song];const a=aliens[v%aliens.length],c=bachC(m).c,y=bachY(m);a.sing=Math.max(a.sing,1.1);a.c=c;if(W.bach.g){a.hitAt=real+LEAD;a.chip=1}else strike(a,hz(m),1.6,.2*l);rings.push({x:a.x,y,t:0,l:1.5,r:74,c,soft:1});(W.lit??=[]).push({x:a.x,y0:-70*a.s,y,c,t:0});
+  // The wall glows as each bar begins, and the eldest Cairn holds the lowest note, an octave under the rest. The Harrow is a wild animal and doesn't join in
+  if(v===0){W.ring={t:0,c};if(W.song){const e=aliens.reduce((p,q)=>q.s>p.s?q:p);e.sing=2.6;e.c=c;rings.push({x:e.x,y:-70*e.s,t:0,l:2.2,r:90,c,soft:1})}}}
+ for(const q of W.lit||[])q.t+=DT;if(S>BACH5END+4)endSinging()};
 const wallTurn=()=>{},mirror=()=>-1,trace=()=>{},letLoose=()=>{};
 // The mountain, the plain beyond it and the mouth of the chasm
 const TALUS=(()=>{const o=rng(23),L=[];for(let x=2120;x<4760;x+=26+o()*o()*150){const w=5+o()*o()*26,y=cragAt(x)+w*.12,p=[];for(let k=0;k<7;k++){const a=k/7*TAU,m=.78+o()*.4;p.push({x:x+Math.cos(a)*w*m,y:y+Math.sin(a)*w*.72*m})}L.push({v:p,c:{x,y},r:w*.8,round:.12,rough:1.2,seed:o(),tint:[.74,.71,.76]})}return L})();
@@ -1485,7 +1504,7 @@ const drawWall=()=>{if(!wall)return;const W=wall,u=W.uns[0],L=open5(),wide=k=>k/
  // A faint path over the wall, until ART-0 is off the ground
  if(W.st===4&&!over5()&&!JETS.air&&JETS.fuel>=35){g.fillStyle='#e8f2f4';const x0=tank.x+60,x1=SITE+290;for(let i=1;i<15;i++){const t=i/15;g.globalAlpha=.16+.34*Math.max(0,Math.sin(real*3-i*.5));disc(lerp(x0,x1,t),-50-Math.sin(t*Math.PI)**.7*215,wide(2.4),'#e8f2f4')}}
  // The four heights from the ridge, while they sing
- if(W.end){const k=clamp((W.t-2)/1.5,0,1)*clamp(W.done?0:1,0,1);for(const b of BANDS){g.globalAlpha=.09*k;g.fillStyle=b.c;g.fillRect(-1400,b.y-46,5200,92)}for(const q of W.lit||[]){if(q.t>2.4)continue;const t=ease(q.t/.35),y=lerp(q.y0,BANDS[q.k].y,t),f=clamp(1-(q.t-.5)/1.9,0,1);g.globalAlpha=.3*f;disc(q.x,y,34,BANDS[q.k].c);g.globalAlpha=f;disc(q.x,y,13,BANDS[q.k].c)}}
+ if(W.end){const k=clamp((W.t-2)/1.5,0,1)*clamp(W.done?0:1,0,1);for(const b of BANDS){g.globalAlpha=.09*k;g.fillStyle=b.c;g.fillRect(-1400,b.y-46,5200,92)}for(const q of W.lit||[]){if(q.t>2.4)continue;const t=ease(q.t/.35),y=lerp(q.y0,q.y,t),f=clamp(1-(q.t-.5)/1.9,0,1);g.globalAlpha=.3*f;disc(q.x,y,34,q.c);g.globalAlpha=f;disc(q.x,y,13,q.c)}}
  g.globalAlpha=1;g.restore()};
 
 // ---------- One more star ----------
@@ -1765,7 +1784,7 @@ const tick=()=>{real+=DT;if(!grotOn||GROT.early)Weather.step(DT);if(!grotOn){ste
  if(went<0){tank.rev=(tank.rev||0)+DT;tank.revAt=real}else if(!(drive<0&&!drone&&!over&&tank.rev&&real-tank.revAt<.4))tank.rev=0;
  stepTape();if(pdpHere()&&!tape.loaded&&!drive&&Math.abs(tank.x-PDPX)<125){if((pdpSaid+=DT)>1.6&&pdpSaid<90){pdpSaid=99;say(tape.power?'The old computer is still here, under the rock':'Something in the rock here catches the light. The Probe might say what',4.5)}}else if(pdpSaid<90||Math.abs(tank.x-PDPX)>400)pdpSaid=0;
  if(act!==2){trem=Math.max(0,trem-9*DT);if(trem>=100){trem=35;for(const b of[...rocks])if(act!==CHASM)loosen(b);stats.falls=(stats.falls||0)+1;const c=act===3?CHILDX:tank.x;if(act===DAM){quake(.8);return}if(act===WALLS)return;if(act===CHASM){say('Dust runs down the walls',2);return}say(act!==3?'They felt that. More stones are coming':'The ridge shakes loose above it',3);whimper(1);for(let i=0;i<5;i++)after(1.3+i*.18,()=>{const b=rock(c+rr(-170,190),-900,rr(22,50));Body.setVelocity(b,{x:0,y:7})})}}
- if(act===1&&tank.x>=EXIT&&!over){bell(220);after(.5,()=>bell(330));spot=0;startAct(PLAIN);say(`Level 2, ${LEVELS[1]}`,2.4);after(2.7,()=>onPlain()&&say('Open air. They have run ahead and keep looking back',4))}
+ if(act===1&&tank.x>=EXIT&&!over){spot=0;startAct(PLAIN);const tune=playThem();say(`Level 2, ${LEVELS[1]}`,2.4);after(2.7,()=>onPlain()&&say(tune?'Open air. ART-0 plays them something from home':'Open air. They have run ahead and keep looking back',4));if(tune)after2(9.9,()=>onPlain()&&!over&&real>sayT&&say('Far off, one of them tries the first three notes',3.5))}
  if((onPlain()||act===2&&aliens.some((a,i)=>a.going||Math.abs(a.x-HOPS[i][HOPS[i].length-1])>1))&&!over){if(onPlain()&&!spot&&!s0&&tank.x>POOLS[0].a-230){s0=1;say('Push rock into the water and drive across it',4)}if(onPlain())for(let i=SPOTS.length-1;i>spot;i--)if(tank.x>SPOTS[i]){spot=i;say(['','Across. They are watching','Through the wall','Over the water'][i],2.5);hull=Math.min(100,hull+25)}
   // The scouts hop ahead whenever you come close
   for(const[i,a]of aliens.entries()){const H=HOPS[i];a.hop??=0;if(act===2)a.hop=H.length-1;if(act===2?Math.abs(a.x-H[a.hop])>1&&!a.going:tank.x>a.x-250&&!a.going&&a.hop<H.length-1){a.hop=Math.min(H.length-1,a.hop+1);a.going=1;if(onPlain()&&drive>0&&!a.run&&real-scareAt>8&&Math.random()<TRUST[PLAIN]){scareAt=real;toss(a)}rockSound(i%2,.3,1.15-i*.05,a.x)}const to=H[a.hop],d=clamp(to-a.x,-3.4,3.4);a.x+=d;if(Math.abs(d)<.1)a.going=0;const g0=ledge(a.x)>0?0:ledge(a.x);a.base=lerp(a.base??g0,g0,.2);a.y=a.base-(a.going?Math.abs(Math.sin(a.x*.045))*34:0);a.want=a.going?1:.55+.45*(Math.sin(real*.6+i*2)>0);a.face=a.going?'scared':'look'}
