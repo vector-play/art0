@@ -49,7 +49,7 @@ const fly=(g,o)=>{const{x,y,tilt=0,t=0,n=0,out=1,blow=1,lit=1}=o;g.save();g.tran
  Wreck.dish(g,{x:0,y:9,r:R,ang:-Math.PI/2,tip:1.02,light:[.56,-.54,.62],lit:Math.round(clamp(.22+lit*.72,0,1)*24)/24,dust:1,still:1,px:matchMedia('(pointer:coarse)').matches?2:3.2});
  if(o.seen)Carriage.glow(g,8,4,62,'#bcd2ff',.34*o.seen);
  for(const s of[-1,1])Carriage.rope(g,s*10.4,27,s*(R+5),11,1.1);g.save();g.translate(0,41);put(g,'box',lit);lamps(g,-6.7,n);g.restore();
- for(const s of[-1,1]){g.save();g.translate(s*R,0);pack(g,s,{out,lit,t});g.restore()}g.restore()};
+ for(const[i,s]of[-1,1].entries()){const u=(o.k||[1,1])[i];if(u<=0)continue;const q=1-soft(u/.8);g.save();g.globalAlpha*=clamp(u*4,0,1);g.translate(s*(R+q*26),-q*12);g.rotate(s*q*.25);pack(g,s,{out,lit,t,lamp:u>=1});g.restore()}g.restore()};
 // The drone's light, turned to fall on whatever follows it. Draw it before the transmitter, and the drone itself after
 const beam=(g,x,y,tx,ty,a=1)=>{const A=Math.atan2(ty-y,tx-x)-Math.PI/2,L=hy(tx-x,ty-y);g.save();g.translate(x,y);g.rotate(A);g.globalAlpha*=a;const k=clamp(L/190,.55,1.3);g.scale(k*1.25,k);Carriage.downlight(g,3);g.restore()};
 // The packs on the dish while it still lies in the wreck. k holds how far each is fitted, left then right, from 0 to 1, and out opens the bells
