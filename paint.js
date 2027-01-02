@@ -88,9 +88,9 @@ void main(){if(mat==9&&S.x<=0.){float d=1e9,s=1.;vec2 b=P[0];for(int i=0;i<28;i+
   al=mix(al,vec3(.60,.67,.78)*(.66+.62*fine.b),clamp(fr,0.,1.)*.84);
   float du=wx.z*(hard?up:.5)*smoothstep(.3,.6,mid.b);al=mix(al,vec3(.47,.33,.22)*(.7+.5*fine.b),du*.42);}
  // Seams of gold, for a stone with a crystal in it. They are laid over the height of the faces, so they bend where two faces meet
- float gm=0.,gh=0.;vec2 gg=vec2(0.);if(gn>0){vec2 u=vec2(o.x*ca+o.y*sa,-o.x*sa+o.y*ca)+vec2(.16,-.13)*zf*min(E.x,E.y)+(vec2(mid.a,texture2D(T,l/210.+.3,1.).b)-.5)*S.y*.17;float gd=1e9,gr=1e9;
-  for(int i=0;i<18;i++){if(i>=gn)break;vec2 e=G[i].zw-G[i].xy,w=u-G[i].xy;float k=clamp(dot(w,e)/dot(e,e),0.,1.);vec2 v=w-e*k;float q=length(v),x=q-mix(Gw[i].x,Gw[i].y,k)*(.25+1.5*fine.b);if(x<gd){gd=x;gg=v/max(q,.001);}gr=min(gr,q);}
-  float px=.8/V.x;gm=1.-smoothstep(-px,px,gd-px*.5);gh=exp(-gr*gr/(S.y*S.y*.012));gg=vec2(gg.x*ca-gg.y*sa,gg.x*sa+gg.y*ca);}
+ float gm=0.,gh=0.,gk=0.;vec2 gg=vec2(0.);bool hewn=gn>0&&gold.a<0.;if(gn>0){vec2 u=vec2(o.x*ca+o.y*sa,-o.x*sa+o.y*ca)+vec2(.16,-.13)*(hewn?.55:1.)*zf*min(E.x,E.y)+(vec2(mid.a,texture2D(T,l/210.+.3,1.).b)-.5)*(hewn?3.:S.y*.17);float gd=1e9,gr=1e9;
+  for(int i=0;i<18;i++){if(i>=gn)break;vec2 e=G[i].zw-G[i].xy,w=u-G[i].xy;float k=clamp(dot(w,e)/dot(e,e),0.,1.);vec2 v=w-e*k;float q=length(v),hw=mix(Gw[i].x,Gw[i].y,k),x=q-hw*(hewn?.86+.28*fine.b:.25+1.5*fine.b);if(x<gd){gd=x;gk=clamp(-x/max(hw,.3),0.,1.);gg=v/max(q,.001);}gr=min(gr,q);}
+  float px=.8/V.x;gm=1.-smoothstep(-px,px,gd-px*.5);gh=hewn?0.:exp(-gr*gr/(S.y*S.y*.012));gg=vec2(gg.x*ca-gg.y*sa,gg.x*sa+gg.y*ca);}
  // What a tool breaks open. A narrow gap with rubble and dust lying in it, walls that take the light, and pale crushed stone along its lips that flakes off unevenly
  float cm=0.,cs=0.,cp=0.,ck2=0.;vec2 cg=vec2(0.),cf=vec2(.5);if(cn>0){vec4 n1=texture2D(T,l/83.),n2=texture2D(T,l.yx/37.+.31);vec2 u=cu+(vec2(n1.b,n1.a)-.5)*3.4+(vec2(n2.b,n2.a)-.5)*1.9;float bd=1e9,hw=1.,m=0.;
   for(int i=1;i<32;i++){if(i>=cn)break;vec4 b2=D[i];if(b2.w<0.)continue;vec4 a2=D[i-1];vec2 e=b2.xy-a2.xy,w=u-a2.xy;float k=clamp(dot(w,e)/max(dot(e,e),.01),0.,1.);vec2 v=w-e*k;float q=length(v),h=mix(a2.z,b2.z,k)*(.62+.76*n1.b),x=h<.02?q+1.5:q-h,re=mix(abs(a2.w),abs(b2.w),k);if(x<bd){bd=x;cg=v/max(q,.001);hw=max(h,.4);}m=max(m,1.-max(x-(h<.02?1.5:0.),0.)/max(re*1.7,.1));}
@@ -99,7 +99,7 @@ void main(){if(mat==9&&S.x<=0.){float d=1e9,s=1.;vec2 b=P[0];for(int i=0;i<28;i+
   vec3 fr=mix(al,vec3(dot(al,vec3(.36,.40,.24))),.3)*1.32+.045;fr=min(fr,vec3(.46,.45,.45));al=mix(al,fr*(.40+1.15*n2.a),cs*.82);al=mix(al,fr*mix(.62,.34+.5*ck2,cp)*(.55+.9*n2.b),cm);}
  vec3 N;float ao;if(hard){float rim=1.-smoothstep(0.,.20,dep);rim*=rim;N=normalize(vec3(fn.xy*1.05+vec2(g.x,min(g.y,0.))*rim*.55+bm*.85,fn.z));ao=mix(.70,1.08,h)*mix(1.,mat==7?.50:.72,smoothstep(.05,.95,N.y));}
  else{N=normalize(vec3(g*t*1.55+bm,1.));ao=mix(.3,1.,smoothstep(0.,.3,dep))*mix(.72,1.06,h);}
- if(gm>0.){al=mix(al,gold.rgb*(.55+.65*fine.b),gm);N=normalize(mix(N,vec3(fn.xy*.8+gg*.55,fn.z),gm));ao=mix(ao,1.,gm);rough=mix(rough,.35,gm);}
+ if(hewn&&gm>0.){al*=mix(1.,mix(1.12,.52,gk),gm);N=normalize(mix(N,vec3(fn.xy*.45-gg*1.25+(bm*.5),.55),gm));ao=mix(ao,mix(1.,.22,smoothstep(.15,.95,gk)),gm);rough=mix(rough,1.,gm);}else if(gm>0.){al=mix(al,gold.rgb*(.55+.65*fine.b),gm);N=normalize(mix(N,vec3(fn.xy*.8+gg*.55,fn.z),gm));ao=mix(ao,1.,gm);rough=mix(rough,.35,gm);}
  if(cs>0.||cm>0.){vec3 W=normalize(vec3(-cg*(.95-.5*cp)+(cf-.5)*1.5,.42+cp*.5));N=normalize(mix(N,normalize(vec3(fn.xy*.6-cg*.24*cs+(cf-.5)*2.3+bm*.4,fn.z)),cs));N=normalize(mix(N,W,cm));ao=mix(ao,1.02,cs*.7);ao=mix(ao,mix(.62,.13+.42*ck2,cp),cm);}
  vec3 key=kdir,vio=normalize(vec3(-.85,-.25,.3));
  float kd=max(0.,dot(N,key));vec3 c=al*(vec3(.10,.085,.125)+kcol*kd+mcol*max(0.,dot(N,mdir))+vec3(.46,.38,1.05)*max(0.,dot(N,vio))*.85)*ao;
@@ -107,7 +107,7 @@ void main(){if(mat==9&&S.x<=0.){float d=1e9,s=1.;vec2 b=P[0];for(int i=0;i<28;i+
  if(gloss>0.)c+=vec3(.20,.19,.27)*gloss*pow(1.-N.z,2.2)*smoothstep(.3,-.7,N.y)*.9+(kcol*.5+mcol)*gloss*pow(max(0.,dot(N,normalize(key+vec3(0.,0.,1.)))),60.)*.30;
  for(int i=0;i<8;i++){if(L[i].w<=0.)continue;vec3 D=vec3(L[i].xy-p,L[i].z);float r=length(D);float f=clamp(1.-r/L[i].w,0.,1.);c+=(al*.9+.03)*K[i]*max(0.,dot(N,D/r))*f*f*ao*2.;}
  if(form>0.&&hard)c*=1.+form*(.28-1.28*smoothstep(-.6,1.1,dot(o,-normalize(kdir.xy))/S.y))*(1.-.7*max(gm,cm));
- if(gn>0)c+=gold.rgb*gold.a*(gm*(.07+.14*pow(max(0.,dot(N,normalize(key+vec3(0.,0.,1.)))),9.))+gh*.012);
+ if(gn>0&&!hewn)c+=gold.rgb*gold.a*(gm*(.07+.14*pow(max(0.,dot(N,normalize(key+vec3(0.,0.,1.)))),9.))+gh*.012);
  if(mat==7)c*=mix(.48,1.,smoothstep(0.,foot.y,foot.x-p.y)); // Little light gets in where it meets the ground
  c+=em;c+=(mat==7?.12:mat==8?.10:mat==10?0.:1.)*glow.rgb*glow.a*(.10+pow(1.-dep,3.)*1.1);
  if(hard&&mat!=7)c+=al*vec3(.20,.135,.118)*smoothstep(-.1,.9,N.y);

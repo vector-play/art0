@@ -16,7 +16,7 @@ let L=[[],[]],M=[[],[]],D=[];const was=new Map();
 let SEE={now:0,still:true,art:null,stir:0,sky:null},news=null,told=0;
 const see=o=>{SEE=o},tell=(at,near=900)=>{news={n:++told,at,near}},R=(a,b)=>a+Math.random()*(b-a);
 const towards=(m,x,y)=>{const u=x-m.x,v=y-m.y,d=Math.hypot(u,v)||1,k=d/(d+60);return[u/d*k,v/d*k]};
-const glance=(m,o,now)=>{const W=[['aside',1.5,()=>m.to]],A=SEE.art;if(A)W.push(['art',now-SEE.stir<4?4:1.8,()=>towards(m,A.x,A.y)]);else W.push(['out',1.5,()=>[0,.05]]);if(SEE.sky)W.push(['sky',1.3,()=>SEE.sky]);if(o.carry>.5)W.push(['load',3,()=>[0,-.8]]);
+const glance=(m,o,now)=>{const W=[['aside',1.5,()=>m.to]],A=SEE.art;if(A)W.push(['art',now-SEE.stir<4?4:1.8,()=>towards(m,A.x,A.y)]);else W.push(['out',1.5,()=>[0,.05]]);if(SEE.sky){const S=SEE.sky;W.push(['sky',1.3,()=>SEE.sky||S])}if(o.carry>.5)W.push(['load',3,()=>[0,-.8]]);
  let n=null,near=520;for(const[K,q]of was){const e=q.m;if(!e||e===m||now-e.now>.3)continue;const d=Math.hypot(e.x-m.x,e.y-m.y);if(d>8&&d<near*R(.6,1.3)){near=d;n=e}}if(n)W.push(['friend',n.sing>.2?5:2.6,()=>towards(m,n.x,n.y)]);
  for(const w of W)if(w[0]===m.was)w[1]*=.25;let r=Math.random()*W.reduce((v,w)=>v+w[1],0),w=W[0];for(const q of W)if((r-=q[1])<=0){w=q;break}
  m.was=w[0];m.to=w[0]==='aside'?[(Math.random()<.5?-1:1)*R(.55,.95),R(-.25,.45)]:m.to;m.at=w[2];m.till=now+(w[0]==='sky'?R(2,4.2):R(1.1,2.8));m.rests=0};
