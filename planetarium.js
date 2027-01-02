@@ -70,5 +70,6 @@ const html=(version,history)=>{const W=WORLDS,x=t=>`<span class="x">${t}</span>`
  +row(SONG,'Prelude in C by Johann Sebastian Bach, 1722. Music inspired by the version by Peter Samson for the PDP-1')
  +row('Title music',`Requiem for Joe Plant by meme, 2026. Made with ${out('https://vector-lab-tools.github.io/abliterator/','Abliterator')}`)
  +row('ELIZA','Inspired by the program Joseph Weizenbaum described in 1966. Her words are new, and the pattern matching is Anthony Hay’s JavaScript')
+ +row('The tribbles','In fond acknowledgement of Star Trek, from “The Trouble with Tribbles” by David Gerrold, 1967')
  +row('Rockfall','Matter.js by Liam Brummitt')}</dl>${stars()}</div></div><p class="aboutver">Version ${version}</p>`};
 return{start,html,passing}})();

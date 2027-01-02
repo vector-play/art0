@@ -41,7 +41,7 @@ const drop=(g,k)=>{const ease=u=>u*u*(3-2*u),c=(a,b)=>Math.min(1,Math.max(0,(k-a
   // The edge they come out from under throws its shadow on them
   g.globalCompositeOperation='source-atop';g.strokeStyle='#05030438';for(const w of[1.4,3,5]){g.lineWidth=w;g.beginPath();g.moveTo(-10,-25);g.lineTo(11.6,-25);g.moveTo(32,-25);g.lineTo(51,-25);g.stroke()}g.restore()}
  PLATES.forEach(([x,y,a,w,z],i)=>{const u=c(.02*i,.42+.03*i),t=ease(u)+.07*Math.sin(Math.min(1,Math.max(0,(c(.3,.8))))*Math.PI*2)*(1-c(.3,.8));g.save();g.translate(x,y);g.rotate(a+w*t);if(i===2)g.scale(1,-1);g.scale(z,1);shrink(g,door,-2,-2.5,14,5);g.restore()})};
-const machine=(g,o)=>{const fine=Carriage.parts();if(!fine)return;if(hull!==fine.hull)({hull,tur,gun,wheel,sprk,cover,links,lens,mast,tail,jets,door}=fine);const up=o.up||0;g.save();g.globalAlpha*=Carriage.shown();g.translate(o.x,o.y);
+const machine=(g,o)=>{const fine=Carriage.parts();if(!fine)return;if(hull!==fine.hull||tur!==fine.tur)({hull,tur,gun,wheel,sprk,cover,links,lens,mast,tail,jets,door}=fine);const up=o.up||0;g.save();g.globalAlpha*=Carriage.shown();g.translate(o.x,o.y);
  if(up<300&&!o.cast){g.save();g.globalAlpha*=1-up/300;g.scale(1,.09);const k=g.createRadialGradient(-6,8,20,-10,8,82);k.addColorStop(0,'#040203e0');k.addColorStop(.6,'#04020390');k.addColorStop(1,'#04020300');g.fillStyle=k;g.beginPath();g.arc(-10,8,82,0,TAU);g.fill();g.restore()}
  g.translate(0,-up);g.rotate(o.tilt||0);
  const a=o.a-(o.tilt||0),tx=Math.cos(a)*84,ty=-50+Math.sin(a)*84;steady(g,[Math.min(-68,tx-8),Math.min(-87,ty-8),Math.max(60,tx+8),4],g=>{

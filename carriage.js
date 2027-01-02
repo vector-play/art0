@@ -6,7 +6,7 @@ const K=matchMedia('(pointer:coarse)').matches?7:10,TAU=Math.PI*2;
 // How far a point lies inside a shape with straight sides and no hollows. Below nothing is outside
 const inP=(P,x,y)=>{let d=1e9;for(let i=0;i<P.length;i++){const[a,b]=P[i],[c,e]=P[(i+1)%P.length],l=Math.hypot(c-a,e-b);d=Math.min(d,((c-a)*(y-b)-(e-b)*(x-a))/l)}return d},rc=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
 // at(x,y,o) gives o height, paleness, kind (0 paint, 1 steel, 2 red, 3 ochre, 4 rust, 5 glass, 6 black) and how far inside. spin is set for a part that turns, which is lit from the front alone
-const bake=function*(W,H0,ox,oy,at,spin,k=K,dust=1){const{soft,cast,late,clamp,ease,mix,fbm,noise}=Wreck.kit,w=Math.round(W*k),h=Math.round(H0*k),N=w*h,H=new Float32Array(N).fill(-999),A=new Float32Array(N),E=new Float32Array(N),G=new Uint8Array(N).fill(99),o=[0,0,0,0];
+const bake=function*(W,H0,ox,oy,at,spin,k=K,dust=1,Z=null){const{soft,cast,late,clamp,ease,mix,fbm,noise}=Wreck.kit,w=Math.round(W*k),h=Math.round(H0*k),N=w*h,H=new Float32Array(N).fill(-999),A=new Float32Array(N),E=new Float32Array(N),G=new Uint8Array(N).fill(99),o=[0,0,0,0];
  for(let j=0,i=0;j<h;j++){if(late())yield;for(let n=0;n<w;n++,i++){const x=ox+(n+.5)/k,y=oy+(j+.5)/k;if(!at(x,y,o))continue;H[i]=o[0]+(fbm(x*.16,y*.16,2)-.5)*.35;A[i]=o[1]*(.93+.14*fbm(x*.25,y*.25+9,3));G[i]=o[2];E[i]=clamp(o[3]*k+.5,0,1)}}
  const low=soft(H.map(v=>v<-900?-4:v*4),w,h);yield;const S=spin?null:yield*cast(H.map(v=>v<-900?v:v*3),w,h,k,-1,.62,2.1);yield;
  const c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d'),d=q.createImageData(w,h),C=[[.85,.88,.895],[.47,.455,.43],[.66,.15,.10],[.72,.50,.15],[.36,.22,.15],[0,0,0],[.05,.046,.044],[.10,.13,.24],[.66,.50,.24]];
@@ -15,10 +15,10 @@ const bake=function*(W,H0,ox,oy,at,spin,k=K,dust=1){const{soft,cast,late,clamp,e
   let[r,g,b]=C[kind];r*=a;g*=a;b*=a;
   // Rain has run down it, rust has run from the joints, and dust has come up from the ground
   if(kind===0||kind===2){const run=ease((fbm(x*1.5,y*.10+30,3)-.53)*6)*.15,ru=ease((fbm(x*1.9+50,y*.13,3)-.655)*9)*.46;r*=1-run*.8;g*=1-run*.9;b*=1-run;r=mix(r,.42,ru);g=mix(g,.235,ru);b=mix(b,.13,ru)}
-  const du=spin?.16+(dust-1)*(.5+fbm(x*.9+ox,y*.9,2)):ease((y+37)/26)*(.20+.55*fbm(x*.14,y*.2+4,3))*(H0===84?1:0)+(dust-1);r=mix(r,.56,du);g=mix(g,.45,du);b=mix(b,.345,du);
+  const du=spin?.16+(dust-1)*(.5+fbm(x*.9+ox,y*.9,2)):ease((y+37)/26)*(.20+.55*fbm(x*.14,y*.2+4,3))*((Z?Z.h:H0)===84?1:0)+(dust-1);r=mix(r,.56,du);g=mix(g,.45,du);b=mix(b,.345,du);
   const ao=clamp(1-(low(n,j)-H[i]*4)*.085,.22,1.1);
   if(spin){const f=(.30+.62*l)*ao;d.data.set([255*clamp(r*f*1.03,0,1),255*clamp(g*f,0,1),255*clamp(b*f*.99,0,1),255*E[i]],i*4);continue}
-  const along=ease((x-ox)/W),down=H0===84?1-.34*ease((y+36)/20):1,sun=Math.max(0,nx*.60-ny*.54+l*.60)*S[i]*mix(.80,1.10,along)*down,sky=Math.max(0,-nx*.52-ny*.5+l*.46)*ao*mix(1.15,.75,along)*down,f=.11*ao;
+  const along=ease((x-(Z?Z.ox:ox))/(Z?Z.w:W)),down=(Z?Z.h:H0)===84?1-.34*ease((y+36)/20):1,sun=Math.max(0,nx*.60-ny*.54+l*.60)*S[i]*mix(.80,1.10,along)*down,sky=Math.max(0,-nx*.52-ny*.5+l*.46)*ao*mix(1.15,.75,along)*down,f=.11*ao;
   d.data.set([255*clamp(r*(f+sun*1.10+sky*.27),0,1),255*clamp(g*(f+sun*.99+sky*.265),0,1),255*clamp(b*(f*1.2+sun*.82+sky*.46),0,1),255*E[i]],i*4)}}
  Wreck.kit.smooth(d,w,h,G);q.putImageData(d,0,0);return c};
 // The wheels are in two layers. What turns is the metal itself, with its rubber, paint, bolts, rust, grease and dust, and no two are alike.
@@ -145,7 +145,7 @@ const make=function*(){const{stencil,fbm,hash,ease,jag}=Wreck.kit,NAME=stencil('
  // Bolts at even steps along the sides of any plate, m in from its edge
  const round=(P,x,y,m=.95,step=2.7,r=.36)=>{let b=9;for(let i=0;i<P.length;i++){const[a,c]=P[i],[d,e]=P[(i+1)%P.length],l=Math.hypot(d-a,e-c),ux=(d-a)/l,uy=(e-c)/l,t=(x-a)*ux+(y-c)*uy,q=-(x-a)*uy+(y-c)*ux;if(Math.abs(q-m)>1||l<3)continue;const n=Math.max(1,Math.round((l-2.4*m)/step)),s=(l-2.4*m)/n,j=Math.max(0,Math.min(n,Math.round((t-1.2*m)/s)));b=Math.min(b,Math.hypot(t-1.2*m-j*s,q-m))}return b<r?.42*Math.sqrt(1-b*b/r/r)+.1:b<r+.16?-.12:0};
  const put=(o,z,a,k,e)=>{o[0]=z;o[1]=a;o[2]=k;o[3]=e;return true};
- const rot=(x,y,s=.55,t=.54)=>fbm(x*s+70,y*s,4)>t,hull=yield*bake(130,84,-65,-80,(x,y,o)=>{let e;
+ const rot=(x,y,s=.55,t=.54)=>fbm(x*s+70,y*s,4)>t,hullAt=(x,y,o)=>{let e;
   // The headlamp. A dented bucket on a bolted fork, a proud rim, a bent peak over it, and a cable run back into the hull
   {const u=x-LX,v=y-LY,a=Math.abs(v);
    if((e=Math.min(1.05-Math.hypot(u+3.2,v-.1)))>0)return put(o,8.6+Math.sqrt(e)*.5+(e>.55?.5:e>.4?-.4:0),.95,rot(x,y,1.1)?4:1,e);
@@ -188,9 +188,9 @@ const make=function*(){const{stencil,fbm,hash,ease,jag}=Wreck.kit,NAME=stencil('
    if(x>34&&x<41.5&&y>-30.9&&y<-28.3&&fbm(x*1.2,y*1.2,3)<.60){k=(x+y*.8+900)%2.5<1.2?6:3;al=k===6?1.6:1}
    if(k===0&&chip(x,y,e)){k=1;al=.8}return put(o,z,al,k,e)}
   // The running gear sits in the dark
-  e=inP([[-50,-25],[50,-25],[46,-4],[-46,-4]],x,y);if(e<0)return false;for(let i=0;i<5;i++){const a=-27+i*16,b=-20,c=-32+i*16,d2=-10,t=Math.max(0,Math.min(1,((x-a)*(c-a)+(y-b)*(d2-b))/(25+100))),r=Math.hypot(x-a-(c-a)*t,y-b-(d2-b)*t);if(r<1.15)return put(o,-3.5+Math.sqrt(1.33-r*r)+(Math.abs(t-.35)<.05?.5:0),.35+.35*fbm(x*.9,y*.9,3),rot(x,y,.7,.48)?4:1,e)}return put(o,-6,1.0,6,e)});
+  e=inP([[-50,-25],[50,-25],[46,-4],[-46,-4]],x,y);if(e<0)return false;for(let i=0;i<5;i++){const a=-27+i*16,b=-20,c=-32+i*16,d2=-10,t=Math.max(0,Math.min(1,((x-a)*(c-a)+(y-b)*(d2-b))/(25+100))),r=Math.hypot(x-a-(c-a)*t,y-b-(d2-b)*t);if(r<1.15)return put(o,-3.5+Math.sqrt(1.33-r*r)+(Math.abs(t-.35)<.05?.5:0),.35+.35*fbm(x*.9,y*.9,3),rot(x,y,.7,.48)?4:1,e)}return put(o,-6,1.0,6,e)},hull=yield*bake(130,84,-65,-80,hullAt);
  const TUR=[[-22,-3.4],[-19,-14.6],[-9,-18],[7,-18],[17.6,-9.6],[18,-3.4]];
- const tur=yield*bake(60,34,-30,-30,(x,y,o)=>{let e;
+ const turAt=(x,y,o)=>{let e;
   if((e=inP(TUR,x,y))>=0){let z=6-Math.max(0,.55-e)*1.3-Math.max(0,-12.6-y)*.30-Math.max(0,x-9.5)*.16,al=.96,k=0;
    // A cheek plate, a rear plate, and a weld between
    for(const[i,P]of[[[-18.1,-13.9],[-10.6,-16.5],[-10.6,-4.4],[-20.6,-4.4]],[[-9.4,-16.8],[6.6,-16.8],[15.9,-9.4],[16.6,-4.4],[-9.4,-4.4]]].entries()){const f=inP(P,x,y);if(f<0){if(f>-.3)z-=.25;continue}z+=.7*Math.min(1,f/.22);al=1;if(f>.2)z+=round(P,x,y);
@@ -200,7 +200,7 @@ const make=function*(){const{stencil,fbm,hash,ease,jag}=Wreck.kit,NAME=stencil('
   if((e=inP([[-15.5,-19.6],[-10.4,-20.8],[-10.4,-17],[-15.5,-15.2]],x,y))>=0){const f=Math.abs((x+20)%1.7-.85)<.22;return put(o,4-Math.max(0,.4-e)*1.5+(f?.6:0)+(Math.hypot(x+13,y+18)<1.1?-.8:0),.95,chip(x,y,e)||f&&rot(x,y,.9,.48)?(rot(x,y,.9,.46)?4:1):0,e)}
   if((e=inP(rc(2.6,-22.6,6.4,-17.8),x,y))>=0){const g=Math.min(x-4.1,6-x,y+21.9,-19.7-y);if(g>0){const c=Math.abs(x-4.6-(y+21.9)*.5-.15*Math.sin(y*7))<.09;return put(o,4.2,c?2.2:1,c?1:5,e)}return put(o,5-Math.max(0,.35-e)*1.5+(g>-.28?.5:0)+(Math.min(Math.hypot(x-3.2,y+21.9),Math.hypot(x-3.2,y+18.6),Math.hypot(x-5.7,y+18.6))<.27?.4:0),.95,rot(x,y,.8,.55)?4:fbm(x*1.3,y*1.3+5,3)>.53?1:0,e)}
   if((e=inP([[-6,-21.2],[1.6,-21.2],[2.4,-17.8],[-6.8,-17.8]],x,y))>=0)return put(o,4-Math.max(0,.45-e)*1.5-(Math.abs(y+19.6)<.14?.5:0)+(y>-19.3&&Math.hypot((x+90)%2-1,y+18.6)<.28?.4:0)+(Math.min(.8-Math.abs(x+2.2),.45-Math.abs(y+20.5))>0?.7:0),.97,chip(x,y,e)||rot(x,y,.9,.60)?(rot(x,y,.7,.5)?4:1):0,e);
-  if((e=inP([[-17,-.5],[-15,-3.5],[15,-3.5],[17,-.5]],x,y))>=0)return put(o,2+(Math.abs((x+900)%2-1)<.5?.4:0),.45,1,e);return false});
+  if((e=inP([[-17,-.5],[-15,-3.5],[15,-3.5],[17,-.5]],x,y))>=0)return put(o,2+(Math.abs((x+900)%2-1)<.5?.4:0),.45,1,e);return false},tur=yield*bake(60,34,-30,-30,turAt);
  // Gun. Round, so its height follows from how thick it is at each place along it
  const gun=yield*bake(92,24,0,-12,(x,y,o)=>{let r=0,k=1,al=1,f=0;const a=Math.abs(y);
   if(x>=7&&x<31){r=x<15?7.4-(x-7)*.125:x<22?6.4-(x-15)*.229:4.8-(x-22)*.089;k=0;f=1}else if(x>=31&&x<44.6){r=3.5;k=0}else if(x>=44.6&&x<46.4){r=3.9;al=.8}else if(x>=54&&x<61){r=3.5;k=0}else if(x>=68&&x<=80){r=3.3+(x-68)*.05;al=.82}else if(x>=30&&x<76)r=2.5;
@@ -214,7 +214,7 @@ const make=function*(){const{stencil,fbm,hash,ease,jag}=Wreck.kit,NAME=stencil('
  const wheel=[],sprk=[],cover=[];for(let n=0;n<5;n++)wheel.push(yield*rolling(n,false));for(let n=0;n<2;n++)sprk.push(yield*rolling(n,true));for(let n=0;n<7;n++)cover.push(yield*fixed(n));
  // One link of the track, in four states of wear, as it lies on the ground and as it runs over the top
  const links=[];for(let n=0;n<8;n++)links.push(yield*bake(5.4,4.4,-2.7,-2.5,(x,y,o)=>{const e=inP(rc(-1.95,-1.2,1.75,1.05),x,y),pad=inP(rc(-.75,-2.3,.75,-1.0),x,y);if(e>0)return put(o,1.6-Math.max(0,.3-e)*2+(Math.abs(x)<.25?-.5:0)+(Math.abs(Math.abs(x)-1.2)<.2&&Math.abs(y)<.3?.3:0),.78+.5*fbm(x*.8+n*9,y*.8,3),fbm(x*.7+n*7,y*.7+5,3)>.56?4:1,e);if(pad>0&&n%4!==2)return put(o,1,.62,1,pad);const f=inP(rc(-2.5,-.75,2.5,.6),x,y);return f>0?put(o,.3,1.6,6,f):false},1,12,n>3?1.06:1.16));
- const lens=yield*headlamp(),mast=yield*whip(put),tail=yield*taillamp(),jets=yield*jetset(put),door=yield*hatch(put);return{jets,door,tail,hull,tur,gun,wheel,sprk,cover,links,lens,mast}};
+ const lens=yield*headlamp(),mast=yield*whip(put),tail=yield*taillamp(),jets=yield*jetset(put),door=yield*hatch(put);return{hullAt,turAt,jets,door,tail,hull,tur,gun,wheel,sprk,cover,links,lens,mast}};
 // Everything else of ours. Small, so each is made the first time it is wanted or soon after the carriage is done
 const things=function*(){const{hash,fbm,ease,stencil,jag}=Wreck.kit,T={},put=(o,z,a,k,e)=>{o[0]=z;o[1]=a;o[2]=k;o[3]=e;return true},chip=(x,y,e,w=.75)=>e<w&&fbm(x*1.3,y*1.3,3)>.50+e*.16,N3=stencil('03'),hy=Math.hypot,ab=Math.abs;
  const add=function*(n,w,h,ox,oy,at,k,d=1.10){T[n]={c:yield*bake(w,h,ox,oy,at,0,k||K,d),w,h,ox,oy}};

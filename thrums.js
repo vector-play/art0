@@ -3,11 +3,12 @@
 window.Thrums=(()=>{
 const TAU=Math.PI*2,rng=s=>()=>{s=s*16807%2147483647;return s/2147483647},clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,ease=t=>(t=clamp(t,0,1),t*t*(3-2*t));
 const unit=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],SUN=unit([.6,.68,.42]),VIO=unit([-.85,.25,.3]),HALF=unit([SUN[0],SUN[1],SUN[2]+1]);
-const COATS=[[[.33,.27,.18],[.19,.12,.16]],[[.28,.28,.19],[.21,.13,.12]],[[.36,.26,.20],[.18,.13,.18]],[[.35,.32,.27],[.22,.14,.16]]];
+// Pale, sand, russet, dark brown, grey-brown and a lichen grey. Each is near in colour to the ones beside it, and the second of each pair is the band at the hem
+const COATS=[[[.50,.46,.39],[.30,.22,.21]],[[.39,.31,.19],[.21,.13,.16]],[[.335,.205,.135],[.19,.11,.125]],[[.19,.135,.10],[.11,.075,.095]],[[.29,.25,.215],[.17,.125,.14]],[[.27,.29,.21],[.17,.13,.14]]];
 const W=52,H=44,OX=26,OY=40;
 const noise=(x,y,z)=>Math.sin(x*.8+Math.sin(y*.5+z)*1.4)*.5+Math.sin(z*1.3-x*.6+y*.2)*.5;
 const B=[{c:[0,7.5,0],r:[8.8,6.6,7.6],h:4.6,n:9500},{c:[.2,12.6,0],r:[7.9,6.2,6.8],h:4.3,n:8200},{c:[-.3,17.6,0],r:[6,5.2,5.2],h:3.8,n:5200},{c:[-2,22.4,0],r:[3.5,3.5,3.2],h:3,n:2200},{c:[-5.2,25.6,0],r:[1.7,1.5,1.6],h:2.6,n:900}];
-const draw=function*(g,o){const D=o.dense||1,wide=D<1?1.45:1;const q=rng(o.seed*6151+29),[coat,band]=COATS[o.seed%4],S=o.k,X=x=>(OX+x)*S,Y=y=>(OY-y)*S;
+const draw=function*(g,o){const D=o.dense||1,wide=D<1?1.45:1;const q=rng(o.seed*6151+29),[coat,band]=COATS[o.seed%6],S=o.k,X=x=>(OX+x)*S,Y=y=>(OY-y)*S;
  const col=(c,l)=>{const t=[0,1,2].map(i=>{const v=c[i]*l[i];return 255*clamp(v/(v*.55+.75)*1.2,0,1)});return`rgb(${t[0]|0},${t[1]|0},${t[2]|0})`};
  const line=(P,c,w)=>{g.strokeStyle=c;g.lineWidth=Math.max(.35,w*S);g.beginPath();P.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.stroke()};g.lineCap='round';
  g.fillStyle='#17120f';for(const e of B){g.beginPath();g.ellipse(X(e.c[0]),Y(e.c[1]),e.r[0]*S*.95,e.r[1]*S*.95,0,0,TAU);g.fill()}
@@ -28,8 +29,8 @@ const draw=function*(g,o){const D=o.dense||1,wide=D<1?1.45:1;const q=rng(o.seed*
  for(const[x,m]of[[-1.4,-.55],[2.2,1]]){const P=[];for(let i=0;i<=16;i++){const t=i/16;P.push([x+m*t*8.5,21+(o.fright?8:6)*Math.sin(t*(o.fright?1.6:2.5)),0])}line(P,'#2b1a18',.4);for(let i=3;i<=16;i++)for(const k of[-1,1])for(let j=0;j<3;j++){const p=P[i],l=(1.9*Math.sin(i/16*2.7)+.3)*(.8+.4*q()),a=k*(1.1+.3*q());line([[p[0],p[1]],[p[0]+Math.cos(a)*l*m,p[1]+Math.sin(a)*l]],col(i>12?[.62,.36,.14]:band.map(v=>v*1.3),k>0?[1.5,1.1,.75]:[.6,.45,.6]),.12)}}
 };
 // The pictures are made a little at a time, a few thousandths of a second in each turn of the game, so that nothing stops whilst they are drawn
-const K=matchMedia('(pointer:coarse)').matches?4:5,made=new Map();let job=null;const LIST=[];for(const fright of[0,1])for(let seed=0;seed<4;seed++)LIST.push({seed,fright});
+const K=matchMedia('(pointer:coarse)').matches?4:5,made=new Map();let job=null;const LIST=[];for(const fright of[0,1])for(let seed=0;seed<6;seed++)LIST.push({seed,fright});
 const all=k=>{for(const q of LIST){const id=[q.seed,q.fright,k].join();if(!made.has(id)){const c=document.createElement('canvas');c.width=W*k;c.height=H*k;for(const _ of draw(c.getContext('2d'),{...q,k}));made.set(id,c)}}};
 const ready=()=>{if(made.size>=LIST.length)return true;const end=performance.now()+5;while(performance.now()<end){if(!job){const q=LIST.find(q=>!made.has([q.seed,q.fright,K].join()));if(!q)return true;const c=document.createElement('canvas');c.width=W*K;c.height=H*K;job={c,id:[q.seed,q.fright,K].join(),it:draw(c.getContext('2d'),{...q,k:K,dense:.45})}}if(job.it.next().done){made.set(job.id,job.c);job=null}}return false};
-const put=(g,x,y,o={})=>{const s=o.s||1,k=o.k||K,c=made.get([(o.seed||0)%4,o.fright||0,k].join());if(!c)return;g.save();g.translate(x,y);if(!o.air){g.save();g.scale(1,.15);const q=g.createRadialGradient(-3*s,0,0,-3*s,0,15*s);q.addColorStop(0,'rgba(6,4,8,.8)');q.addColorStop(1,'rgba(6,4,8,0)');g.fillStyle=q;g.fillRect(-20*s,-20*s,40*s,40*s);g.restore()}g.rotate(o.tilt||0);g.scale(s*(o.d||1)*(o.sx||1),s*Math.max(.02,o.sy??1));g.imageSmoothingQuality='high';g.drawImage(c,-OX,-OY,W,H);g.restore()};
+const put=(g,x,y,o={})=>{const s=o.s||1,k=o.k||K,c=made.get([(o.seed||0)%6,o.fright||0,k].join());if(!c)return;g.save();g.translate(x,y);if(!o.air){g.save();g.scale(1,.15);const q=g.createRadialGradient(-3*s,0,0,-3*s,0,15*s);q.addColorStop(0,'rgba(6,4,8,.8)');q.addColorStop(1,'rgba(6,4,8,0)');g.fillStyle=q;g.fillRect(-20*s,-20*s,40*s,40*s);g.restore()}g.rotate(o.tilt||0);g.scale(s*(o.d||1)*(o.sx||1),s*Math.max(.02,o.sy??1));g.imageSmoothingQuality='high';g.drawImage(c,-OX,-OY,W,H);g.restore()};
 return{put,ready,all}})();

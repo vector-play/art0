@@ -65,15 +65,15 @@ Point at a rock to see what it is and which tool suits it. The probe goes furthe
 
 First contact teaches you to see the fault in a rock. Point the Borer at the line until it locks on, and the rock opens along it. What you have learnt is kept in the browser and can be reread from the title screen and from Help.
 
-## Weather, thrums and the Harrow
+## Weather, tribbles and the Harrow
 
 ![Rain falling on the plain. ART-0 waits beside a pool, and on the far side a Cairn holds a flat stone over its head](docs/images/rain.jpg)
 
 Tor has weather, a little at a time. Rain turns the ground to mud, and the Cairns hold flat stones over their heads. A dust wind blows through, and a frost makes them shiver. Pebbles broken with the Breaker give the tracks a grip.
 
-![Close up of thrums, shaggy cone-shaped animals with feathered feelers and small dark eyes, one of them sitting on top of a stone upright](docs/images/thrums.jpg)
+![Close up of tribbles, shaggy cone-shaped animals with feathered feelers and small dark eyes, one of them sitting on top of a stone upright](docs/images/thrums.jpg)
 
-Thrums are harmless and there are always more of them. They like to sit exactly where a house needs its roof. A Pulse sends them off, and so does driving at them.
+Tribbles are harmless and there are always more of them. They like to sit exactly where a house needs its roof. A Pulse sends them off, and so does driving at them.
 
 ![The Harrow, a long low creature of jagged stone and black glass, carrying a boulder in its jaws towards ART-0](docs/images/harrow.jpg)
 
@@ -145,7 +145,7 @@ It is a static site with no build step. Download the repository and serve the fo
 - `carriage.js` draws ART-0 and its kit, the drone, flags, stakes, mines, shells and satellites
 - `hard.js` draws the gun carriage, its field and the ground shadows
 - `weather.js` makes the rain, mud, dust wind and frost, with `weather.mp3` and `mud.mp3`
-- `thrums.js` draws the thrums, and `monster.js` the Harrow
+- `thrums.js` draws the tribbles, and `monster.js` the Harrow
 - `plate.js` makes the worn plate behind every pop-up
 - `paint.js` generates and lights the stone, sand and slate, with no image files
 - `matter.min.js` is Matter.js 0.20.0, the physics library by Liam Brummitt, under the MIT licence
@@ -156,7 +156,7 @@ It is a static site with no build step. Download the repository and serve the fo
 
 ## Credits
 
-Designed by David M. Berry. The Cairns' design is by Hedda the Amazing. The stars are from the Expensive Planetarium, which Peter Samson wrote for Spacewar!, and the music is inspired by the version by Peter Samson for the PDP-1. The title page music is *Requiem for Joe Plant* by meme (2026), made with [Abliterator](https://vector-lab-tools.github.io/abliterator/). Spacewar! is by Steve Russell with Martin Graetz, Wayne Wiitanen, Dan Edwards, Peter Samson, Alan Kotok and Robert A. Saunders. ELIZA is inspired by Joseph Weizenbaum's program of 1966, with JavaScript adapted from Anthony Hay's recreation. The physics is Matter.js by Liam Brummitt.
+Designed by David M. Berry. The Cairns' design is by Hedda the Amazing. The stars are from the Expensive Planetarium, which Peter Samson wrote for Spacewar!, and the music is inspired by the version by Peter Samson for the PDP-1. The title page music is *Requiem for Joe Plant* by meme (2026), made with [Abliterator](https://vector-lab-tools.github.io/abliterator/). Spacewar! is by Steve Russell with Martin Graetz, Wayne Wiitanen, Dan Edwards, Peter Samson, Alan Kotok and Robert A. Saunders. ELIZA is inspired by Joseph Weizenbaum's program of 1966, with JavaScript adapted from Anthony Hay's recreation. The tribbles are in fond acknowledgement of *Star Trek*, and of "The Trouble with Tribbles" by David Gerrold (1967). The physics is Matter.js by Liam Brummitt.
 
 ## Copyright
 
