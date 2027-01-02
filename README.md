@@ -48,7 +48,7 @@ Hyperspace is there for emergencies. Each jump is likelier to fail than the last
 
 ## The Cairns
 
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/cairns-look-still.jpg"><img src="docs/images/cairns-look.webp" alt="A moving close up of two Cairns beside ART-0. Their polished dark eyes turn to look about, and now and then they blink" width="100%"></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/cairns-look-still.jpg"><img src="docs/images/cairns-look.webp" alt="A moving close up of two Cairns. Their polished dark eyes turn to each other, and then to a pebble that falls" width="100%"></picture>
 
 They throw rocks because they are frightened. To begin with they are little more than shapes and eyes in the dark, and you see them more clearly as they come to trust you. Their design is by Hedda the Amazing.
 
