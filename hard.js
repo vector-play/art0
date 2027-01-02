@@ -31,9 +31,9 @@ const steady=(g,box,f,own)=>{const m=g.getTransform(),k=Math.hypot(m.a,m.b),n=k<
  let q=pad(n,w*S,h*S);q.save();q.setTransform(m.a*S,m.b*S,m.c*S,m.d*S,(m.e-x0)*S,(m.f-y0)*S);f(q);q.restore();
  for(let i=n;i>1;i--,S/=2){q=pad(i-1,w*S/2,h*S/2);q.drawImage(pads[i],0,0,w*S,h*S,0,0,w*S/2,h*S/2)}
  g.save();g.setTransform(1,0,0,1,0,0);const z=n?2:1;g.drawImage(pads[z-1],0,0,w*z,h*z,x0,y0,w,h);g.restore()};
-// o holds x, y, tilt, a (gun angle), kick, roll, lamp (0 to 1), beacon (0 or 1), dim (0 to 1)
+// cast means that the shadow is already down. o holds x, y, tilt, a (gun angle), kick, roll, lamp (0 to 1), beacon (0 or 1), dim (0 to 1)
 let links=null,cover=null,lens=null,mast=null;const machine=(g,o)=>{const fine=Carriage.parts();if(!fine)return;if(hull!==fine.hull)({hull,tur,gun,wheel,sprk,cover,links,lens,mast}=fine);const up=o.up||0;g.save();g.globalAlpha*=Carriage.shown();g.translate(o.x,o.y);
- if(up<300){g.save();g.globalAlpha*=1-up/300;g.scale(1,.09);const k=g.createRadialGradient(-6,8,20,-10,8,82);k.addColorStop(0,'#040203e0');k.addColorStop(.6,'#04020390');k.addColorStop(1,'#04020300');g.fillStyle=k;g.beginPath();g.arc(-10,8,82,0,TAU);g.fill();g.restore()}
+ if(up<300&&!o.cast){g.save();g.globalAlpha*=1-up/300;g.scale(1,.09);const k=g.createRadialGradient(-6,8,20,-10,8,82);k.addColorStop(0,'#040203e0');k.addColorStop(.6,'#04020390');k.addColorStop(1,'#04020300');g.fillStyle=k;g.beginPath();g.arc(-10,8,82,0,TAU);g.fill();g.restore()}
  g.translate(0,-up);g.rotate(o.tilt||0);
  const a=o.a-(o.tilt||0),tx=Math.cos(a)*84,ty=-50+Math.sin(a)*84;steady(g,[Math.min(-68,tx-8),Math.min(-87,ty-8),Math.max(60,tx+8),4],g=>{
  g.save();g.translate(0,-50);g.rotate(a);if(Math.abs(a)>Math.PI/2)g.scale(1,-1);shrink(g,gun,-(o.kick||0)*9,-12,92,24);g.restore();
@@ -65,4 +65,23 @@ const field=(g,o)=>{const{x,y,r,ground,power,hit=0,t=0}=o,low=power<=0,c=low?'#f
  g.restore()};
 // soft (0 to 1) blurs it out, for something off the ground
 const shadow=(g,x,y,w,a=.75,soft=0)=>{g.save();g.translate(x,y);g.scale(1,.11);const q=g.createRadialGradient(0,0,w*.25*(1-soft),0,0,w);q.addColorStop(0,`rgba(5,3,4,${a})`);q.addColorStop(.55,`rgba(5,3,4,${a*(.55-.25*soft)})`);q.addColorStop(1,'rgba(5,3,4,0)');g.fillStyle=q;g.beginPath();g.arc(0,0,w,0,TAU);g.fill();g.restore()};
-return{shrink,machine,field,shadow}})();
+// The shadow of something above uneven ground. It is worked out in a small picture of two-unit squares fixed to the ground, so it can't shimmer, and drawn large,
+// which also softens it. half is half the width of the thing, and belly(d) the height of its underside at d from the middle. floor(x,y) gives the ground there as
+// base, and as y the top of whatever lies on it below y. w goes to 0 where a stone stands higher than y, since that one is beside the thing and not beneath it.
+// The shadow is darkest where the two touch, and wider, softer and fainter as the gap grows
+const CW=150,CH=150,CU=2;let sheet=null,dots=null;
+const cast=(g,{x,half,belly,floor,dark=.88,lean=.22})=>{const X0=Math.floor((x-half-70)/CU)*CU,n=Math.min(CW,Math.ceil((half*2+120)/CU)),S=[],ss=t=>{t=t<0?0:t>1?1:t;return t*t*(3-2*t)};let lo=1e9,hi=-1e9,touch=0;
+ const fall=(d,h)=>{const w=4+.42*h,k=-Math.min(46,lean*h);if(h>330)return 0;return ss((d+half-k+w)/(2*w))*ss((half+k+w-d)/(2*w))},deep=(a,h)=>a*(dark*(1-h/330)/(1+h/150)+(.96-dark)*Math.exp(-h/3.5)),long=h=>10+Math.min(12,h*.14);
+ for(let i=0;i<n;i++){const X=X0+(i+.5)*CU,d=X-x,b=belly(Math.max(-half,Math.min(half,d))),f=floor(X,b),h=Math.max(0,f.y-b),H=Math.max(0,f.base-b),a=fall(d,h)*f.w,G=deep(fall(d,H),H);
+  S.push({y:f.y,base:f.base,h,a,A:deep(a,h),T:long(h)+(f.grit||0),G,U:long(H)});if(a<.01&&G<.01)continue;touch=Math.max(touch,a*Math.exp(-h/3.5));lo=Math.min(lo,h<30?Math.min(b,f.y):f.y);hi=Math.max(hi,f.base)}
+ if(hi<lo)return;
+ // The steep side of a stone turns away from what is above it
+ for(let i=1;i<n-1;i++){const k=Math.abs(S[i+1].y-S[i-1].y)/(CU*2);S[i].A*=1/(1+k*k*.9)}
+ if(!sheet){sheet=document.createElement('canvas');sheet.width=CW;sheet.height=CH;dots=sheet.getContext('2d').createImageData(CW,CH)}
+ const Y0=Math.floor((lo-4)/CU)*CU,m=Math.min(CH,Math.ceil((hi+24-Y0)/CU)),D=dots.data;
+ for(let j=0;j<m;j++)for(let i=0;i<n;i++){const q=S[i],Y=Y0+(j+.5)*CU,d=Y-q.y,e=Y-q.base;let v=0;
+  if(d>-1&&e<1){const t=d/q.T;if(t<1)v=q.A*(1-Math.pow(Math.max(0,t),1.5))*Math.min(1,(d+1)/2)}else if(d<=-1&&q.h<30&&d>-q.h-1)v=q.a*touch*.55*Math.pow(1-q.h/30,1.5);
+  if(e>-1){const t=e/q.U;if(t<1)v=Math.max(v,q.G*(1-Math.pow(Math.max(0,t),1.5))*Math.min(1,(e+1)/2))}
+  const o=(j*CW+i)*4;D[o]=5;D[o+1]=3;D[o+2]=4;D[o+3]=v*255}
+ sheet.getContext('2d').putImageData(dots,0,0,0,0,n,m);g.drawImage(sheet,0,0,n,m,X0,Y0,n*CU,m*CU)};
+return{cast,shrink,machine,field,shadow}})();

@@ -50,6 +50,17 @@ void main(){vec2 o=p-C.xy;float ca=cos(C.z),sa=sin(C.z);vec2 l=vec2(o.x*ca+o.y*s
  else if(mat==4){al=mix(vec3(.030,.022,.055),vec3(.17,.11,.30),smoothstep(.3,.9,mid.b));bm=(big.rg-.5)*3.4+(mid.rg-.5)*.5;rough=0.;al=mix(al*2.6+.05,al,cut);em=vec3(.20,.13,.42)*pow(smoothstep(.5,.85,big.b),2.)*.25;}
  else if(mat==5){float m=smoothstep(.52,.66,mid.b);al=mix(mix(vec3(.17,.045,.025),vec3(.52,.20,.10),h),vec3(.50,.48,.47),m*.8);bm*=.95;al=mix(al*1.35,al,cut);rough=mix(.9,.12,m);}
  else if(mat==6){al=mix(vec3(.06,.05,.05),vec3(.27,.22,.20),h);float v=smoothstep(.055,.0,abs(big.b-.5))+smoothstep(.03,0.,abs(mid.b-.52))*.6;em=vec3(1.7,.46,.07)*v*(.65+.35*sin(big.a*30.+S.z*60.));}
+ // Lava, and what it sets to. Slabs of black skin float on it, and it shows bright between them. As it cools the gaps close, and what is left is ropy basalt
+ else if(mat==10){float w=clamp(glow.a/1.7,0.,1.);vec2 u=l/mix(9.5,11.5,1.-w);u.y*=1.35;u+=(vec2(mid.a,soft)-.5)*4.6+(vec2(fine.b,fine.a)-.5)*1.0;vec2 ic=floor(u),fc=u-ic;float f1=9.,f2=9.;vec2 id=vec2(0.);
+  for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 v=vec2(float(x),float(y)),h2=fract(sin(vec2(dot(ic+v,vec2(127.1,311.7)),dot(ic+v,vec2(269.5,183.3))))*437.585);float z=length(v+h2-fc);if(z<f1){f2=f1;f1=z;id=h2;}else if(z<f2)f2=z;}
+  float e=(f2-f1)*.5,sk=mid.b*.55+fine.b*.45,op=w*w*.15+w*.07,ed=op*(.35+1.5*sk)*(.55+.9*id.x),in0=1.-smoothstep(ed*.55,ed+.035,e);in0*=smoothstep(.0,.16,w-.62*id.y*(1.08-w));
+  float hot=clamp((1.-e/max(ed,.02))*.75+w*.42-.34+(fine.a-.5)*.5,0.,1.)*smoothstep(.0,.55,w+.1);
+  float ph=l.y*.95+(mid.a-.5)*26.+(soft-.5)*16.,rope=sin(ph)*smoothstep(.42,.58,big.b*.5+mid.b*.5+.06);
+  vec2 ve=texture2D(T,l/46.).ba;float hole=smoothstep(.66,.74,ve.x);al=mix(vec3(.035,.037,.044),vec3(.155,.155,.17),h)*(1.+.28*rope);al*=1.-.7*hole;al=mix(al,al*1.5,smoothstep(.10,.03,e)*.5);bm=bm*.8+(ve-.5)*.5+vec2(0.,cos(ph))*.34;rough=.45;
+  vec2 dg=g*pow(1.-clamp(dep*1.25,0.,1.),1.3);fn=normalize(mix(fn,normalize(vec3(dg*1.5,1.)),.35+.55*w));
+  float pt=smoothstep(.60,.70,mid.b*.5+soft*.3+fine.b*.2+(w-1.)*.55);in0=max(in0,pt);hot=max(hot,pt*(.30+.35*fine.b));
+  al=mix(al,vec3(.05,.015,.01),in0);vec3 rk=hot<.5?mix(vec3(.34,.022,.004),vec3(1.5,.24,.02),hot*2.):mix(vec3(1.5,.24,.02),vec3(3.0,1.45,.38),(hot-.5)*2.);
+  em=rk*in0+vec3(.42,.045,.006)*w*w*(.25+.75*exp(-e*9.))*(1.-in0)*(.5+sk);}
  else if(mat==8){vec2 ve=texture2D(T,l/46.).ba;float hole=smoothstep(.66,.74,ve.x);al=mix(vec3(.035,.037,.044),vec3(.155,.155,.17),h);al*=1.-.7*hole;al=mix(al*1.5,al,cut);bm=bm*.8+(ve-.5)*.5;rough=.45;float ck=smoothstep(.03,.0,abs(mid.a-.5+(fine.b-.5)*.1));al*=1.-.6*ck;float w=clamp(glow.a/1.7,0.,1.),m=mid.b*.5+fine.b*.5,op=max(smoothstep(.80-w*.5,.92-w*.5,m),ck*smoothstep(.0,.3,w));em=mix(vec3(.85,.10,.015),vec3(2.3,.95,.20),smoothstep(.40,.72,m)*w)*op*(.25+.85*w);}
  else{al=mix(vec3(.055,.075,.075),vec3(.30,.36,.34),smoothstep(.2,.9,h));al=mix(al,vec3(.62,.62,.55),smoothstep(.79,.86,mid.b)*.5);bm*=.42;t=pow(1.-dep,1.25)*1.25;rough=.35;}
  al*=tint;
@@ -73,7 +84,7 @@ void main(){vec2 o=p-C.xy;float ca=cos(C.z),sa=sin(C.z);vec2 l=vec2(o.x*ca+o.y*s
  for(int i=0;i<8;i++){if(L[i].w<=0.)continue;vec3 D=vec3(L[i].xy-p,L[i].z);float r=length(D);float f=clamp(1.-r/L[i].w,0.,1.);c+=(al*.9+.03)*K[i]*max(0.,dot(N,D/r))*f*f*ao*2.;}
  if(gn>0)c+=gold.rgb*gold.a*(gm*(.07+.14*pow(max(0.,dot(N,normalize(key+vec3(0.,0.,1.)))),9.))+gh*.012);
  if(mat==7)c*=mix(.48,1.,smoothstep(0.,foot.y,foot.x-p.y)); // Little light gets in where it meets the ground
- c+=em;c+=(mat==7?.12:mat==8?.10:1.)*glow.rgb*glow.a*(.10+pow(1.-dep,3.)*1.1);
+ c+=em;c+=(mat==7?.12:mat==8?.10:mat==10?0.:1.)*glow.rgb*glow.a*(.10+pow(1.-dep,3.)*1.1);
  if(hard&&mat!=7)c+=al*vec3(.20,.135,.118)*smoothstep(-.1,.9,N.y);
  c=mix(c,haze.rgb,haze.a);c=c/(c*.55+.75)*1.2;gl_FragColor=vec4(c*A,A);}`;
 // The sky. Each pixel looks along a real direction, so the heavens turn as a sphere about the pole.
