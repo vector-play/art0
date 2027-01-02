@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://vector-play.github.io/art0/"><img src="docs/images/title.jpg" alt="The name ART0 built from balanced boulders in front of a banded giant planet, with four dark stone creatures hiding among the letters and a small gun carriage in the distance" width="100%"></a>
+  <a href="https://vector-play.github.io/art0/"><img src="docs/images/title.jpg" alt="The name ART0 built from balanced boulders in front of a banded giant planet, with four dark stone creatures hiding among the letters" width="100%"></a>
 </p>
 
 # ART-0
@@ -16,13 +16,13 @@ You are set down on a moon called Tor in a small white gun carriage. The Cairns,
 
 The rock holds still while you aim. Once you fire it hangs for a moment, long enough for a few more shots, and then it falls. Every stone you remove was probably holding up another, and the largest of them are far bigger than you are.
 
-![The gun carriage buried in a pile of boulders, with a note on one stone naming it as sandstone with a crystal inside, and a dock of tools along the bottom](docs/images/dig.jpg)
+![The gun carriage in its force field, buried under a tall pile of boulders, with a dock of tools along the bottom](docs/images/dig.jpg)
 
-The first dig hands over the tools one at a time. Beyond it lies a plain with pools to fill, a wall of mixed rock and a ledge to climb or smash, and the Cairns are watching from the far side.
+The first dig hands over the tools one at a time. Beyond it lies a plain with pools to fill, a wall of mixed rock and a ledge to climb or smash, and the Cairns are watching from the far side. There are six levels in all, each with a problem of its own.
 
 ## ART-0
 
-<img src="docs/images/art0.jpg" alt="Close up of ART-0, a small off-white gun carriage with riveted plates, steel tracks and a long barrel, inside a thin curved force field" width="100%">
+<img src="docs/images/art0.jpg" alt="Close up of ART-0, a small off-white gun carriage with riveted plates, thin red stripes, worn steel wheels and a long barrel, inside a thin curved force field" width="100%">
 
 A small carriage, a long barrel and a force field that buckles under the weight of stone. Like everything human in the game it is bolted together, stencilled, rusting at the rivets and a long way from a workshop. The look has a name, Dilapidated Future.
 
@@ -40,48 +40,58 @@ Each tool does something different to the pile.
 | Pulse | Shoves loose stone away without breaking it |
 | Jets | Hold for a leap on cold gas. They fold away behind plates when they aren't in use, and a full tank is good for one long jump |
 
+![ART-0 in flight over deep water on four trails of cold gas, with the giant planet behind it](docs/images/jets.jpg)
+
 Hyperspace is there for emergencies. Each jump is likelier to fail than the last.
 
 ## The Cairns
 
-![Close up of five Cairns standing in a row on a ridge, grey faceted bodies with carved lines, large dark eyes and a small stone balanced on each head](docs/images/cairns.jpg)
+![Five Cairns standing in a row on a ridge, grey faceted bodies with carved lines, large eyes of polished dark stone and a small stone balanced on each head](docs/images/cairns.jpg)
 
 They throw rocks because they are frightened. To begin with they are little more than shapes and eyes in the dark, and you see them more clearly as they come to trust you. Their design is by Hedda the Amazing.
-
-<img src="docs/images/cairn-hiding.jpg" alt="Two dark Cairns peering out from behind the boulders of the title page" width="100%">
 
 They also sing. Each song is a few notes at different heights, and you answer by bursting a Chime shell at the same heights in the same order. Nothing you carry among the Cairns can harm them.
 
 ![The singing. Four coloured bands cross the sky, marked Low, Middle, High and Top, and a Chime shell bursts in the Middle band as the Cairns look on from a stepped ledge](docs/images/songs.jpg)
 
-## Five kinds of rock
+## Six kinds of rock
 
-![A wall of mixed rock in front of the giant planet, blue, violet, red and white, sandy, and black with glowing orange cracks](docs/images/wall.jpg)
-
-| Sandstone | Frostrock | Glassrock | Ironstone | Firestone |
-| :---: | :---: | :---: | :---: | :---: |
-| <img src="docs/images/rock-sand.jpg" alt="Sandstone" width="160"> | <img src="docs/images/rock-ice.jpg" alt="Frostrock" width="160"> | <img src="docs/images/rock-glass.jpg" alt="Glassrock" width="160"> | <img src="docs/images/rock-iron.jpg" alt="Ironstone" width="160"> | <img src="docs/images/rock-fire.jpg" alt="Firestone" width="160"> |
-| The common rock of Tor. The right tool depends on its size | Melts at any size, and floats | Light passes through it, but one shock wave shatters it | Shells skid off, so burst it from inside | Full of gas. Drill it before anything hot comes near |
-
-A pale sixth kind, Breathstone, is full of cold gas. Drill it close by and the gas goes into ART-0's tank for the jets.
+| Sandstone | Frostrock | Glassrock | Ironstone | Firestone | Breathstone |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/images/rock-sand.jpg" alt="Sandstone" width="130"> | <img src="docs/images/rock-ice.jpg" alt="Frostrock" width="130"> | <img src="docs/images/rock-glass.jpg" alt="Glassrock" width="130"> | <img src="docs/images/rock-iron.jpg" alt="Ironstone" width="130"> | <img src="docs/images/rock-fire.jpg" alt="Firestone" width="130"> | <img src="docs/images/rock-gas.jpg" alt="Breathstone" width="130"> |
+| The common rock of Tor. The right tool depends on its size | Melts at any size, and floats | Light passes through it, but one shock wave shatters it | Shells skid off, so burst it from inside | Full of gas. Drill it before anything hot comes near | Full of cold gas. Drill it close by to fill the tank for the jets |
 
 Point at a rock to see what it is and which tool suits it. The probe goes further, and shows what a rock is made of, what it weighs and what it is holding up. Some rocks have dull gold seams. They hold crystals that recharge you, which careful tools set free and blasts shatter.
 
-<img src="docs/images/probe.jpg" alt="The probe reading a sandstone boulder, with its minerals, hardness and weight, and a warning that it is holding up two others" width="70%">
+<img src="docs/images/probe.jpg" alt="The probe reading a block of Frostrock on a worn metal plate, with its minerals, hardness and weight, and a warning that it is holding up eight others" width="80%">
 
 First contact teaches you to see the fault in a rock. Point the Borer at the line until it locks on, and the rock opens along it. What you have learnt is kept in the browser and can be reread from the title screen and from Help.
 
+## Weather, thrums and the Harrow
+
+![Rain falling on the plain. ART-0 waits beside a pool, and on the far side a Cairn holds a flat stone over its head](docs/images/rain.jpg)
+
+Tor has weather, a little at a time. Rain turns the ground to mud, and the Cairns hold flat stones over their heads. A dust wind blows through, and a frost makes them shiver. Pebbles broken with the Breaker give the tracks a grip.
+
+![Close up of thrums, shaggy cone-shaped animals with feathered feelers and small dark eyes, one of them sitting on top of a stone upright](docs/images/thrums.jpg)
+
+Thrums are harmless and there are always more of them. They like to sit exactly where a house needs its roof. A Pulse sends them off, and so does driving at them.
+
+![The Harrow, a long low creature of jagged stone and black glass, carrying a boulder in its jaws towards ART-0](docs/images/harrow.jpg)
+
+The Harrow is another matter. It is stone and black glass, it is very large, and it is throwing boulders at the Cairns' houses. Beyond it the ground opens into a chasm, and something at the bottom is singing.
+
+![ART-0 flying down a chasm on its jets between ledges of lit rock, with loose stones, purple glass and a pale Breathstone on the way](docs/images/chasm.jpg)
+
 ## ELIZA
 
-<img src="docs/images/eliza.jpg" alt="ELIZA's green screen. Asked whether the roof is safe, she answers that there are nine rocks above you and the heaviest is 7.1 tonnes. Told I am afraid, she answers, so is everyone on this moon tonight, which part of it is loudest" width="80%">
+<img src="docs/images/eliza.jpg" alt="ELIZA's green screen in a worn metal case. Asked whether the roof is safe, she answers that there are six rocks above you and the heaviest is 26 tonnes. Asked to draw a Cairn, she traces one in green lines with its parts named" width="80%">
 
-Call ELIZA with <kbd>E</kbd>, or from the dock, and ask about the rock you are pointing at, the roof, the crystals or the way out. Questions the instruments can answer go to a script called PROBE. Everything else goes to CARRIAGE, which finds a keyword and turns your own words back to you.
+Call ELIZA with <kbd>E</kbd>, or from the dock, and ask about the rock you are pointing at, the roof, the crystals or the way out. She also knows a good deal about Tor, and can draw it for you in green lines. Questions the instruments can answer go to a script called PROBE. Everything else goes to CARRIAGE, which finds a keyword and turns your own words back to you.
 
 She is inspired by the ELIZA that Joseph Weizenbaum described in 1966, and everything she says was written for this game. The JavaScript is adapted from [Anthony Hay's recreation](https://github.com/anthay/ELIZA), which he placed in the public domain under CC0. Everything runs in the page and nothing you type leaves it.
 
 ## The sky, and Spacewar!
-
-![The landing ship standing on its legs in front of the banded giant Gabbro, with ART-0 hanging beneath it](docs/images/landing.jpg)
 
 Tor is a moon of the banded giant Gabbro, which rises and sets with the sun and its sister moons. About eight minutes in, the sun slips behind it.
 
@@ -103,6 +113,7 @@ The game borrows from [Spacewar!](https://spacewar1962.github.io/spacewar/), wri
 | --- | --- | --- |
 | Aim and fire | Point and click, or <kbd>Space</kbd> | Right pad to aim, then tap it or press Fire |
 | Drive | <kbd>A</kbd> <kbd>D</kbd> or the arrow keys | Left pad |
+| Jets | Hold <kbd>W</kbd> or <kbd>J</kbd> | Push the left pad up, or hold Jets |
 | Choose a tool | The number keys, or the dock | The dock |
 | Look inside a rock | <kbd>Q</kbd> | Probe |
 | Name the stars | <kbd>C</kbd> | Probe, then Sky |
@@ -114,11 +125,12 @@ The game borrows from [Spacewar!](https://spacewar1962.github.io/spacewar/), wri
 It is a static site with no build step. Download the repository and serve the folder, for example with `python3 -m http.server`, or simply open `index.html` in a browser.
 
 <details>
-<summary>What each file does</summary>
+<summary>What the main files do</summary>
 
 - `index.html` holds the page, the styles and the controls
 - `game.js` holds the game
 - `eliza.js` holds ELIZA, with her two scripts, PROBE and CARRIAGE, both written for the game
+- `atlas.js` holds what ELIZA knows of Tor and the line drawings she makes of it, and `terminal.js` draws her screen
 - `stars.js` holds the 469 stars of Peter Samson's Expensive Planetarium
 - `planetarium.js` draws the picture in the About box, Spacewar! in front of the Expensive Planetarium, and holds the credits
 - `cairns.js` draws the Cairns. Their design is by Hedda the Amazing
@@ -134,6 +146,9 @@ It is a static site with no build step. Download the repository and serve the fo
 - `wreck.js` draws the scenery of the last level, and lends `ship.js` its plating and lettering
 - `carriage.js` draws ART-0 and its kit, the drone, flags, stakes, mines, shells and satellites
 - `hard.js` draws the gun carriage, its field and the ground shadows
+- `weather.js` makes the rain, mud, dust wind and frost, with `weather.mp3` and `mud.mp3`
+- `thrums.js` draws the thrums, and `monster.js` the Harrow
+- `plate.js` makes the worn plate behind every pop-up
 - `paint.js` generates and lights the stone, sand and slate, with no image files
 - `matter.min.js` is Matter.js 0.20.0, the physics library by Liam Brummitt, under the MIT licence
 - `history/` holds A History of Tor
