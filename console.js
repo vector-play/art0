@@ -2,7 +2,7 @@
 // The old machine, seen close. It wants power, then its wires, then its program set straight. After that it is as good as it ever was
 window.Console=(()=>{
 const $=id=>document.getElementById(id),M=Machine,TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,ease=v=>(v=clamp(v,0,1),v*v*(3-2*v)),lerp=(a,b,k)=>a+(b-a)*k,hy=Math.hypot,rnd=(a,b)=>a+Math.random()*(b-a),now=()=>performance.now()/1000,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let cv,g,h,W=1,H=1,D=1,T=0,last=0,raf=0,up=0,stage='power',at0=0,cam=null,z=0,dir=1,tall=0,foot=0,wide=0,ac,room,out,live=[],hot=new Float32Array(17),rev=0,cpu,lastRing=-1,wired=0;
+let cv,g,h,W=1,H=1,D=1,T=0,last=0,raf=0,up=0,stage='power',at0=0,cam=null,z=0,dir=1,tall=0,foot=0,ac,room,out,live=[],hot=new Float32Array(17),rev=0,cpu,lastRing=-1,wired=0;
 let power=0,lit=0,glow=1,hum=null,tries=0,plug={x:0,y:0,in:0},lead=[-150,170],joins=[0,0,0,0,0],ends=[],held=null,sel=0,off=[...M.OFF],tune=[...M.TUNE],loaded=0,war=null,say0='',calmAt=0,blink=0,sparks=[],picked=-1,zip=0,jolt=0,wake=[];
 const go=(s)=>{stage=s;at0=T;live=[];bar()},later=(t,f)=>wake.push([T+t,f]),time=()=>ac&&ac.state==='running'?ac.currentTime:now();
 // ---------- Sound. Noise and struck metal for the machine. The stones are the Cairns' own, and never quite dry ----------
@@ -24,9 +24,9 @@ const save=()=>h.save({power,joins:[...joins],seen:h.saved?.seen||loaded||stage=
 // ---------- The first two jobs ----------
 const P0=()=>tall?[0,272]:[240,20],toP=(x,y)=>{const p=P0();return[x+p[0],y+p[1]]},mouth=()=>{const[x,y]=toP(...M.INLET);return[x,y+30]},rest=()=>{const[x,y]=mouth();return tall?[x-4,y+36]:[x+46,y+32]};
 const plugIn=()=>{const[x,y]=mouth();plug.x=x;plug.y=y+8;plug.in=1;clunk(1.2);jolt=1;sparks.push([x,y-4,T]);humOn();
- if(!tries){tries=1;relay(.35);later(.3,()=>{lit=.01;glow=.5;humTo(.35,.8,.3)});later(1.3,()=>{humTo(0,.4,.25);relay(0);glow=.25;note('It coughs')});later(1.75,()=>{lit=0;glow=1;plug.in=0;plug.y+=17;hit([[90,2,2.5],[700,6,.5]],.2);note('The plug has slipped. Push it home again')});return}
+ if(!tries){tries=1;relay(.35);later(.3,()=>{lit=.01;glow=.5;humTo(.35,.8,.3)});later(1.3,()=>{humTo(0,.4,.25);relay(0);glow=.25;note('It coughs')});later(1.75,()=>{lit=0;glow=1;plug.in=0;plug.y+=17;hit([[90,2,2.5],[700,6,.5]],.2);note('It slipped. Push it home again')});return}
  plug.y-=2;note('');later(.4,()=>{relay(0);lit=.02;humTo(.8,1,1.3)});for(let i=0;i<5;i++)later(.8+i*.33,()=>relay(0));later(2.7,()=>{power=1;lit=1;save();go('wires')})};
-const wireHome=i=>[[-46,2],[6,6],[22,-20],[64,10],[88,-8]][i];
+const wireHome=i=>M.HOME[i];
 const join=(i,t)=>{const p=M.TERM(t);if(joins.includes(t+1)){ends[i]=[...wireHome(i)];return click(.5)}
  if(M.TO[i]!==t){fizz();sparks.push([...toP(...p),T]);ends[i]=[p[0]+rnd(-7,7),p[1]-22];jolt=.5;glow=.3;note('It spits. Not that one');return}
  joins[i]=t+1;ends[i]=[...p];clunk(.5);relay(.12);stone(i,ac&&ac.currentTime+.22,.26);blink=T;jolt=.3;save();const n=joins.filter(Boolean).length;note(n<5?'A stone answers':'');
@@ -60,33 +60,32 @@ const cell=(i,k)=>{const v=tune[i]&31^1<<k;tune[i]=v||32;rows();if(v>>k&1)stone(
 // ---------- The words and buttons under it ----------
 const FINE=()=>!matchMedia('(pointer:coarse)').matches;
 let deckD=null,words=[],down={},dirty=1,cover=0,cur=[0,0],plate=[0,0,0,0];
-const wrap=t=>{const n=deckD?Math.floor((deckD.D.win[2]-9)/6):24,L=[''];for(const w of t.toUpperCase().split(' ')){const l=L[L.length-1];l&&l.length+1+w.length>n?L.push(w):L[L.length-1]=l?l+' '+w:w}return L.slice(0,wide0()?4:3)},wide0=()=>deckD?.D.H===62;
-const note=t=>{if(t!==say0||!t)$('mnote').textContent=t;say0=t;words=t?wrap(t):[];dirty=1};
+const note=t=>{if(t!==say0||!t)$('mnote').textContent=t;say0=t;words=t?[t.toUpperCase()]:[];dirty=1};
 // Which keys can be used now. The rest stay where they are, dark or under their cover
 const lamps=()=>{const L={},n=left();if(stage==='list'){if(n){L.up=L.down=1;L.left=off[sel]>-2?1:0;L.right=off[sel]<2?1:0}else L.go=1}else if(stage==='tune'){L.up=L.down=L.left=L.right=L.go=L.clear=1}else if(stage==='war'&&war?.play)L.up=L.left=L.right=L.go=1;
  if(loaded&&stage!=='send'){L.code=stage==='done'?1:.4;L.tune=stage==='tune'?1:.4;L.war=stage==='war'?1:.4}return L};
 const bar=()=>{let t='';const n=left();
- if(stage==='power')t='Plug in the lead from ART-0';else if(stage==='wires')t='The glass is dark. Join the loose wires';
- else if(stage==='list')t=!n?'GO sends it to ART-0':n===BAD&&!sel?FINE()?'Cursor keys or WASD. Tab each line into its column':'Tap a line. Left and right tab it into its column':M.LINES[sel][2];
- else if(stage==='send')t='ART-0 is listening';else if(stage==='done')t='Look for Tape among the tools of ART-0';else if(stage==='tune')t='Tap a point to give that stone a beat';else if(stage==='war'&&war?.play)t=FINE()?'WASD or cursor keys fly it. Space fires':'You fly the Needle. Up burns, GO fires';
+ if(stage==='power')t='Plug in the lead from ART-0';else if(stage==='wires')t='Join the loose wires';
+ else if(stage==='list')t=!n?'GO sends it to ART-0':n===BAD&&!sel?FINE()?'Cursor keys or WASD line it up':'Tap a line, then tab it across':M.LINES[sel][2];
+ else if(stage==='send')t='ART-0 is listening';else if(stage==='done')t='Tape is now one of your tools';else if(stage==='tune')t='Tap a point to give it a beat';else if(stage==='war'&&war?.play)t=FINE()?'WASD or cursors. Space fires':'Up burns. GO fires';
  note(t);keys()};
 const keys=()=>{const L=lamps();for(const n of M.NAMES){const b=$('k'+n),o=!(L[n]>0);if(b.disabled!==o)b.disabled=o}dirty=1};
 // What it says of itself, over the listing, always in the same two lines
 const HEAD=()=>stage==='tune'?['CHIME PLAYER','WRITE IT A TUNE']:loaded&&stage!=='send'?['TAPE IS ABOARD ART-0','USE TAPE WHERE CAIRNS SING']:stage==='send'?['CHIME PLAYER','SENDING TO ART-0']:left()||stage==='war'?['CHIME PLAYER. DAMAGED','LINE IT UP AND IT WILL PLAY']:['CHIME PLAYER. READY','PRESS GO AND ART-0 PLAYS IT'];
 const act=n=>{if(stage==='list'){if(n==='up')pick(sel-1);else if(n==='down')pick(sel+1);else if(n==='left')tab(-1);else if(n==='right')tab(1);else if(n==='go'&&!left())send()}
  else if(stage==='tune'&&M.NAMES.indexOf(n)<5){if(n==='go')return cell(...cur);cur=[clamp(cur[0]+(n==='right')-(n==='left'),0,15),clamp(cur[1]+(n==='up')-(n==='down'),0,4)];rev++;click(.3)}
- if(!loaded||stage==='send')return;if(n==='clear'&&stage==='tune'){const empty=tune.every(v=>v===32);tune=empty?[...M.TUNE]:tune.map(()=>32);rows();rev++;click();save();note(empty?'The old tune is back':'Clear. Press again for the old tune');return}
+ if(!loaded||stage==='send')return;if(n==='clear'&&stage==='tune'){const empty=tune.every(v=>v===32);tune=empty?[...M.TUNE]:tune.map(()=>32);rows();rev++;click();save();note(empty?'The old tune is back':'Again for the old tune');return}
  if(n==='code'&&stage!=='done'||n==='tune'&&stage!=='tune'){click();M.wipe();war=null;rev++;go(n==='code'?'done':'tune')}else if(n==='war'&&stage!=='war'){click();startWar(1);go('war')}};
 // A finger or a key throws the same switch. Held down, up and down run on by themselves, and a line stops when it falls true
 let touched=0,again=0;const throwOn=n=>{if(!(lamps()[n]>0))return;wakeSound();down[n]=1e9;dirty=1;clearTimeout(again);if(stage==='war'&&war?.play&&FLY[n]){if(!war.mine){take();war.S[1].gun=0}war.key[FLY[n]]=1;if(n==='go')war.tap=1;return}act(n);if(!(n in{up:1,down:1,left:1,right:1}))return;
  const run=()=>{if(!(down[n]>T+1)||stage!=='list'&&stage!=='tune'||stage==='list'&&(n==='left'||n==='right')&&!off[sel])return;act(n);again=setTimeout(run,n==='up'||n==='down'?62:150)};again=setTimeout(run,260)},throwOff=n=>{if(down[n])down[n]=T+.09;dirty=1;if(war&&FLY[n])war.key[FLY[n]]=0};
 const FLY={left:'l',right:'r',up:'u',go:'f'};
 // The plate never moves. Its size is settled by the screen alone, and not by the step
-const measure=()=>{const side=W>H&&H<500,w1=!side&&W>=870,w=w1?0:side?Math.min(300,Math.floor(W*.38)):Math.min(W-16,420);deckD=M.deckWork(Math.floor(w/2),w1);deckD.w.warm(2);const{D}=deckD,pw=D.W*2,ph=D.H*2,x=side?W-pw-8:(W-pw)/2,y=H-ph-8;plate=[x,y,pw,ph];wide=side?pw+14:0;foot=side?0:ph+14;
- const b=$('mbar');Object.assign(b.style,{left:x+'px',top:y+'px',width:pw+'px',height:ph+'px'});const c=$('mkeys'),dp=Math.min(3,devicePixelRatio||1);c.width=Math.round(pw*dp);c.height=Math.round(ph*dp);for(const n of M.NAMES){const k=D.K[n];Object.assign($('k'+n).style,{left:k.x*2+'px',top:k.y*2+'px',width:k.w*2+'px',height:k.h*2+'px'})}note(say0)};
+const measure=()=>{const pw0=Math.min(W-16,1360),how=W<H&&W<700?2:pw0>=1210?0:1,w=how===2?Math.min(W-12,440):how?Math.min(pw0,960):pw0;deckD=M.deckWork(Math.floor(w/2),how);deckD.w.warm(2);const{D}=deckD,pw=D.W*2,ph=D.H*2,x=(W-pw)/2,y=H-ph-6;plate=[x,y,pw,ph];foot=ph+10;
+ const b=$('mbar');Object.assign(b.style,{left:x+'px',top:y+'px',width:pw+'px',height:ph+'px'});const c=$('mkeys'),dp=Math.min(3,devicePixelRatio||1);c.width=Math.round(pw*dp);c.height=Math.round(ph*dp);for(const n of M.NAMES){const k=D.K[n];Object.assign($('k'+n).style,{left:k.x*2-5+'px',top:k.y*2-2+'px',width:k.w*2+10+'px',height:k.h*2+4+'px'})}note(say0)};
 const deckDraw=dt=>{const want=loaded?1:0;if(cover<want){cover=calm?1:Math.min(1,cover+dt*1.1);dirty=1}for(const n in down)if(down[n]<=T){delete down[n];dirty=1}if(!dirty||!deckD?.w.done())return;dirty=0;const c=$('mkeys'),q=c.getContext('2d'),k=c.width/deckD.D.W;q.setTransform(k,0,0,k,0,0);M.drawDeck(q,deckD,{lit:lamps(),down,text:words,open:cover})};
 // ---------- Where the eye is ----------
-const view=()=>{const w=W-wide,H1=H-foot,top=12;if(stage==='power'||stage==='wires'||stage==='send'){const join=stage==='wires',b=tall?[-122,join?-36:-98,122,join?372:416]:wide&&join?[-36,-98,358,160]:[-126,-98,358,190],s=Math.min(w/(b[2]-b[0]+10),(H1-top)/(b[3]-b[1]+6));return{s,x:(b[0]+b[2])/2,y:(b[1]+b[3])/2,cx:w/2,cy:top+(H1-top)/2}}
+const view=()=>{const w=W,H1=H-foot,top=12;if(stage==='power'||stage==='wires'||stage==='send'){const join=stage==='wires',b=tall?[-122,join?-36:-98,122,join?372:416]:H<500&&join?[-10,-98,358,104]:[-126,-98,358,190],s=Math.min(w/(b[2]-b[0]+10),(H1-top)/(b[3]-b[1]+6));return{s,x:(b[0]+b[2])/2,y:(b[1]+b[3])/2,cx:w/2,cy:top+(H1-top)/2}}
  const s=Math.min(w,H1-4)/147;return{s,x:0,y:0,cx:w/2,cy:H1/2+1}};
 const layout=()=>{const v=view();return{s:v.s,X:v.cx-v.x*v.s,Y:v.cy-v.y*v.s}};
 const fit=()=>{if(!up)return;const r=$('mpic').getBoundingClientRect();if(r.width!==W||r.height!==H){D=Math.min(2,devicePixelRatio||1);W=r.width||1;H=r.height||1;measure();cv.width=W*D;cv.height=H*D;}tall=H>W*1.05?1:0;if(!held&&!plug.in){[plug.x,plug.y]=rest()}else if(plug.in){const[x,y]=mouth();plug.x=x;plug.y=y+6}lead=tall?[-260,430]:[-460,200];cam=layout()};
@@ -94,7 +93,7 @@ const put=()=>{const L=layout(),k=calm?1:.085,f=1-Math.pow(1-k,(T-last)*60||1);c
  // Coming in from the world, it grows out of the spot where it lay
  const o=h.from,e=ease(z);return e>=1||!o?{...cam,a:0}:{s:o.s*Math.pow(cam.s/o.s,e),X:lerp(o.x,cam.X,e),Y:lerp(o.y,cam.Y,e),a:o.a*(1-e)}};
 // ---------- Drawing ----------
-const bundle=i=>{const a=M.HOLE(i),e=ends[i],on=joins[i];return[a[0],a[1],a[0]+(i-2)*2,a[1]+34,on?e[0]+(i-2)*3:e[0]+(a[0]<e[0]?-16:16),on?e[1]-34:e[1]-22,e[0],e[1]]};
+const bundle=i=>{const a=M.HOLE(M.HANG[i]),e=ends[i],on=joins[i];return[a[0],a[1],a[0]+(i-2)*2,a[1]+34,on?e[0]+(i-2)*3:e[0]+(a[0]<e[0]?-16:16),on?e[1]-34:e[1]-22,e[0],e[1]]};
 const frame=()=>{if(!up)return;raf=requestAnimationFrame(frame);last=T;T=now();const dt=Math.min(.05,T-last);for(const w of[...wake])if(T>=w[0]){wake.splice(wake.indexOf(w),1);w[1]()}
  z=clamp(z+dir*dt/(calm?.01:dir>0?.95:.6),0,1);if(dir<0&&z<=0){up=0;cancelAnimationFrame(raf);h.done();return}
  const e=ease(z),c=put(),t=T-at0,ph=joins.filter(Boolean).length;jolt*=.88;glow+=(1-glow)*.05;if(cpu&&(stage==='list'||stage==='tune'||stage==='done'))cpu.run(time()+.09);live=live.filter(p=>T-p.at<4);
@@ -158,6 +157,6 @@ const wire=()=>{if(wired)return;wired=1;cv=$('mcv');g=cv.getContext('2d');new Re
 const shut=()=>{if(!up||dir<0)return;dir=-1;held=null;wake=[];cpu=null;humOff();h.leave?.()};
 // The game hands over its sound, what was saved, and the place on the screen where the machine lies
 const open=host=>{h=host;wire();cancelAnimationFrame(raf);up=1;dir=1;z=h.from?0:1;T=last=now();at0=T;live=[];wake=[];sparks=[];held=null;picked=-1;jolt=0;blink=0;war=null;LP=null;cpu=null;cam=null;M.wipe();ac=h.ac();room=h.room();out=h.out();lastRing=-1;rev++;
- const s=h.saved||{},arr=(a,n,f,d)=>Array.isArray(a)&&a.length===n&&a.every(f)?[...a]:[...d];power=s.power?1:0;tries=0;lit=power;glow=1;joins=arr(s.joins,5,(v,i)=>v===0||v===M.TO[i]+1,[0,0,0,0,0]);ends=joins.map((j,i)=>j?[...M.TERM(j-1)]:[...wireHome(i)]);off=arr(s.off,17,v=>Number.isInteger(v)&&Math.abs(v)<3,M.OFF);loaded=s.loaded?1:0;if(loaded)off=off.map(()=>0);tune=arr(s.tune,16,v=>v>0&&v<33,M.TUNE);sel=0;calmAt=T;plug.in=power;
+ const s=h.saved||{};let deal=s.deal;if(!M.sound(deal)&&!(s.power||s.loaded||s.seen||s.joins?.some(Boolean))){deal=M.newDeal();h.save({deal})}M.useDeal(deal);const arr=(a,n,f,d)=>Array.isArray(a)&&a.length===n&&a.every(f)?[...a]:[...d];power=s.power?1:0;tries=0;lit=power;glow=1;joins=arr(s.joins,5,(v,i)=>v===0||v===M.TO[i]+1,[0,0,0,0,0]);ends=joins.map((j,i)=>j?[...M.TERM(j-1)]:[...wireHome(i)]);off=arr(s.off,17,v=>Number.isInteger(v)&&Math.abs(v)<3,M.OFF);loaded=s.loaded?1:0;if(loaded)off=off.map(()=>0);tune=arr(s.tune,16,v=>v>0&&v<33,M.TUNE);sel=0;calmAt=T;plug.in=power;
  if(power){humOn();humTo(.3,1,.6)}const all=joins.every(Boolean);stage=!power?'power':!all?'wires':loaded?'done':s.seen?'list':'war';if(stage==='war')startWar();if(stage==='list'||stage==='done')load();cover=loaded;cur=[0,0];down={};W=0;fit();bar();frame()};
 return{open,shut,get up(){return up},get state(){return{plate:plate.map(Math.round),words:[...words],deck:!!deckD?.w.done(),stage,z,power,joins:[...joins],off:[...off],sel,loaded,tune:[...tune],t:T-at0}},spot:(k,i)=>{const f=([x,y])=>{const r=cv.getBoundingClientRect();return[r.left+cam.X+x*cam.s,r.top+cam.Y+y*cam.s]};return k==='plug'?f([plug.x,plug.y+6]):k==='mouth'?f([mouth()[0],mouth()[1]+14]):k==='wire'?f(toP(...ends[i])):k==='term'?f(toP(...M.TERM(i))):f([0,M.LY(i)/512*M.GLASS+1.8])},skip:t=>{at0-=t}}})();

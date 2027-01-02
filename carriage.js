@@ -218,9 +218,9 @@ const put=(g,n,x=0,y=0,k=1)=>{const t=all().get()[n];Hard.shrink(g,t.c,x+t.ox*k,
 // ---------- Smoke, fire, dust and light ----------
 // Small pictures made once. They are grey, and each colour that is asked for is laid over a copy and kept
 const fxMake=function*(){const{fbm,ease,clamp,mix,late}=Wreck.kit,X={puff:[],resin:[],old:[]},N=72,pic=function*(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d'),d=q.createImageData(w,h);for(let j=0,i=0;j<h;j++){if(late())yield;for(let n=0;n<w;n++,i++){const v=f(n,j);d.data.set(v.map(a=>255*clamp(a,0,1)),i*4)}}q.putImageData(d,0,0);return c};
- // Smoke, lumpy, lit from ahead and above
- for(let s=0;s<5;s++){const D=(x,y)=>{const r=Math.hypot(x,y),a=Math.atan2(y,x);return Math.max(0,1-r*1.06+(fbm(Math.cos(a)*1.5+s*9+5,Math.sin(a)*1.5+r*.9,3)-.5)*.85+(fbm(x*3.1+s*7,y*3.1,4)-.5)*.75)*ease((1-r)*5)};
-  X.puff.push(yield*pic(N,N,(n,j)=>{const x=(n+.5)/N*2-1,y=(j+.5)/N*2-1,d=D(x,y);if(d<=0)return[0,0,0,0];const e=.07,l=clamp(.70+((d-D(x+e,y))*.9-(d-D(x,y+e))*-.2+(d-D(x,y-e))*1.0)*2.3,.22,1.15);return[l,l*.985,l*.97,ease(d*1.9)*(.62+.38*fbm(x*6+s,y*6,2))]}))}
+ // Smoke, lumpy and soft at the edge, lit from ahead and above
+ for(let s=0;s<5;s++){const D=(x,y)=>{const r=Math.hypot(x,y);return Math.max(0,1-r*1.06+(fbm(x*1.7+s*9+5,y*1.7+s*4,3)-.5)*.95+(fbm(x*3.1+s*7,y*3.1,4)-.5)*.75)*ease((1-r)*5)};
+  X.puff.push(yield*pic(N,N,(n,j)=>{const x=(n+.5)/N*2-1,y=(j+.5)/N*2-1,d=D(x,y);if(d<=0)return[0,0,0,0];const e=.07,l=clamp(.70+((d-D(x+e,y))*.9-(d-D(x,y+e))*-.2+(d-D(x,y-e))*1.0)*1.7,.30,1.15);return[l,l*.985,l*.97,ease(d*1.35)*(.62+.38*fbm(x*6+s,y*6,2))]}))}
  // Resin, as it lands and after it has begun to fail. Thick amber with grit in it
  for(const[L,bad]of[[X.resin,0],[X.old,1]])for(let s=0;s<4;s++)L.push(yield*pic(56,56,(n,j)=>{const x=(n+.5)/28-1,y=(j+.5)/28-1,a=Math.atan2(y,x),r=Math.hypot(x,y)/(.76+.42*(fbm(Math.cos(a)*1.4+s*5+3,Math.sin(a)*1.4+bad,3)-.3));if(r>1.06)return[0,0,0,0];const h=Math.sqrt(Math.max(0,1-r*r)),b=fbm(x*3+s*4,y*3,3),l=.50+.55*clamp(x/r*.35*r*r-y*.55+h*.35,-.6,.9),gr=fbm(x*8+s,y*8+4,2)>.72?.84:1,cr=bad&&Math.abs(fbm(x*2.6+s*3,y*2.6,2)-.5)<.022?.25:1,sp=Math.exp(-(Math.pow((x-.26)/.11,2)+Math.pow((y+.36)/.07,2)))*(bad?.10:.42),th=.45+.55*h;
    return[mix(bad?.38:.46,bad?.60:.92,th*b*1.5)*l*gr*cr*1.25+sp,mix(.20,bad?.30:.56,th*b*1.5)*l*gr*cr*1.2+sp*.9,mix(.05,.13,b)*l*gr*cr+sp*.6,(1.06-r)*9*.93]}));
@@ -228,6 +228,8 @@ const fxMake=function*(){const{fbm,ease,clamp,mix,late}=Wreck.kit,X={puff:[],res
  X.ring=yield*pic(200,200,(n,j)=>{const x=(n+.5)/100-1,y=(j+.5)/100-1,r=Math.hypot(x,y),a=Math.atan2(y,x),c=Math.cos(a),s=Math.sin(a),w=fbm(c*2.2+4,s*2.2+4,3),q=r-.90-(w-.5)*.12,v=Math.exp(-Math.pow(q/(q>0?.022:.075),2))*ease((fbm(c*3.4+9,s*3.4,3)-.22)*2.2)+.22*ease((r-.25)/.6)*(q<0?1:0)*ease((fbm(x*4,y*4+3,4)-.3)*2);return[1,1,1,v*ease((1-r)*14)]});
  // A length of the laser. Hot air tears at its edge, and it joins to itself end to end
  X.ray=yield*pic(192,64,(n,j)=>{const t=n/192*TAU,v=(j+.5)/32-1,A=f=>fbm(Math.cos(t)*f+9,Math.sin(t)*f+v*.8+9,3),w=(A(2.6)-.5)*.10,q=v-w,a=Math.exp(-Math.pow(q/.050,2)),m=Math.exp(-Math.pow(q/(.10+.10*A(5)),2)),h=Math.exp(-Math.pow(v/.42,2))*(.25+.85*fbm(Math.cos(t)*4+20,Math.sin(t)*4+v*4,4))*ease((1-Math.abs(v))*4);const o=clamp(a+m*.75+h*.34,0,1);return[1,clamp(.24+.30*m+.60*a,0,1),clamp(.05+.10*m+.80*a,0,1),o]});
+ // Fine dust. Thin, torn and soft to nothing at the edge, with no light of its own, so it can be turned any way
+ X.mist=[];for(let s=0;s<7;s++)X.mist.push(yield*pic(112,112,(n,j)=>{const x=(n+.5)/56-1,y=(j+.5)/56-1,r=Math.hypot(x,y);if(r>=1)return[0,0,0,0];const a=fbm(x*1.5+s*11,y*1.5+4,3)-.5,b=fbm(x*1.5+5,y*1.5+s*7,3)-.5,v=fbm(x*1.9+a*2.6+s*3,y*1.9+b*2.6,4);return[1,1,1,Math.pow(1-r*r,1.7)*ease((v-.24)/.52)*(.72+.56*fbm(x*7+a*3+s,y*7+b*3,3))]}));
  return X};
 let fxJob=null;const fxs=()=>fxJob??=Wreck.kit.work(fxMake),fx=()=>fxs().get(),tints=new Map();addEventListener('load',()=>setTimeout(()=>fxs().warm(),1500));
 const tint=(c,col)=>{let m=tints.get(c);if(!m)tints.set(c,m=new Map());let t=m.get(col);if(!t){if(m.size>40)m.clear();t=document.createElement('canvas');t.width=c.width;t.height=c.height;const q=t.getContext('2d');q.drawImage(c,0,0);q.globalCompositeOperation='multiply';q.fillStyle=col;q.fillRect(0,0,t.width,t.height);q.globalCompositeOperation='destination-in';q.drawImage(c,0,0);m.set(col,t)}return t};
@@ -250,7 +252,18 @@ const ray=(g,x,y,a,l0,l1,k,t)=>{const X=fx(),W=150,h=30*(.90+.10*Math.sin(t*31))
  const n=t*24|0;puff(g,n,l0+4,0,11*k,6*k,'#ff9a50',.8,n);puff(g,n,l1,0,24*k,20*k,'#ff7a30',.75,n*1.7);puff(g,n+2,l1,0,11*k,10*k,'#fff0cc',.95,n*2.3);glow(g,l1,0,62*k,'#ff8a3a',.6);g.restore()};
 const resin=(g,x,y,r,old,n=0,a=0,st=1)=>{const L=old?fx().old:fx().resin;g.save();g.translate(x,y);g.rotate(a);g.drawImage(L[(n%4+4)%4|0],-r*1.25*st,-r*1.25/Math.sqrt(st),r*2.5*st,r*2.5/Math.sqrt(st));g.restore()};
 const flare=(g,l,k,t)=>{g.save();g.globalAlpha=k;g.translate(l.x,l.y);g.rotate(Math.sin(l.t*1.3)*.10);put(g,'chute');g.globalCompositeOperation='lighter';const n=t*15|0;puff(g,n,0,3.4,5.5,7.5,l.c,.9,n%3*.2);puff(g,n+1,0,1.8,3.2,4,'#fff6e0',1);glow(g,0,2,30+2*Math.sin(t*9),l.c,.8);for(let i=0;i<4;i++){const u=(t*1.1+i*.27)%1;g.globalAlpha=k*(1-u);g.fillStyle='#ffe2b0';g.fillRect(Math.sin(i*5+l.x+u*3)*5*u,4+u*24,.8,1.5)}g.restore()};
-const cloud=(g,c,k,t)=>{for(let i=0;i<11;i++){const a=i*.62+t*.25*(i%2?1:-1),d=i?40+i%3*9:0,R=(46+i%4*7)*k+1;puff(g,i,c.x+Math.cos(a)*d*k,c.y+Math.sin(a)*d*.72*k,R,R*.86,i%3?'#cfc8e6':'#a79dc8',.29*Math.min(1,k*1.4),i+t*.06*(i%2?1:-1))}};
+// A cloud of fine dust in thin air. R is how far it reaches and age how long it has been open. It bursts small, spreads, thins, and leaves wisps that go one by one
+const HASH=(i,s)=>{const v=Math.sin(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v)},soft=(v,a,b)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v)},
+ waft=(g,i,x,y,w,h,col,a,rot)=>{if(a<.004)return;const p=fx().mist;g.save();g.globalAlpha*=Math.min(1,a);g.translate(x,y);g.rotate(rot);g.drawImage(tint(p[i%p.length|0],col),-w,-h,w*2,h*2);g.restore()};
+const cloud=(g,c,R,age,o={})=>{const s=c.seed??=Math.random()*97,sx=(o.sun??1)<0?-1:1,open=1-Math.exp(-age*3.4),dens=(o.k??1)*soft(age,-.05,.25)*(1+.5*Math.exp(-age*2.6))*(1-.58*soft(age,1.8,4.5)),sink=5*age+2.2*Math.max(0,age-3.5)**2;
+ for(let i=0;i<20;i++){const q=n=>HASH(i+1,s+n*7.3),end=4.9+q(1)*2.9,a=dens*soft(end-age,0,2.6);if(a<.01)continue;
+  const th=i*2.4+q(2)*1.5+age*(.05+.11*q(3))*(q(4)<.5?-1:1),d=R*.80*Math.sqrt((i+.4)/20)*(.35+.65*open)*(1+.035*age),wob=Math.sin(age*(.35+.3*q(5))+q(6)*6)*R*.035,X=c.x+Math.cos(th)*d+wob,Y=c.y+Math.sin(th)*d*.86+sink*(.6+.8*q(7))-wob*.6,w=R*(.46+.42*q(8)*q(8))*(.45+.55*open)*(1+.05*age),h=w*(.62+.34*q(9)),
+   lit=((X-c.x)*sx*.55-(Y-c.y-sink))/R+(q(10)-.5)*.35;
+  waft(g,i+(s*7|0),X,Y,w,h,lit>.22?'#e6d6c8':lit>-.16?'#a9a0bb':'#5d566f',a*(.18+.14*q(11))*(lit>.22?.82:lit<-.16?1.25:1),q(12)*6.3+age*(.05+.10*q(13))*(q(14)<.5?-1:1))}
+ // It gathers a little round whatever it has caught
+ for(const[x,y,r,n]of o.held||[])for(let i=0;i<4;i++){const q=m=>HASH(i+3,s+m*5.1+n),b=q(1)*6.3+i*1.57+age*.22;waft(g,i+n,x+Math.cos(b)*r*.72,y+Math.sin(b)*r*.6+r*.12,r*(.75+.5*q(2)),r*(.55+.4*q(3)),i%2?'#d6c8c4':'#9990ab',dens*.30,q(4)*6.3+age*.1)}
+ // Single grains out to the edge of its reach
+ const f=dens*soft(6.4-age,0,2.5);if(f>.02){g.save();for(let i=0;i<44;i++){const q=n=>HASH(i+60,s+n*3.7),b=q(1)*6.3+age*.09*(q(2)-.3),d=R*Math.sqrt(q(3))*(.3+.7*open),z=.5+q(4)*.8;g.globalAlpha=f*(.16+.34*q(5))*(.6+.4*Math.sin(age*(1+q(6)*2)+i));g.fillStyle=q(7)<.6?'#eadccb':'#aaa2c4';g.fillRect(c.x+Math.cos(b)*d,c.y+Math.sin(b)*d+sink*q(8),z,z)}g.restore()}};
 // The drone's lamp, shining down through the same dirty glass as ART-0's
 const downlight=(g,y)=>{const L=done?.lens?.[2];if(!L)return;g.save();g.globalCompositeOperation='lighter';g.translate(0,y);g.rotate(Math.PI/2);g.drawImage(L,-1,-86,205,172);g.drawImage(L,-1,-60,190,120);g.restore()};
 // A wire rope, old and furred with rust. Short strokes across it show the lay of the strands

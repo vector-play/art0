@@ -100,16 +100,19 @@ let grime=null;const dirt=()=>{const{fbm,ease}=Wreck.kit,n=420,c=document.create
 const draw=(g,s)=>{const m=work().get(),c=s.dim?dark(m.b,s.dim):m.b;Hard.shrink(g,c,-120,-94,240,252);tube(g,GLASS,s);
  if(s.lit)LAMPS.forEach((q,i)=>{if(i/LAMPS.length>s.lit||!((((q.r?s.ac:s.pc)>>q.bit)&1)||s.lit<1&&i/LAMPS.length>s.lit-.35))return;const k=s.glow??1;g.save();g.globalAlpha=k;Carriage.bulb(g,q.x,q.y,1.9,1,'#ffb45a','#c8481c');Carriage.glow(g,q.x,q.y,6.5,'#ff8a3a',.6*k);g.restore()})};
 // ---------- The control plate. One place and one size from first to last. Measured in halves of a screen point ----------
-// wide puts the message window and all nine keys in a row, and otherwise they stand in three
-const NAMES=['up','down','left','right','go','code','tune','war','clear'],deck=(W,wide)=>{const K={},B=(n,x,y,w,h)=>{K[n]={x,y,w,h}};let win,H,cover;
- if(wide){H=62;win=[10,9,142,44];let x=160;for(let i=0;i<9;i++){const w=i<4?24.5:i===4?31:27;B(NAMES[i],x,9,w,44);x+=w+(i===4?7:1.5)}W=x+8;cover=[K.code.x-2,7.5,x-K.code.x+2,47]}
- else{H=112;win=[9,8,W-18,35];const a=(W-18-4*2)/5.25;let x=9;for(let i=0;i<5;i++){const w=i===4?a*1.25:a;B(NAMES[i],x,48,w,28);x+=w+2}const b=(W-18-3*2)/4;for(let i=0;i<4;i++)B(NAMES[5+i],9+i*(b+2),79,b,27);cover=[7,77.5,W-14,30]}
- return{W,H,win,K,cover}};
+// STRIP is one row with the words at its left end, LINE is one row with the words in a slim line over it, and STACK, for a phone held upright, is two rows
+const STRIP=0,LINE=1,STACK=2,NAMES=['up','down','left','right','go','code','tune','war','clear'],deck=(W,how)=>{const K={};
+ // Keys in a row from a to b. Widths grow only a little, and the rest of the room goes between them
+ const row=(N,w,gap,a,b,y)=>{const s=w.reduce((p,q)=>p+q),G=gap.reduce((p,q)=>p+q,0),f=Math.min(1.12,(b-a)/(s+G)),k=(b-a-s*f)/G;let x=a;N.forEach((n,i)=>{K[n]={x,y,w:w[i]*f,h:22};x+=w[i]*f+(gap[i]||0)*k})},Q=[24,24,24,24,36,34,34,64,40],g=[8,8,8,15,24,8,8,8];let win,H;
+ if(how===STRIP){H=30;const a=W-12-395;row(NAMES,Q,g,a,W-12,3.5);win=[12,7,a-34,16]}
+ else if(how===LINE){H=42;win=[11,4.5,W-22,11.5];row(NAMES,Q,g,11,W-11,17)}
+ else{H=71;win=[11,5,W-22,12.5];row(NAMES.slice(0,5),[28,28,28,28,36],[7,7,7,9],11,W-11,19.5);row(NAMES.slice(5),[29,29,57,35],[6,6,6],11,W-11,45)}
+ const c=K.code,e=K.clear;return{W,H,win,K,cover:[c.x-3,c.y-.5,e.x+e.w-c.x+6,c.h+1.5]}};
 const WAY={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 // The bat itself, lying along y with its foot at nought
 const batArt=function(){const{fbm}=Wreck.kit,ab=Math.abs;return(x,y,o)=>{if(y<-11||y>1.5)return false;const w=y<-7?Math.sqrt(Math.max(0,1-((y+7)/4)**2))*2.7:1.5+1.2*(-y/7),e=w-ab(x);if(e<=0)return false;o[0]=3+Math.sqrt(Math.max(0,1-(x/w)**2))*w*1.1;o[1]=1.1;o[2]=fbm(x*.5,y*.5,3)>.68?4:1;o[3]=e;return true}};
-const deckArt=function(D){const{fbm,stencil}=Wreck.kit,inP=Carriage.inP,rc=Carriage.rc,ab=Math.abs,hy=Math.hypot,{W,H,win:[wx,wy,ww,wh]}=D,put=(o,z,a,k,e)=>{o[0]=z;o[1]=a;o[2]=k;o[3]=e;return true},L={};for(const n of NAMES.slice(4))L[n]=stencil({go:'G0',code:'C0DE',clear:'WIPE'}[n]||n.toUpperCase());
- const OUT=[[0,5],[5,0],[W-5,0],[W,5],[W,H-5],[W-5,H],[5,H],[0,H-5]],C=NAMES.map(n=>[n,D.K[n]]);
+const deckArt=function(D){const{fbm,stencil}=Wreck.kit,inP=Carriage.inP,rc=Carriage.rc,ab=Math.abs,hy=Math.hypot,{W,H,win:[wx,wy,ww,wh]}=D,put=(o,z,a,k,e)=>{o[0]=z;o[1]=a;o[2]=k;o[3]=e;return true},L={};for(const n of NAMES.slice(4))L[n]=stencil({go:'G0',code:'C0DE',war:'SPACEWAR!'}[n]||n.toUpperCase());
+ const S=Math.min(6,...NAMES.slice(5).map(n=>(D.K[n].w-6)/(n==='war'?9:n.length)/1.03)),OUT=[[0,4],[4,0],[W-4,0],[W,4],[W,H-4],[W-4,H],[4,H],[0,H-4]],C=NAMES.map(n=>[n,D.K[n]]);
  return(x,y,o)=>{const e=inP(OUT,x,y);if(e<=0)return false;const fl=fbm(x*.5,y*.5,4),w=fbm(x*.14+9,y*.14+30,5);
   const q=inP(rc(wx,wy,wx+ww,wy+wh),x,y);if(q>-1.6&&q<=0&&x>wx-1.6&&x<wx+ww+1.6&&y>wy-1.6&&y<wy+wh+1.6)return put(o,13.4,.9,fl>.56?4:1,e);if(q>0)return put(o,4,.5,6,e);
   for(const[n,k]of C){if(x<k.x||x>k.x+k.w||y<k.y||y>k.y+k.h)continue;const cx=k.x+k.w/2;
@@ -117,29 +120,36 @@ const deckArt=function(D){const{fbm,stencil}=Wreck.kit,inP=Carriage.inP,rc=Carri
    if(hy(x-cx,y-k.y-3)<2.3)return put(o,hy(x-cx,y-k.y-3)<1.4?8:12.6,.9,1,e);if(y<k.y+6)break;
    if(n in WAY){const[ax,ay]=WAY[n],cy=k.y+6+(k.h-6)/2,u=x-cx,v=y-cy,b=inP(rc(k.x+.4,k.y+6,k.x+k.w-.4,k.y+k.h-.4),x,y),r=hy(u,v);if(b<=0)break;if(b<.9)return put(o,10.6,1.1,6,e);
     // A bat handled switch in a steel bush, and an arrow for the way it throws
-    if(r<5.6){if(r<2.9)return put(o,7,.6,6,e);const t=Math.atan2(v,u),hex=5.4*Math.cos(Math.PI/6)/Math.cos(((t+TAU)%(TAU/6))-Math.PI/6);return r<hex?put(o,15.4-(r>hex-.8?.8:0),1,fl>.62?4:1,e):put(o,11.6,1,7,e)}
-    const D=(ax?k.w/2:(k.h-6)/2)-3.6,f=u*ax+v*ay-D,s=ab(u*ay-v*ax);if(f>-3&&f<1.4&&s<(1.4-f)*.85&&fl<.74)return put(o,12,1.25,0,e);break}
+    if(r<4.6){if(r<2.4)return put(o,7,.6,6,e);const t=Math.atan2(v,u),hex=4.4*Math.cos(Math.PI/6)/Math.cos(((t+TAU)%(TAU/6))-Math.PI/6);return r<hex?put(o,15.4-(r>hex-.7?.8:0),1,fl>.62?4:1,e):put(o,11.6,1,7,e)}
+    const ux=ax?0:k.w/2-4.4,D=ax?k.w/2-3.4:1.2,f=(u-ux)*ax+v*ay-D,s=ab((u-ux)*ay-v*ax);if(f>-3&&f<1.2&&s<(1.2-f)*.8&&fl<.76)return put(o,12,1.25,0,e);break}
    const b=inP(rc(k.x+.4,k.y+6,k.x+k.w-.4,k.y+k.h-.4),x,y);if(b<=0)break;if(b<1.1)return put(o,3,1.2,6,e);const u=x-cx,v=y-(k.y+6+k.h)/2-.2-k.y/2,z=17-Math.max(0,3.4-b)*1.5+(b>3.4?-.5*(1-Math.min(1,hy(u,v)/12)):0);let ink=0;
-   if(b>3.2){const s=n==='go'?8:H<70?4.9:5.4;ink=L[n](u/s,v/s)>.5}
-   const red=n==='go';if(ink&&fl<.8)return put(o,z-.3,red?1.5:1.3,red?0:6,e);const wear=fl>.73||b<3.4&&fl>.54;return put(o,z,wear?.8:1,wear?(fl>.7?4:1):red?2:0,e)}
-  let z=12-Math.max(0,1.6-e)*1.6,k=7,a=1+.5*fbm(x*.06+70,y*.06,3);for(const u of[4.6,W-4.6])for(const v of[4.6,H-4.6])if(hy(x-u,y-v)<1.9)return put(o,z+1.4,.9,fl>.5?4:1,e);
-  if(w>.63||fl>.69||e<2.6&&fl>.5){k=w>.655||fl>.72?4:1;a=.66;z-=.3}return put(o,z,a,k,e)}};
+   if(b>3.2){const s=n==='go'?8:S;ink=L[n](u/s,v/s)>.5}
+   const red=n==='go';const calm=ab(v)<5&&b>4.5;if(ink&&fl<.86)return put(o,z-.3,red?1.5:1.3,red?0:6,e);const wear=!calm&&(fl>.75||b<3.4&&fl>.56);return put(o,z,wear?.8:1,wear?(fl>.7?4:1):red?2:0,e)}
+  let z=12-Math.max(0,1.6-e)*1.6,k=7,a=1+.5*fbm(x*.06+70,y*.06,3);for(const u of[4.4,W-4.4])for(const v of[4.4,H-4.4])if(hy(x-u,y-v)<1.6)return put(o,z+1.4,.9,fl>.5?4:1,e);
+  if(w>.655||fl>.71||e<2.6&&fl>.5){k=w>.675||fl>.735?4:1;a=.66;z-=.3}return put(o,z,a,k,e)}};
 // Bolted over the last four keys until there is something for them to do
-const coverArt=function(W,H){const{fbm}=Wreck.kit,inP=Carriage.inP,rc=Carriage.rc,hy=Math.hypot;return(x,y,o)=>{const e=inP(rc(.5,.5,W-.5,H-.5),x,y);if(e<=0)return false;const fl=fbm(x*.5+30,y*.5,4),w=fbm(x*.1+3,y*.1+8,5);let z=21-Math.max(0,1.6-e)*1.6,k=0,a=.9;for(const u of[5,W-5])for(const v of[5,H-5])if(hy(x-u,y-v)<2.1){o[0]=z+1.5;o[1]=.9;o[2]=fl>.5?4:1;o[3]=e;return true}
- const s=(x+y)%22;if(s<5&&y>H*.3&&y<H*.7&&fl<.6){k=2;a=1}if(w>.56||fl>.68||e<2.4&&fl>.5){k=w>.6||fl>.7?4:1;a=.7;z-=.3}o[0]=z;o[1]=a;o[2]=k;o[3]=e;return true}};
-const decks=new Map(),deckWork=(W,wide)=>{const key=W+(wide?'w':'s');let d=decks.get(key);if(!d){const D=deck(W,wide);d={D,w:Wreck.kit.work(function*(){const k=coarse?4:3.4,p=yield*Carriage.bake(D.W,D.H,0,0,deckArt(D),0,k,1.02),c=yield*Carriage.bake(D.cover[2],D.cover[3],0,0,coverArt(D.cover[2],D.cover[3]),0,k,1.04),b=yield*Carriage.bake(8,15,-4,-12,batArt(),0,6,1);return{p,c,b}})};decks.set(key,d)}return d};
+const coverArt=function(W,H){const{fbm}=Wreck.kit,inP=Carriage.inP,rc=Carriage.rc,hy=Math.hypot;return(x,y,o)=>{const e=inP(rc(.5,.5,W-.5,H-.5),x,y);if(e<=0)return false;const fl=fbm(x*.5+30,y*.5,4),w=fbm(x*.1+3,y*.1+8,5);let z=21-Math.max(0,1.6-e)*1.6,k=0,a=.9;for(const u of[4.6,W-4.6])for(const v of[4.6,H-4.6])if(hy(x-u,y-v)<1.8){o[0]=z+1.5;o[1]=.9;o[2]=fl>.5?4:1;o[3]=e;return true}
+ const s=(x+y)%22;if(s<5&&y>H*.3&&y<H*.7&&fl<.6){k=2;a=1}if(w>.64||fl>.72||e<2.4&&fl>.52){k=w>.66||fl>.74?4:1;a=.7;z-=.3}o[0]=z;o[1]=a;o[2]=k;o[3]=e;return true}};
+const decks=new Map(),deckWork=(W,how)=>{const key=W+'-'+how;let d=decks.get(key);if(!d){const D=deck(W,how);d={D,w:Wreck.kit.work(function*(){const k=coarse?4:3.4,p=yield*Carriage.bake(D.W,D.H,0,0,deckArt(D),0,k,1.02),c=yield*Carriage.bake(D.cover[2],D.cover[3],0,0,coverArt(D.cover[2],D.cover[3]),0,k,1.04),b=yield*Carriage.bake(8,15,-4,-12,batArt(),0,6,1);return{p,c,b}})};decks.set(key,d)}return d};
 // s has lit (how bright each lamp is, by name), down (the key held), text (lines), open (0 to 1, the cover coming away)
 const drawDeck=(g,d,s)=>{const{D}=d,m=d.w.get();g.clearRect(-20,-20,D.W+40,D.H+60);Hard.shrink(g,m.p,0,0,D.W,D.H);
  for(const n of NAMES){const k=D.K[n],l=s.lit[n]||0,cx=k.x+k.w/2;const held=s.down[n]>0;if(held&&!(n in WAY)){g.save();g.beginPath();g.rect(k.x+1.4,k.y+7,k.w-2.8,k.h-8.4);g.clip();g.translate(0,1.1);Hard.shrink(g,m.p,0,0,D.W,D.H);g.translate(0,-1.1);g.fillStyle='#0a060e59';g.fillRect(k.x,k.y,k.w,k.h);g.restore()}
-  if(n in WAY){const[ax,ay]=WAY[n],cy=k.y+6+(k.h-6)/2;g.save();g.translate(cx,cy);g.rotate(Math.atan2(ax,-ay));g.fillStyle='#05030799';g.beginPath();g.ellipse(1,held?-3:.6,3,held?6.4:3.4,0,0,TAU);g.fill();g.scale(1,held?.86:.36);if(!held)g.translate(0,4);Hard.shrink(g,m.b,-4,-12,8,15);g.restore()}
+  if(n in WAY){const[ax,ay]=WAY[n],cy=k.y+6+(k.h-6)/2;g.save();g.translate(cx,cy);g.rotate(Math.atan2(ax,-ay));g.fillStyle='#05030799';g.beginPath();g.ellipse(1,held?-3:.6,3,held?6.4:3.4,0,0,TAU);g.fill();g.scale(.86,held?.74:.32);if(!held)g.translate(0,4);Hard.shrink(g,m.b,-4,-12,8,15);g.restore()}
   if(!l){g.fillStyle='#08050b8c';g.fillRect(k.x+1.4,k.y+7,k.w-2.8,k.h-8.4)}else{g.save();g.globalAlpha=l;Carriage.bulb(g,cx,k.y+3,1.5,1,'#ffb45a','#c8481c');Carriage.glow(g,cx,k.y+3,6,'#ff8a3a',.7*l);g.restore()}}
  if(s.open<1){const[x,y,w,h]=D.cover,e=s.open*s.open;g.save();g.translate(x,y+e*26);g.rotate(e*.12);g.globalAlpha=1-e;g.fillStyle='#04020666';g.fillRect(1.4,2.2,w,h);Hard.shrink(g,m.c,0,0,w,h);g.restore()}
  // Words in small lamps behind a dusty pane
- const[x,y,w,h]=D.win,c=1,n=s.text.length,Y=y+(h-(n*7+(n-1)*3.4)*c)/2;s.text.forEach((t,i)=>{const P=[];word(P,t,0,0,c,1);const X=x+(w-(t.length*6-1)*c)/2;g.globalAlpha=.22;g.fillStyle='#ff7a2a';g.beginPath();for(let j=0;j<P.length;j+=3){const a=X+P[j]+.5,b=Y+i*10.4*c+P[j+1]+.5;g.moveTo(a+1,b);g.arc(a,b,1,0,TAU)}g.fill();g.globalAlpha=1;g.fillStyle='#ffc98a';g.beginPath();for(let j=0;j<P.length;j+=3){const a=X+P[j]+.5,b=Y+i*10.4*c+P[j+1]+.5;g.moveTo(a+.44,b);g.arc(a,b,.44,0,TAU)}g.fill()});
+ const[x,y,w,h]=D.win,c=Math.min(1,(w-6)/(Math.max(1,...s.text.map(t=>t.length))*6)),n=s.text.length,Y=y+(h-(n*7+(n-1)*3.4)*c)/2;s.text.forEach((t,i)=>{const P=[];word(P,t,0,0,c,1);const X=x+(w-(t.length*6-1)*c)/2;g.globalAlpha=.22;g.fillStyle='#ff7a2a';g.beginPath();for(let j=0;j<P.length;j+=3){const a=X+P[j]+c*.5,b=Y+i*10.4*c+P[j+1]+c*.5;g.moveTo(a+c,b);g.arc(a,b,c,0,TAU)}g.fill();g.globalAlpha=1;g.fillStyle='#ffc98a';g.beginPath();for(let j=0;j<P.length;j+=3){const a=X+P[j]+c*.5,b=Y+i*10.4*c+P[j+1]+c*.5;g.moveTo(a+c*.44,b);g.arc(a,b,c*.44,0,TAU)}g.fill()});
  const q=g.createLinearGradient(x,y,x+w*.5,y+h);q.addColorStop(0,'#ffe2b81a');q.addColorStop(.5,'#ffe2b806');q.addColorStop(1,'#00000000');g.globalAlpha=1;g.fillStyle=q;g.fillRect(x,y,w,h)};
 // The wiring card, scorched across one corner. It says which wire goes to which terminal
-const COLS=[['#a8463a',0],['#c08a35',1],['#4f7691',2],['#b9ad97',3],['#5f7a52',4]],TO=[2,4,0,5,1];let paper=null;
-const cardPic=()=>{if(paper)return paper;const{fbm,stencil}=Wreck.kit,k=6,w=46,h=74,c=document.createElement('canvas');c.width=w*k;c.height=h*k;const q=c.getContext('2d'),d=q.createImageData(w*k,h*k),N=['15','31','12','26','1'].map(stencil),hx=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),C=COLS.map(a=>hx(a[0]));
+const COLS=[['#a8463a',0],['#c08a35',1],['#4f7691',2],['#b9ad97',3],['#5f7a52',4]],TO=[2,4,0,5,1],HANG=[0,1,2,3,4],HOME=[[-46,2],[6,6],[22,-20],[64,10],[88,-8]];let paper=null;
+const OLD={to:[...TO],hang:[...HANG],home:HOME.map(p=>[...p])},mixed=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+// to is the terminal for each wire, hang the hole it comes out of, and home where its loose end lies. The last number on the card is half burnt,
+// so what can still be read of it must never fit the terminal that is left over
+const newDeal=()=>{let to,free;do{const a=mixed([0,1,2,3,4,5]);to=a.slice(0,5);free=a[5]}while(MARKS[to[4]][0]===MARKS[free][0]||to.every((t,i)=>t===TO[i]));const hang=mixed([0,1,2,3,4]);let home;do home=hang.map(k=>[Math.max(-56,Math.min(90,HOLE(k)[0]-14+Math.random()*38)),-22+Math.random()*32].map(Math.round));while(home.some((p,i)=>home.some((q,j)=>j<i&&Math.hypot(p[0]-q[0],p[1]-q[1])<20)));
+ const off=Array(17).fill(0);for(const i of mixed([...Array(16).keys()]).slice(0,11))off[i+1]=(Math.random()<.5?-1:1)*(i<13&&Math.random()<.4?2:1);return{to,hang,home,off}};
+const perm=(a,n,m)=>Array.isArray(a)&&a.length===n&&new Set(a).size===n&&a.every(v=>Number.isInteger(v)&&v>=0&&v<m),sound=d=>!!d&&perm(d.to,5,6)&&perm(d.hang,5,5)&&Array.isArray(d.home)&&d.home.length===5&&d.home.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))&&Array.isArray(d.off)&&d.off.length===17&&d.off.every(v=>Number.isInteger(v)&&Math.abs(v)<3)&&d.off.filter(Boolean).length===11;
+const useDeal=d=>{d=sound(d)?d:{...OLD,off:OFF0};TO.splice(0,5,...d.to);HANG.splice(0,5,...d.hang);HOME.splice(0,5,...d.home);OFF.splice(0,17,...d.off);paper=null};
+const cardPic=()=>{if(paper)return paper;const{fbm,stencil}=Wreck.kit,k=6,w=46,h=74,c=document.createElement('canvas');c.width=w*k;c.height=h*k;const q=c.getContext('2d'),d=q.createImageData(w*k,h*k),N=TO.map((t,i)=>i<4?MARKS[t]:MARKS[t][0]).map(stencil),hx=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),C=COLS.map(a=>hx(a[0]));
  for(let j=0,i=0;j<h*k;j++)for(let m=0;m<w*k;m++,i+=4){const x=m/k,y=j/k,f=fbm(x*.25,y*.25,4),g=fbm(x*1.4,y*1.4,3),edge=Math.min(x,y,w-x,h-y)-(g-.3)*1.6;if(edge<0)continue;let v=.78+f*.3,P=[196*v,176*v,136*v];const row=Math.floor((y-6)/13),t=(y-6)%13;
   if(row>=0&&row<5){const[,n]=COLS[row];if(x>5&&x<22&&t>3.5&&t<8.5){P=C[row].map(a=>a*(.75+g*.4));for(let b=0;b<n;b++)if(Math.abs(x-9-b*3.3)<.8)P=[30,24,22]}if(x>25&&x<41&&N[row]((x-(row===4?30.6:33))/7,(t-6)/7)>.5&&g<.74)P=[44,32,30]}
   // Something very hot once lay on its lower corner
@@ -161,22 +171,22 @@ const cabinets=(g,k)=>{const m=work().get();Hard.shrink(g,dark(m.c,k),-95,-152,1
 // rng is not an instruction the real machine had. It is wired to the five stones, as the lamps of the real one were once wired to loudspeakers
 const B0=0o100,LINES=[
  ['go','law tun','begin at the top of the tune'],
- ['','dap get','write that address into the next line'],
+ ['','dap get','put that in the next line'],
  ['get','lac .','pick up one row of stones'],
- ['','sza i','skip on if the row is not empty'],
- ['','jmp go','an empty row is the end, so start over'],
- ['','and all','keep only the stones allowed to sing'],
+ ['','sza i','skip on if it is not empty'],
+ ['','jmp go','an empty row, so start over'],
+ ['','and all','keep the stones that may sing'],
  ['','rng','ring them'],
  ['','lac tem','how long to wait'],
  ['','dac cnt','put it where it can be counted'],
- ['wai','isp cnt','count up, and skip on at nought'],
+ ['wai','isp cnt','count up. skip on at nought'],
  ['','jmp wai','not there yet'],
  ['','idx get','move down one row'],
  ['','jmp get','and go round again'],
- ['all','37','which stones may sing, one bit for each'],
- ['tem','-31000','the wait. further from nought is slower'],
+ ['all','37','which stones may sing'],
+ ['tem','-31000','the wait between rows'],
  ['cnt','0','the count itself'],
- ['tun','tune','the tune, sixteen rows. open it']];
+ ['tun','tune','the tune, in sixteen rows']];
 const MENDED=LINES.map(l=>l[1]);
 const SYM={};LINES.forEach((l,i)=>{if(l[0])SYM[l[0]]=B0+i});
 const OPS={law:0o700000,dap:0o260000,lac:0o200000,jmp:0o600000,and:0o020000,ior:0o040000,xor:0o060000,dac:0o240000,isp:0o460000,idx:0o440000},FIX={'sza i':0o650100,sza:0o640100,rng:0o720021,nop:0o760000,'lac .':0o200000};
@@ -198,7 +208,7 @@ const TUNE=[1,2,4,8,16,4,8,16,1,2,8,16,4,8,16,8];
 const LY=i=>-282+i*37,lineAt=y=>clamp(Math.round((y+266)/37),0,16);
 const head=(P,H)=>H.forEach((t,i)=>word(P,t,-(t.length*6-1)*2.1,-412+i*50,4.2,1.15));
 // Each line may stand some tab stops out of true. A true line is bright, and the faint uprights show where the columns belong
-const TAB=64,OFF=[0,1,0,-1,2,0,-2,1,0,0,-1,2,1,0,-2,0,1];
+const TAB=64,OFF=[0,1,0,-1,2,0,-2,1,0,0,-1,2,1,0,-2,0,1],OFF0=[...OFF];
 const listing=(off,sel,tune,gone=0,H=[])=>{const P=[];head(P,H);if(!gone)for(const x of[-328,-216,-102,148])for(let y=-296;y<350;y+=17)P.push(x,y,.25);MENDED.forEach((v,i)=>{if(i<gone)return;const on=i===sel,b=on?1.5:off[i]?.58:1,c=on?1.5:off[i]?.4:.62,l=LINES[i],x=-318+off[i]*TAB,y=LY(i);word(P,oct(B0+i,3),x,y,4.6,c);word(P,l[0]?l[0]+',':'',x+112,y,4.6,b);word(P,v==='tune'?'...':v,x+226,y,4.6,b);word(P,oct(v==='tune'?tune[0]:asm(v),6),x+476,y,4.6,c)});return P};
 // The tune, sixteen rows of five stones, laid on its side so that it reads from left to right
 const GX=i=>-372+i*49.6,GY=k=>196-k*92,grid=(tune,at,H=[])=>{const P=[];head(P,H);if(at)for(let a=0;a<4;a++)for(let j=6;j<13;j+=3)for(const q of[-1,1]){const u=(a&1?1:-1)*(25-(q<0?j:0)),v=(a&2?1:-1)*(25-(q>0?j:0));P.push(GX(at[0])+u,GY(at[1])+v,1.2)}
@@ -209,4 +219,4 @@ const GX=i=>-372+i*49.6,GY=k=>196-k*92,grid=(tune,at,H=[])=>{const P=[];head(P,H
 const cellAt=(x,y)=>{const i=Math.round((x+372)/49.6),k=Math.round((196-y)/92);return i>=0&&i<16&&k>=0&&k<5?[i,k]:null};
 // Samson's stars, for when it has been mended
 const sky=ra=>{const P=[];(window.SAMSON||[]).forEach((L,m)=>{for(const[X,Y]of L){const x=-(((X-ra+4096)%8192+8192)%8192-4096);if(x*x+Y*Y<480*480)P.push(x,-Y,[1.9,1.2,.8,.45][m])}});return P};
-return{head,work,draw,deckWork,drawDeck,NAMES,wire,pic,cardPic,COLS,TO,TERM,HOLE,INLET,TAB,OFF,wipe,tube,cabinets,word,cpu,listing,grid,sky,lineAt,cellAt,GX,GY,LY,LINES,MENDED,TUNE,B0,asm,oct,GLASS,STONES:[146.83,220,293.66,392,493.88]}})();
+return{newDeal,useDeal,sound,HANG,HOME,head,work,draw,deckWork,drawDeck,NAMES,wire,pic,cardPic,COLS,TO,TERM,HOLE,INLET,TAB,OFF,wipe,tube,cabinets,word,cpu,listing,grid,sky,lineAt,cellAt,GX,GY,LY,LINES,MENDED,TUNE,B0,asm,oct,GLASS,STONES:[146.83,220,293.66,392,493.88]}})();

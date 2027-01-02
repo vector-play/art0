@@ -58,27 +58,43 @@ const add=o=>{const{x,y,key:K,t=0,up=1,sing=0,mood='look',carry=0,walk=0,gaze=[0
  W(flip,n1);Z(flip,n2);{const[a,b,c,d]=F.mid;for(const o of[-.9,.9])cv([[a+o,b],[lerp(a,c,.5)+o+.2,lerp(b,d,.5)],[c+o,d]])}
  // Front legs stand before the body
  F.hip.forEach((h,i)=>{const[gx,gy]=gait(i,7);limb(1,at(...h),[F.foot[i]+gx,gy],19.4,18.8,[11.400,10,7.200],i?-1:1,1.02,40+i*3,cuts[1+i])});
- {const away=o.cower&&!walk?clamp(Math.sin(t*.5+K*3)*3,0,1)*fr:0,g=walk?[dir*.9,.1]:away?[lerp(gaze[0],gaze[0]<0?.8:-.8,away),lerp(gaze[1],.6,away)]:gaze;M[0].push({eyes:[[-10.300,-48,5.700,3.250,.03],[8.500,-48,5.700,3.250,-.03]].map(([u,v,a,b,r])=>{const p=at(u,v);return{x:x+p[0]*s,y:y+p[1]*s,a:a*s,b:b*s*(sc?1.22:hp?.78:1),r:r+tilt}}),g,hp,sc,dark,blink:o.doze||o.cower&&(t*.3+K*3)%2<.3||!hp&&!sc&&(t*.9+K*3)%4.200<.12,s,lit,col})}
+ {const away=o.cower&&!walk?clamp(Math.sin(t*.5+K*3)*3,0,1)*fr:0,g=walk?[dir*.9,.1]:away?[lerp(gaze[0],gaze[0]<0?.8:-.8,away),lerp(gaze[1],.6,away)]:gaze;M[0].push({eyes:[[-10.300,-48,5.700,3.250,.03],[8.500,-48,5.700,3.250,-.03]].map(([u,v,a,b,r])=>{const p=at(u,v);return{x:x+p[0]*s,y:y+p[1]*s,a:a*s,b:b*s*(sc?1.22:hp?.78:1),r:r+tilt}}),g,hp,sc,dark,t,seed:Math.abs(K),lid:(v=>st.lid=lerp(st.lid??v,v,snap?1:1-Math.exp(-dt*16)))(o.doze||o.cower&&(t*.3+K*3)%2<.3||!hp&&!sc&&(t*.9+K*3)%4.200<.16?1:0),s,lit,col})}
  st.t=t;st.ph=phase;st.dir=dir;was.set(K,st)};
 const stroke=(g,m,c,w,o=0)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();m.P.forEach((p,i)=>i?g.lineTo(p.x+o,p.y+o):g.moveTo(p.x+o,p.y+o));g.stroke()};
-const eye=(g,e,m)=>{g.save();g.translate(e.x,e.y);g.rotate(e.r);const E=(x,y,a,b,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,Math.max(.01,b),0,0,TAU);g.fill()};
- // An almond cut into the face with a heavy rim, quartz showing at the corners, a large polished black stone and a square glint
- const A=(a,b)=>{g.beginPath();g.moveTo(-a,b*.10);g.bezierCurveTo(-a*.72,-b*1.02,-a*.2,-b*1.12,a*.1,-b*1.08);g.bezierCurveTo(a*.6,-b*1.02,a*.86,-b*.5,a,-b*.02);g.bezierCurveTo(a*.72,b*.92,a*.2,b*1.12,-a*.1,b*1.08);g.bezierCurveTo(-a*.6,b*1.0,-a*.84,b*.6,-a,b*.10);g.closePath()};
- // The stone dips towards the eye, and the lower lip of the socket takes the light
- g.save();g.scale(1,e.b*1.75/(e.a*1.5));{const q=g.createRadialGradient(0,0,e.a*.95,0,0,e.a*1.5);q.addColorStop(0,'#0a060fa0');q.addColorStop(.45,'#0a060f48');q.addColorStop(1,'#0a060f00');g.fillStyle=q;g.beginPath();g.arc(0,0,e.a*1.5,0,TAU);g.fill()}g.restore();
- g.save();g.globalAlpha=.34*(1-m.dark*.75);g.translate(0,.50*m.s);A(e.a*1.14,e.b*1.22);{const q=g.createLinearGradient(0,0,0,e.b*1.3);q.addColorStop(0,'#e2d2cc00');q.addColorStop(1,'#e2d2cc');g.fillStyle=q}g.fill();g.restore();A(e.a*1.15,e.b*1.2);g.fillStyle='#0c090e';g.fill();
- if(m.blink){g.strokeStyle='#8d7f8f';g.lineWidth=.6*m.s;g.beginPath();g.moveTo(-e.a*.85,.3*m.s);g.quadraticCurveTo(0,e.b*.5,e.a*.85,.2*m.s);g.stroke();g.restore();return}
- A(e.a*.93,e.b*.88);g.save();g.clip();{const z=1-m.dark*.45,q=g.createLinearGradient(0,-e.b,0,e.b),C=(k,...c)=>q.addColorStop(k,`rgb(${c.map(v=>v*z|0)})`);C(0,58,50,56);C(.36,130,120,116);C(.8,166,155,145);C(1,120,109,108);g.fillStyle=q}g.fillRect(-e.a,-e.b*1.2,e.a*2,e.b*2.4);const gx=m.g[0]*1.1*m.s,gy=m.g[1]*.4*m.s,r=m.sc?.70:.80;
- const q=g.createRadialGradient(gx-e.a*.1,gy+e.b*.45,0,gx,gy,e.a*r);q.addColorStop(0,'#231b28');q.addColorStop(1,'#070509');const ry=Math.max(e.a*r*.72,e.b*(m.sc?.86:1));E(gx,gy,e.a*r,ry,q);
- // Polished stone. It holds a little of the violet sky below and of the low sun to one side
- {const z=1-m.dark*.6,w=g.createRadialGradient(gx,gy-ry*.35,ry*.55,gx,gy-ry*.15,ry*1.25);w.addColorStop(0,'#8f7fd800');w.addColorStop(.72,`rgba(110,96,180,${.05*z})`);w.addColorStop(1,`rgba(140,120,205,${.30*z})`);E(gx,gy,e.a*r*.97,ry*.96,w);
-  const k=(window.Paint&&Paint.sun||[1])[0]<0?-1:1,h=g.createRadialGradient(gx+k*e.a*r*.72,gy+ry*.1,0,gx+k*e.a*r*.72,gy+ry*.1,e.a*.42);h.addColorStop(0,`rgba(255,176,110,${.15*z})`);h.addColorStop(1,'rgba(255,176,110,0)');E(gx,gy,e.a*r*.97,ry*.96,h)}
- // The upper lid throws its shadow across the eye
- {const w=g.createLinearGradient(0,-e.b,0,-e.b*.1);w.addColorStop(0,'#050308c0');w.addColorStop(1,'#05030800');g.fillStyle=w;g.fillRect(-e.a,-e.b*1.2,e.a*2,e.b*1.2)}
-
- g.fillStyle=`rgb(216,208,196)`;g.beginPath();const u=e.a*.14,X=gx+e.a*(m.sc?.16:.26),Y=gy-e.b*(m.sc?.3:.46);g.moveTo(X-u,Y-u*.8);g.lineTo(X+u,Y-u);g.lineTo(X+u*.85,Y+u*.55);g.lineTo(X+u*.1,Y+u*.95);g.lineTo(X-u*.9,Y+u*.45);g.fill();g.restore();
- // A raised lower edge, which is all the smile it has
- if(m.hp){g.strokeStyle='#0c090e';g.lineWidth=.9*m.s;g.beginPath();g.moveTo(-e.a*.9,e.b*.95);g.quadraticCurveTo(0,e.b*.35,e.a*.9,e.b*.9);g.stroke()}g.restore()};
+// The Cairns' eyes. Each is grown in stone. The pictures are made once for each eye, and only the part that shows where it looks is moved
+const Eyes=(()=>{const W=216,H=148,TAU=Math.PI*2,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),sm=(v,a=0,b=1)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)},mx=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),G=(v,w)=>Math.exp(-v*v/(w*w));
+const hs=(x,y,s=0)=>{const v=Math.sin(x*127.1+y*311.7+s*74.7)*43758.5453;return v-Math.floor(v)},ns=(x,y,s)=>{const i=Math.floor(x),j=Math.floor(y),u=sm(x-i),v=sm(y-j);return(hs(i,j,s)*(1-u)+hs(i+1,j,s)*u)*(1-v)+(hs(i,j+1,s)*(1-u)+hs(i+1,j+1,s)*u)*v},fb=(x,y,s,n=4)=>{let q=0,a=.5,t=0;for(let i=0;i<n;i++){q+=a*ns(x,y,s+i);t+=a;x=x*2.03+7.1;y=y*2.03+3.7;a*=.5}return q/t};
+// The same almond as ever
+const B=[[-1,.10,-.72,-1.02,-.2,-1.12,.1,-1.08],[.1,-1.08,.6,-1.02,.86,-.5,1,-.02],[1,-.02,.72,.92,.2,1.12,-.1,1.08],[-.1,1.08,-.6,1,-.84,.6,-1,.10]],R=1.754,path=(g,a,b)=>{g.moveTo(-a,b*.1);for(const q of B)g.bezierCurveTo(q[2]*a,q[3]*b,q[4]*a,q[5]*b,q[6]*a,q[7]*b);g.closePath()};
+const PT=[];for(const q of B)for(let i=0;i<11;i++){const t=i/11,c=1-t,f=k=>c*c*c*q[k]+3*c*c*t*q[k+2]+3*c*t*t*q[k+4]+t*t*t*q[k+6];PT.push([f(0)*R,f(1)])}
+// How far inside the edge each place is (in units of the eye's half height), and which way the edge lies
+let SD=null;const field=()=>{if(SD)return SD;SD=new Float32Array(W*H*3);for(let j=0,k=0;j<H;j++)for(let i=0;i<W;i++,k+=3){const x=((i+.5)/W*3-1.5)*R,y=(j+.5)/H*3.6-1.8;let m=9,gx=0,gy=0,c=false;for(let n=0,l=PT.length-1;n<PT.length;l=n++){const[a,b]=PT[l],[p,q]=PT[n],ex=p-a,ey=q-b,t=cl(((x-a)*ex+(y-b)*ey)/(ex*ex+ey*ey)),dx=a+ex*t-x,dy=b+ey*t-y,d=Math.hypot(dx,dy);if(d<m){m=d;gx=dx;gy=dy}if((b>y)!==(q>y)&&x<a+(y-b)/(q-b)*ex)c=!c}SD[k]=c?m:-m;const l=(m||1)*(c?1:-1);SD[k+1]=gx/l;SD[k+2]=gy/l}return SD};
+const pic=f=>{const c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d'),I=q.createImageData(W,H),S=field();for(let j=0,k=0;j<H;j++)for(let i=0;i<W;i++,k++){const o=f((i+.5)/W*3-1.5,(j+.5)/H*3.6-1.8,S[k*3],S[k*3+1],S[k*3+2]);if(o)for(let n=0;n<4;n++)I.data[k*4+n]=255*cl(o[n])}q.putImageData(I,0,0);return c};
+const edge=d=>sm(d,-.02,.07);
+// Polished dark stone. A deeper place in it follows what it looks at
+const kind=s=>({back:pic((u,v,d,nx,ny)=>{if(d<-.03)return;const c=cl(d/.85),g=fb(u*13,v*9,s),q=.120+.125*sm(v*.8+.4)+.08*(g-.5)+(hs(Math.floor(u*60),Math.floor(v*34),s)>.985?.10*c:0);return[q*1.06,q*.96,q*1.10,edge(d)]}),move:pic((u,v)=>[.018,.014,.026,sm(1.02-Math.hypot(u*1.42,v*.90),0,.50)*.94]),gx:.24,gy:.20});
+// What the stone round the eye does. It folds over the top, dips at the edge and catches light on the lower lip, and it is chipped and grained
+const shade=s=>pic((u,v,d,nx,ny)=>{const up=sm(.5-v*.85),dn=1-up,g=fb(u*9,v*7,s+20),ch=fb(u*4,v*3.4,s+21);if(d>0){const k=.86*(1-sm(d,0,.30+.34*up))*(.25+.85*up)+.30*(1-sm(d,0,.16));return[.012,.008,.018,k]}const e=-d,k=.60*G(e,.085+.10*up+.05*ch)*(.45+.55*up)+.34*up*G(e-.34-.06*ch,.085)*(.5+g)+.20*(1-sm(e,0,.62))*(.6+.8*g)+(ch>.60&&e<.30?.30*sm(ch,.60,.70)*(1-e/.30):0);return[.03,.018,.035,k]}),
+ lip=s=>pic((u,v,d,nx,ny)=>{if(d>0)return;const e=-d,up=sm(-v*1.1,.35,1),dn=sm(v*1.1,.18,.9),g=fb(u*12,v*9,s+30);return[.93,.84,.80,(dn*.52*G(e-.17,.085)+up*.20*G(e-.19,.07))*(.35+1.1*g)]});
+const store=new Map(),get=s=>{let q=store.get(s);if(!q){if(store.size>60)store.clear();store.set(s,q={...kind(s),shade:shade(s),lip:lip(s)})}return q};
+// e is where it is, m how it feels and where it looks, lid runs from 0 (open) to 1 (shut)
+const draw=(g,e,m,i,lid=0)=>{const s=+(((m.seed||0)*17.3+i*5.1)%97).toFixed(2),q=get(s),a=e.a*1.11,b=e.b*1.12,z=1-m.dark*.72,put=(c,x=0,y=0)=>g.drawImage(c,x-a*1.5,y-b*1.8,a*3,b*3.6),sun=window.Paint&&Paint.sun||[.7,.4],k=sun[0]<0?-1:1,gx=cl(m.g[0],-1,1),gy=cl(m.g[1],-1,1);
+ const L=Math.max(lid,m.hp?.10:.05),y0=-b*1.14+L*b*2.26,bow=b*(.62*(L-.28)),line=()=>{g.moveTo(-a*1.1,y0+(b*.12-y0)*.75*(L>.5?1:.6));g.quadraticCurveTo(0,y0+bow,a*1.1,y0+(0-y0)*.75*(L>.5?1:.6))};
+ const A0=g.globalAlpha,M=g.getTransform(),far=1-sm(a*Math.hypot(M.a,M.b),9,38),up=1+.85*far,zz=(1-m.dark*.30)*(1+.45*far);
+ if(L<.97){g.save();g.beginPath();line();g.lineTo(a*1.1,b*1.3);g.lineTo(-a*1.1,b*1.3);g.closePath();g.clip();
+  put(q.back);
+  g.beginPath();path(g,a*.985,b*.985);g.clip();
+  put(q.move,gx*q.gx*a,gy*q.gy*b);
+  if(m.dark>.02){g.fillStyle=`rgba(6,4,9,${m.dark*.74})`;g.fillRect(-a*1.1,-b*1.3,a*2.2,b*2.6)}
+  g.globalCompositeOperation='lighter';
+  // The sky lies across the top of the curve, and the sun is a soft place on the side it comes from. No two eyes hold it quite alike
+  {const j=hs(s,1)-.5,R2=(x,y,w,h,c,o)=>{g.save();g.globalAlpha=Math.min(1,A0*zz*o);g.translate(x,y);g.rotate(k*-.35+j*.25);g.scale(w,h);const f=g.createRadialGradient(0,0,0,0,0,1);f.addColorStop(0,`rgba(${c},1)`);f.addColorStop(.35,`rgba(${c},.5)`);f.addColorStop(1,`rgba(${c},0)`);g.fillStyle=f;g.fillRect(-1,-1,2,2);g.restore()};
+   R2(-k*a*.18,-b*.50,a*.62,b*.36,'140,128,206',.36+.16*m.dark);R2(k*a*(.36+j*.10),-b*(.34+j*.10),a*.20*up,b*.27*up,'255,226,200',.74);R2(k*a*.50,b*.52,a*.34,b*.16,'214,130,96',.22)}
+  g.restore()}
+ // The lid is the same stone as the face, so it is the face showing, with a shadow under its edge
+ g.save();if(L>.12){g.save();g.beginPath();path(g,a*1.03,b*1.03);g.clip();g.lineCap='round';for(const[w,o]of[[.52,.20],[.28,.28],[.11,.45]]){g.beginPath();line();g.lineWidth=b*w;g.strokeStyle=`rgba(8,5,10,${o})`;g.stroke()}g.translate(0,-b*.16);g.beginPath();line();g.lineWidth=b*.12;g.strokeStyle=`rgba(236,220,214,${.20*z})`;g.stroke();g.restore()}
+ g.globalAlpha=A0*(L>.5?1-(L-.5)*.9:1);put(q.shade);g.globalAlpha=A0*z;put(q.lip);g.restore()};
+return{draw}})();
 // A cut made by hand. It starts and ends thin, and is never quite the same width
 const cut=(g,m)=>{const P=m.P,n=P.length,a=[],b=[];let T=0;const d=[0];for(let i=1;i<n;i++)d.push(T+=Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y));
  const at=u=>{let i=1;while(i<n-1&&d[i]<u)i++;const k=(u-d[i-1])/((d[i]-d[i-1])||1),p=P[i-1],q=P[i];return[p.x+(q.x-p.x)*k,p.y+(q.y-p.y)*k,(q.x-p.x)/((d[i]-d[i-1])||1),(q.y-p.y)/((d[i]-d[i-1])||1)]};
@@ -88,7 +104,7 @@ const fillCut=(g,Q,c,x=0,y=0)=>{g.fillStyle=c;g.beginPath();Q.forEach((p,i)=>i?g
 // o holds paint (the lit pass, given a list of stones) and plain (true where WebGL is missing)
 const render=(g,o)=>{for(const[x,y,w,a]of D){g.save();g.translate(x,y);g.scale(1,.24);const q=g.createRadialGradient(0,0,w*.3,0,0,w*1.5);q.addColorStop(0,`rgba(5,3,6,${a})`);q.addColorStop(1,'rgba(5,3,6,0)');g.fillStyle=q;g.beginPath();g.arc(0,0,w*1.5,0,TAU);g.fill();g.restore()}D=[];
  for(const k of[0,1]){if(!L[k].length)continue;if(o.plain)for(const[v,s]of L[k]){const c=90*s.tint[0]+14;g.fillStyle=`rgb(${c*1.03|0},${c*.94|0},${c*1.07|0})`;g.beginPath();v.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath();g.fill()}else o.paint(L[k]);
-  g.save();g.lineJoin=g.lineCap='round';for(const m of M[k]){if(m.eyes){for(const e of m.eyes)eye(g,e,m);continue}
+  g.save();g.lineJoin=g.lineCap='round';for(const m of M[k]){if(m.eyes){m.eyes.forEach((e,i)=>{g.save();g.translate(e.x,e.y);g.rotate(e.r);Eyes.draw(g,e,m,i,m.lid);g.restore()});continue}
    if(m.clip){g.save();g.beginPath();m.clip.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.clip()}
    {const Q=cut(g,m),z=m.w*.55,X=(window.Paint&&Paint.sun||[1])[0]<0?1:-1;g.globalAlpha=1-m.dark*.9;stroke(g,m,'#0d081126',m.w*2.1);fillCut(g,Q,'#f0dccb58',X*z,z*.9);fillCut(g,Q,'#140d18e0');g.globalAlpha=1}
    if(m.lit>.15){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=m.lit*.10;stroke(g,m,m.col,m.w*3);g.globalAlpha=m.lit*.5;stroke(g,m,m.col,m.w*.9);g.restore()}if(m.clip)g.restore()}g.restore()}
