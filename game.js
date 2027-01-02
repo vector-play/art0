@@ -2,7 +2,7 @@
 {
 // ---------- Setup ----------
 // World units are pixels. The ground is y = 0 and up is negative. Time runs in fixed steps of 1/60 s.
-const VERSION='0.5.50'; // Goes up by 0.0.1 with every release
+const VERSION='0.5.51'; // Goes up by 0.0.1 with every release
 window.ART0V='?v='+VERSION;
 // Browsers keep old files. Every address carries the version, and the title page asks the site which version is newest. If this one is older it goes and gets it,
 // only ever from the title page. Just after a release the site can name the new version and still send the old page, so it looks at the page first, and if that
@@ -2277,7 +2277,13 @@ let BLUE=0;
 const drawStones=(a,x,y,s,up,col,sing,shape,tremble,gone,carry,mood,more)=>{const m=mood||(tremble||carry?'scared':sing>.15?'sing':'look'),e=glows.length?glows[glows.length-1]:{x:tank.x,y:tank.y-50},X=x;
  // The shadow stays on the ground when they jump or climb. The higher they are, the smaller, softer and fainter it gets
  const floor=Math.max(y,more?.base??(mode==='title'?0:Math.min(0,ledge(x)))),high=floor-y;if(!gone&&high<110)Hard.shadow(g,X-3*s,floor+1,54*s*(1-.4*Math.min(1,high/60)),.75*(1-high/110),Math.min(1,high/50));
- Cairns.add({x:X,y,s,lift:high,key:keyOf(shape),knock:a&&a.hitAt!=null&&!gone?swing(a):0,t:calm?0:mode==='title'?real*.3:real,up,col,sing:m==='sing'?Math.min(1,sing):0,mood:m,carry:carry||0,gone,walk:a&&(a.going||a.walk)?1:0,phase:x*.244/s,gaze:[clamp((e.x-x)/260,-1,1),clamp((e.y-y+44*s)/260,-1,1)],dark:gloom*(1-.45*clamp(sing||0,0,1)),cower:tremble?1:0,sway:act===2&&mode!=='title'||cine?.k==='song'?1:0,...more})};
+ Cairns.add({x:X,y,s,lift:high,key:keyOf(shape),knock:a&&a.hitAt!=null&&!gone?swing(a):0,t:calm?0:mode==='title'?real*.3:real,up,col,sing:m==='sing'?Math.min(1,sing):0,mood:m,carry:carry||0,gone,walk:a&&(a.going||a.walk)?1:0,phase:x*.244/s,gaze:[clamp((e.x-x)/260,-1,1),clamp((e.y-y+44*s)/260,-1,1)],dark:gloom*(1-.45*clamp(sing||0,0,1)),cower:tremble?1:0,sway:act===2&&mode!=='title'||cine?.k==='song'?1:0,...more,gaze_:more?.gaze})};
+// What there is for the Cairns to see. They notice a shot, a falling stone, a chime, and ART-0 when it sets off
+const spotted=new WeakSet(),sight={x:0,y:0};let stirred=-9,eyeX=0,rodeAt=-9;
+const watch=()=>{const G=H0.gv,go=Math.abs(tank.x-eyeX)>.25;eyeX=tank.x;sight.x=tank.x;sight.y=tank.y-40;if(go||tank.kick>.5){if(real-rodeAt>1.5&&go)Cairns.tell(()=>[tank.x,tank.y-40],700);rodeAt=stirred=real}
+ Cairns.see({now:real,still:calm,grief:!!loss,art:sight,stir:stirred,sky:G&&G[1]>.1&&G[2]>-.3?[clamp(G[0]*1.3,-.75,.75),-.85]:null});if(mode==='title'||loss)return;
+ const q=glows[glows.length-1];if(q&&!spotted.has(q)){spotted.add(q);Cairns.tell(()=>[q.x,q.y],1400)}for(const s of shells)if(!spotted.has(s)){spotted.add(s);Cairns.tell(()=>[s.x,s.y],1400)}
+ for(const b of rocks)if(!b.isStatic&&b.velocity.y>3.5&&!spotted.has(b)){spotted.add(b);Cairns.tell(()=>[b.position.x,b.position.y],700)}};
 const folk=ls=>Cairns.render(g,{plain:!Paint.ok,paint:L=>{Paint.begin(viewOf(),ls);for(const[v,o]of L)Paint.stone(v,o);flush()}});
 // The carriage is painted once at high resolution, with worn paint, grime and two-sided light.
 const P2=(q,p,c)=>{q.fillStyle=c;q.beginPath();p.forEach((a,i)=>i?q.lineTo(...a):q.moveTo(...a));q.closePath();q.fill()},GR=(q,y0,y1,...c)=>{const k=q.createLinearGradient(0,y0,0,y1);c.forEach((v,i)=>k.addColorStop(i/(c.length-1),v));return k};
@@ -2334,7 +2340,7 @@ let grain=null;const draw=()=>{drawNow();const above=()=>{if(!deep?.rise?.top||b
  const ls=lights();if(Paint.ok)land(ls);else plainLand();
  if(mode!=='title'&&act===2){for(const[i,b]of BANDS.entries()){g.globalAlpha=.15;g.fillStyle=b.c;g.fillRect(tank.x-120,b.y-46,1700,92);g.globalAlpha=1;const x=Math.max(tank.x-110,cam.x-VW/2/s+10/s);g.fillStyle='#1a1210';g.fillRect(x,b.y-12/s,64/s,24/s);g.fillStyle=b.c;g.font=`600 ${14/s}px -apple-system,BlinkMacSystemFont,system-ui,sans-serif`;g.textAlign='left';g.fillText(b.n,x+8/s,b.y+5/s)}
   if(answer.length)answer.forEach((k,i)=>disc(tank.x+20+i*34,-110,9,BANDS[k].c))}
- Weather.drawLeans(ls,0);if(loss)grief();for(const a of aliens)if(!loss?.m.some(q=>q.a===a))drawStones(a,a.x+(a.fx||0),a.y+(a.fx?ledge(a.x+a.fx)-ledge(a.x):0)+(a.fy||0),a.s,a.up*(1-.5*(a.cw||0)),a.c,a.sing,a.shape,act===2&&fear>60||cine?.k==='intro'&&cine.t>7,a.gone,a.load||a.arm||(cine?.k==='intro'&&cine.t>7.8?1:0),cine?.k==='end'&&a.glad||a.joy?'happy':a.sing>.1&&a.c!=='#ff7a3a'?'sing':glows.length&&act===2&&fear<75?'happy':a.run&&a.run.st!==4?'scared':a.face,{...(a.run?{lean:a.ln||0,walk:a.mv||a.going?1:0,dark:Math.min(.85,gloom+.3*(a.cw||0))}:{}),...(a.i===1&&BLUE?{blue:BLUE}:{}),...(a.reach?{reach:a.reach}:{}),...Weather.pose(a)});
+ watch();Weather.drawLeans(ls,0);if(loss)grief();for(const a of aliens)if(!loss?.m.some(q=>q.a===a))drawStones(a,a.x+(a.fx||0),a.y+(a.fx?ledge(a.x+a.fx)-ledge(a.x):0)+(a.fy||0),a.s,a.up*(1-.5*(a.cw||0)),a.c,a.sing,a.shape,act===2&&fear>60||cine?.k==='intro'&&cine.t>7,a.gone,a.load||a.arm||(cine?.k==='intro'&&cine.t>7.8?1:0),cine?.k==='end'&&a.glad||a.joy?'happy':a.sing>.1&&a.c!=='#ff7a3a'?'sing':glows.length&&act===2&&fear<75?'happy':a.run&&a.run.st!==4?'scared':a.face,{...(a.run?{lean:a.ln||0,walk:a.mv||a.going?1:0,dark:Math.min(.85,gloom+.3*(a.cw||0))}:{}),...(a.i===1&&BLUE?{blue:BLUE}:{}),...(a.reach?{reach:a.reach}:{}),...Weather.pose(a)});
  if(mode==='title'&&Paint.ok)nameScene(ls);
  if(act===0&&mode!=='title')drawStones(0,1530,-120,.55,.5,'#ffd166',0,KID,0,0,0,'look',{base:-120});
  folk(ls);Weather.drawSlabs(ls);Weather.drawLeans(ls,1);
