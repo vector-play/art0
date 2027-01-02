@@ -138,9 +138,57 @@ void main(){float r=dot(u,u),d=sqrt(r),A=1.-smoothstep(1.-2.5/m.z,1.,d);vec3 atm
  float l=max(0.,dot(n,S))*smoothstep(-.08,.2,dot(n,S));vec3 sun=mix(vec3(1.,.92,.84),vec3(1.15,.80,.55),dusk);
  vec3 col=al*(sun*l*1.05+vec3(.13,.10,.25))*mix(.35,1.,pow(z,.45));col+=vec3(.42,.30,.95)*pow(1.-z,3.)*(.16+l*.5);col=col/(col*.35+.85);
  gl_FragColor=vec4(col*A+atm*(1.-A)*(.35+.65*max(0.,dot(normalize(vec3(u,.25)),S))),A);}`;
-let Q={},starN=0,starB,quadB,main;
+// Water. a holds x, y, the height of the surface there and the height of the bed, so the picture follows whatever shape the game gives it
+const WV='attribute vec4 a;varying vec4 q;uniform vec3 V;uniform vec2 res;void main(){q=a;vec2 s=a.xy*V.x+V.yz;gl_Position=vec4(s.x/res.x*2.-1.,1.-s.y/res.y*2.,0,1);}';
+const WF=`precision highp float;varying vec4 q;uniform sampler2D T;uniform vec3 V;uniform float t,front,day;uniform vec2 run,ends;uniform vec4 spr;uniform float thin;
+// run is how far the current has carried the water, and how strong it is. spr is the spring, x, strength, size
+void main(){vec2 p=q.xy;float s=p.y-q.z,A=smoothstep(ends.x,ends.x+max(3.,thin),p.x)*(1.-smoothstep(ends.y-5.,ends.y,p.x)),lit=.72+.34*day,dx=p.x-spr.x;
+ if(s<0.){ // The far part of the surface, seen almost edge on
+  float k=clamp(-s/7.,0.,1.);vec2 u=vec2((p.x+run.x)/(210.-k*110.),k*.34);float r=texture2D(T,u+vec2(t*.05,t*.021),1.).b-texture2D(T,u*1.3-vec2(t*.043,-t*.017),1.).b;
+  float ring=sin(abs(dx)*.16-t*5.)*exp(-abs(dx)/(spr.z*2.6))*spr.y;r+=ring*.3;
+  vec3 c=mix(vec3(.30,.30,.54),vec3(.21,.18,.36),k)+vec3(.75,.68,.85)*smoothstep(.10,.34,r)*.8-vec3(.12,.11,.14)*smoothstep(.05,.3,-r);
+  A*=(1.-smoothstep(.55,1.,k))*.82;gl_FragColor=vec4(max(c,0.)*lit*A,A);return;}
+ float D=max(q.w-q.z,1.),h=max(q.w-p.y,0.),e=exp(-s/62.),X=p.x+run.x;
+ float slow=texture2D(T,vec2(X/620.,p.y/210.+t*.008)).a;
+ float c1=texture2D(T,vec2(X/250.+t*.014,p.y/165.-t*.019)+slow*.10,2.).b,c2=texture2D(T,vec2(X/215.-t*.017+.4,p.y/140.+t*.013)-slow*.08,2.).b;
+ float web=pow(max(0.,1.-abs(c1-c2)*6.),3.)*smoothstep(.40,.66,slow+.10*(c1-.5))*exp(-s/48.),ray=smoothstep(.50,.70,texture2D(T,vec2((p.x-s*.42)/360.+t*.006,.31+t*.003)).a)*e;
+ float str=smoothstep(.52,.72,texture2D(T,vec2((X+run.x*.5)/520.,(p.y+slow*26.)/62.),1.).b)*min(1.,run.y);
+ float k=smoothstep(0.,1.,pow(clamp(s/165.,0.,1.),.62));
+ vec3 c=mix(vec3(.27,.31,.50),vec3(.035,.045,.125),k)*(.60+.8*slow);
+ c+=vec3(.50,.52,.86)*(web*.30+ray*.30)+vec3(.40,.44,.74)*str*.17;
+ // The spring lifts the water over it, clear and paler, with bubbles and a little of the bed in it
+ float r=spr.z*(.34+h*.0062)+(slow-.5)*12.,w=dx+sin(h*.055-t*2.1)*(2.+h*.045)+sin(h*.13-t*3.7)*1.6,g=exp(-w*w/(r*r)),up=texture2D(T,vec2(w/95.+.2,(p.y+t*78.)/170.),1.5).b,up2=texture2D(T,vec2(w/60.+.7,(p.y+t*112.)/120.),1.5).b;
+ float plume=g*spr.y*smoothstep(.30,.72,up*.6+up2*.4);c+=vec3(.42,.52,.70)*plume*(.55+.35*e);
+ float boil=exp(-h/9.)*exp(-dx*dx/(spr.z*spr.z*1.1))*spr.y*smoothstep(.3,.7,up2);c=mix(c,vec3(.50,.38,.33),boil*.7);
+ // The lift spreads out under the surface
+ float fan=exp(-s/9.)*exp(-abs(dx)/(spr.z*2.2))*spr.y*smoothstep(.34,.7,texture2D(T,vec2((abs(dx)-t*46.)/150.,p.y/50.),1.).b);c+=vec3(.5,.56,.8)*fan*.6;
+ vec2 bq=vec2(w/(.8+h*.006),p.y+t*64.)/vec2(5.5,7.),bi=floor(bq),bf=fract(bq)-.5;vec2 rn=fract(sin(vec2(dot(bi,vec2(127.1,311.7)),dot(bi,vec2(269.5,183.3))))*43758.5);
+ float br=.07+.17*rn.y,bd=length(bf-(rn-.5)*.5),bub=step(.66,fract(rn.x*7.3+rn.y*3.1))*g*spr.y*(smoothstep(br+.10,br*.3,bd)*.42);c+=vec3(.75,.8,1.)*bub;
+ // The edge of the surface, thin and bright, thickest where it is stirred
+ float aa=1./V.x,rim=1.-smoothstep(.5,.6+aa*1.5,s),band=exp(-s/5.);c+=vec3(.42,.40,.62)*band*.5+vec3(.56,.54,.66)*rim*(.08+1.1*smoothstep(.35,.75,slow)+.6*exp(-abs(dx)/spr.z)*spr.y);
+ float silt=texture2D(T,vec2(p.x/300.,.6)).a*9.+texture2D(T,vec2(p.x/90.,.2)).b*6.-5.,mud=(1.-smoothstep(silt-1.5,silt+1.,h))*step(p.x,ends.y-8.);c=mix(c,vec3(.20,.15,.17)*(.6+.8*texture2D(T,p/90.).b),mud*.92);
+ float al=front>0.?clamp(mix(.16,.62,k)+web*.10*e+plume*.34+bub*.6+str*.08+rim*.4+boil*.3+mud*.6,0.,.95):mix(.62,.95,k)+rim*.3;
+ al=min(al,1.)*A*smoothstep(-aa,aa,s);gl_FragColor=vec4(min(c*lit,1.)*al,al);}`;
+// Running water. a holds x, y, how far across it is (-1 to 1) and how long ago this water left the lip. The pattern is fixed to the water, so it speeds up and draws out as it falls
+const RF=`precision highp float;varying vec4 q;uniform sampler2D T;uniform float t,day,seed,pour,mist,from;uniform vec2 dark;
+void main(){float u=q.z,ph=q.w,age=ph-t,brk=clamp(ph/1.5,0.,1.),fall=max(ph,0.);
+ float deep=1.-smoothstep(dark.x,dark.y,q.y);
+ if(mist>0.){float m=texture2D(T,vec2(u*.16+seed+t*.01,age*.16+seed)).a*.6+texture2D(T,vec2(u*.3-t*.02+seed,age*.34),1.5).b*.5;
+  float A=smoothstep(1.,.1,abs(u))*smoothstep(.38,.80,m)*smoothstep(.1,.9,ph)*pour*mist*mix(.35,1.,deep)*smoothstep(1.62,1.3,ph);gl_FragColor=vec4(vec3(.50,.50,.74)*(.6+.3*day)*A,A*.75);return;}
+ float v=u+(texture2D(T,vec2(seed+.3,age*.30)).a-.5)*(.25+.9*brk);
+ float a=texture2D(T,vec2(v*(.11+.07*brk)+seed,age*.19+seed),.5).b,b=texture2D(T,vec2(v*(.27+.16*brk)+seed*2.,age*.42),0.).b,d=texture2D(T,vec2(v*.05+seed,age*.9),0.).b;
+ float n=a*.5+b*.32+d*.18,thr=mix(.34,.60,brk)+(1.-pour)*.13;
+ float wh=smoothstep(.06,.66,ph+(a-.5)*.45),torn=1.-smoothstep(.45,1.,abs(u)+(a-.5)*1.1),sound=1.-smoothstep(.35,1.,abs(u));
+ float A=mix(sound*.94,torn*smoothstep(thr-.08,thr+.11,n),smoothstep(-.02,.42,ph));
+ vec3 c=mix(vec3(.24,.27,.56),vec3(.60,.64,.90),smoothstep(.36,.58,n));c=mix(c,vec3(.95,.95,1.),smoothstep(.54,.74,n)*.9);
+ // The lake's own colour, with the light drawn out in streaks where it gathers speed
+ float slow=texture2D(T,vec2(age*.09,u*.06+seed)).a;vec3 lake=vec3(.27,.31,.50)*(.60+.8*slow)+vec3(.30,.32,.44)*smoothstep(.50,.74,n)*smoothstep(-.5,.25,ph)*.7+vec3(.30,.29,.38)*smoothstep(-.10,-.62,u)*(1.-smoothstep(.0,.3,ph))*.55;
+ c=mix(lake,c,wh);A*=smoothstep(from,from+.34,ph);
+ A*=mix(.10,1.,deep)*(1.-smoothstep(1.35,1.6,ph))*min(1.,pour*2.2);c*=(.72+.34*day)*mix(.45,1.,deep);gl_FragColor=vec4(c*A,A);}`;
+let Q={},starN=0,starB,quadB,main,wetB;
 const extra=sh=>{const mk=(v,f,us)=>{const o=gl.createProgram();gl.attachShader(o,sh(gl.VERTEX_SHADER,v));gl.attachShader(o,sh(gl.FRAGMENT_SHADER,f));gl.bindAttribLocation(o,0,v===STV?'p':'a');if(v===STV)gl.bindAttribLocation(o,1,'k');gl.linkProgram(o);if(!gl.getProgramParameter(o,gl.LINK_STATUS))throw gl.getProgramInfoLog(o);const u={};us.split(' ').forEach(k=>u[k]=gl.getUniformLocation(o,k));return{o,u}};
  Q.sky=mk(QV,SKY,'res O F M sun day dusk glare');Q.star=mk(STV,STF,'res O F M sun day t');Q.moon=mk(MOV,MOF,'res m S tint seed dusk');Q.giant=mk(MOV.replace(/1\.05/g,'1.16'),JOF,'res m S t dusk');
+ {const mw=(f,us)=>{const o=gl.createProgram();gl.attachShader(o,sh(gl.VERTEX_SHADER,WV));gl.attachShader(o,sh(gl.FRAGMENT_SHADER,f));gl.bindAttribLocation(o,0,'a');gl.linkProgram(o);if(!gl.getProgramParameter(o,gl.LINK_STATUS))throw gl.getProgramInfoLog(o);const u={};us.split(' ').forEach(k=>u[k]=gl.getUniformLocation(o,k));return{o,u}};Q.water=mw(WF,'res V t front day run ends spr thin');Q.run=mw(RF,'res V t day seed pour mist from dark');wetB=gl.createBuffer()}
  // Samson's stars at their true places, then invented faint ones so that the rest of the sphere is not empty
  const d=[],put=(ra,de,w,c)=>d.push(Math.cos(de)*Math.cos(ra),Math.cos(de)*Math.sin(ra),Math.sin(de),...c,w),B=[[.66,.76,1],[.8,.86,1],[.95,.95,1],[1,.92,.78],[1,.80,.58],[1,.68,.44]];
  const warm={1537:5,1990:5,4842:4};(window.SAMSON||[]).forEach((L,k)=>L.forEach(([x,y])=>put(x/8192*Math.PI*2,y/512*22.5*Math.PI/180,[5.4,4.2,3.1,2.1][k]*(.92+rnd()*.16),B[k?rnd()*6|0:warm[x]??(rnd()*3|0)])));
@@ -165,6 +213,9 @@ return{get ok(){return ok},cv,tile,
  giant(s){if(!ok)return;gl.viewport(0,0,W,Hh);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);quad();const{o,u}=Q.giant;gl.useProgram(o);gl.uniform2f(u.res,W,Hh);gl.uniform3fv(u.m,s.at);gl.uniform3fv(u.S,s.S);gl.uniform1f(u.t,s.t);gl.uniform1f(u.dusk,s.dusk);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)},
  key(a,b,c,d){K=window.Weather?Weather.key(a,b,c,d):[a,b,c,d]},get sun(){return K[0]},
  begin(v,ls){if(ok){gl.useProgram(main);quad();['kdir','kcol','mdir','mcol'].forEach((n,i)=>gl.uniform3fv(U[n],K[i]))}if(!ok)return;gl.viewport(0,0,W,Hh);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform2f(U.res,W,Hh);gl.uniform4fv(U.wx,window.Weather?Weather.look:NO);const a=new Float32Array(32),b=new Float32Array(24);ls.slice(0,8).forEach((l,i)=>{a.set([l.x,l.y,l.z??40,l.r],i*4);b.set(l.c,i*3)});gl.uniform4fv(U.L,a);gl.uniform3fv(U.K,b);this.view(v)},
+ // Water. wipe clears the sheet for it. Each mesh is a strip, four numbers to a corner
+ wipe(v){view=v;gl.viewport(0,0,W,Hh);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)},
+ wet(k,mesh,n,o){const{o:pr,u}=Q[k];gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,wetB);gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.DYNAMIC_DRAW);gl.disableVertexAttribArray(1);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.uniform2f(u.res,W,Hh);gl.uniform3fv(u.V,view);for(const i in o){const v=o[i];typeof v==='number'?gl.uniform1f(u[i],v):v.length===2?gl.uniform2fv(u[i],v):gl.uniform4fv(u[i],v)}gl.drawArrays(gl.TRIANGLE_STRIP,0,n)},
  view(v){view=v;if(ok)gl.uniform3fv(U.V,v)},
  // verts is a list of {x,y}. Options are c (centre), a (angle), r (size), round, rough, seed, mat, tint, glow, haze
  stone(v,o){if(!ok)return;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const k=1-(o.round||0),n=Math.min(28,v.length),c=o.c;let ex=1,ey=1;const qa=Math.cos(o.a||0),qb=Math.sin(o.a||0);for(let i=0;i<n;i++){const dx=v[i].x-c.x,dy=v[i].y-c.y;ex=Math.max(ex,Math.abs(dx*qa+dy*qb));ey=Math.max(ey,Math.abs(dy*qa-dx*qb));const X=c.x+(v[i].x-c.x)*k,Y=c.y+(v[i].y-c.y)*k;buf[i*2]=X;buf[i*2+1]=Y;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}
