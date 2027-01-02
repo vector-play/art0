@@ -2,7 +2,7 @@
 {
 // ---------- Setup ----------
 // World units are pixels. The ground is y = 0 and up is negative. Time runs in fixed steps of 1/60 s.
-const VERSION='0.5.52'; // Goes up by 0.0.1 with every release
+const VERSION='0.5.53'; // Goes up by 0.0.1 with every release
 window.ART0V='?v='+VERSION;
 // Browsers keep old files. Every address carries the version, and the title page asks the site which version is newest. If this one is older it goes and gets it,
 // only ever from the title page. Just after a release the site can name the new version and still send the old page, so it looks at the page first, and if that
@@ -307,7 +307,7 @@ const layWorld=(at=0)=>{if(!passing_){way=null;drift=lagK=0}eng=Engine.create({e
  Events.on(eng,'collisionStart',e=>{for(const{bodyA:a,bodyB:b,collision:c}of e.pairs){if(!a.isSensor&&!b.isSensor){if(a.thrown)a.down=1;if(b.thrown)b.down=1}const t=a===tankB||b===tankB?'t':childB&&(a===childB||b===childB)?'c':0;const o=a===tankB||a===childB?b:a;
    const v=Math.abs((a.velocity.x-b.velocity.x)*c.normal.x+(a.velocity.y-b.velocity.y)*c.normal.y);
    if(v>2&&winds.length&&thud(a,b,v,o.position.x)){const p=c.supports[0]||o.position,k=clamp(v*Math.sqrt(o.area)/1400,0,1);dust(p.x,p.y,k*9|0,20);shake=Math.max(shake,k*8)}else if(v>4){const A=Math.min(a.isStatic?1e9:a.area,b.isStatic?1e9:b.area),k=clamp(v*Math.sqrt(A)/1400,0,1);if(k>.12){const p=c.supports[0]||o.position;dust(p.x,p.y,k*9|0,20);shake=Math.max(shake,k*8);if(!landing_(A,v,o.kind,p.x)&&Math.random()<.5)noise(.25+k*.5,160+200*(1-k),k*.4)}else if(k>.03)landing_(A,v*.7,o.kind,o.position.x)}
-   if(t&&v>3&&!o.soft&&grace<=0&&mode==='play'){const dmg=clamp((v-3)*Math.sqrt(o.area*(KINDS[o.kind]?.dens||1))/30*(o.ease<1?HEFT:1),0,act===1?26:42);if(dmg>1.5)t==='t'?hurt(dmg,o.area,c.supports[0]||o.position):hurtChild(dmg)}}});
+   if(t&&v>3&&!o.soft&&grace<=0&&mode==='play'){const dmg=clamp((v-3)*Math.sqrt(o.area*(KINDS[o.kind]?.dens||1))/30*(o.ease<1?HEFT:1),0,act===1?26:42);if(dmg>1.5)t==='t'?hurt(dmg,o.area,c.supports[0]||o.position,o.hurled?'harrow':'rock'):hurtChild(dmg)}}});
  const h=(x,s,i)=>({x,y:ledge(x),s,i,up:.35,want:.35,sing:0,c:'#a99bff',arm:0,gone:0,shape:stones(40+i)});
  if(act===CHASM){aliens=[1.1,.9,1.2,.95,.55].map((s,i)=>h(RIM+330+GAP[i],s,[1,0,3,2,4][i]));for(const a of aliens){a.up=a.want=1;a.y=0}return}
  if(act===WALLS){aliens=[[-60,1.1,1],[-154,.9,0],[-256,1.2,3],[-355,.95,2],[-436,.55,4]].map(q=>h(...q));for(const a of aliens){a.up=a.want=1;a.home=a.x}return}
@@ -316,17 +316,17 @@ const layWorld=(at=0)=>{if(!passing_){way=null;drift=lagK=0}eng=Engine.create({e
  const n=[1,1.15,.9,1.25,1];aliens=act?HOPS.map((H,i)=>{const k=Math.max(0,H.findIndex(x=>x>tank.x+250)),a=h(act>PLAIN?H[H.length-1]:H[k],n[i],i);a.hop=act>PLAIN?H.length-1:k;return a}):[2700,2804,2898,3000,3106].map((x,i)=>h(x,n[i],i));seedPlain()
 };
 const stones=s=>{const q=rng(s),L=[];for(const[w,hh,y]of[[40,22,0],[32,20,-22],[37,21,-43],[25,16,-62],[15,11,-77]]){const n=9,p=[];for(let i=0;i<n;i++){const a=i/n*TAU,k=.9+q()*.16;p.push([Math.cos(a)*w/2*k,Math.sin(a)*hh/2*k])}L.push({p,y,o:q()*4-2,look:q()*LOOK.length|0})}return L};
-const hurt=(d,A=0,p=null)=>{const d0=d;if(p)struck(p.x,p.y);if(act===CHASM)d*=.5;fieldHit=1;const f=Math.min(field,d*2.2);field-=f;d-=f/2.2;if(A>=0)hullHit(d0,A,d<=.1);if(field<=0&&f>0)say('The field is down. The next blow reaches the hull',2.5);if(d<=.1)return;hull=Math.max(0,hull-d);stats.hits+=d;shake=Math.max(shake,8);if(hull<=0&&!over)lose(()=>fail(act))};
+let blame='';const hurt=(d,A=0,p=null,why='rock')=>{const d0=d;if(p)struck(p.x,p.y);if(act===CHASM)d*=.5;fieldHit=1;const f=Math.min(field,d*2.2);field-=f;d-=f/2.2;if(A>=0)hullHit(d0,A,d<=.1);if(field<=0&&f>0)say('The field is down. The next blow reaches the hull',2.5);if(d<=.1)return;hull=Math.max(0,hull-d);stats.hits+=d;shake=Math.max(shake,8);if(hull<=0&&!over){blame=why;lose(()=>fail(act))}};
 const hurtChild=d=>{if(!child||child.free)return;child.hp=Math.max(0,child.hp-d);child.flash=.5;if(real>(child.cry||0)){child.cry=real+1.5;whimper(.55)}if(child.hp<=0&&!over){over=true;after2(.6,()=>fail(3))}};
 // ---------- Dents, and the end of ART-0 ----------
 // dents.js draws both. A blow that gets through the field dents the side it came from, and the hull's bar says how deep the dents are
 const struck=(x,y)=>{const c=Math.cos(tank.tilt||0),s=Math.sin(tank.tilt||0),X=x-tank.x,Y=y-tank.y;Dents.from(X*c+Y*s,Y*c-X*s)};
 // When the hull goes the machine breaks up where it stands. The view stays on the wreck for a little, with nothing to read, and whoever is near comes to it. then is what comes after
-let loss=null,mound=null,windOn=null;const LOSS={come:.8,here:2.9,end:6,skip:1.2};
+let loss=null,mound=null,windOn=null;const near_rocks=()=>rocks.some(b=>!b.scenery&&Math.abs(b.position.x-tank.x)<330);const LOSS={come:.8,here:2.9,end:6,skip:1.2};
 const lose=(then,vx=0,vy=0)=>{if(loss)return;over=true;drive=0;JETS.hold=0;beam=null;drone=null;const grot=grotOn,c=JETS.air;if(!grot&&c){vx=c.vx||0;vy=c.vy||0}JETS.flight=null;JETS.rush(0);
  const near=grot?[]:rocks.filter(b=>Math.abs(b.position.x-tank.x)<420&&b.bounds.max.y>tank.y-500),line=[];if(!grot)for(let x=tank.x-560;x<=tank.x+560;x+=16)line.push({x,y:ledge(x)-gravelAt(x)});
  Dents.smash({kind:grot||Math.hypot(vx,vy)>60?(vx<-40?-1:1):'crush',x:tank.x,y:tank.y,tilt:tank.tilt,a:tank.a,roll:tank.roll,vx,vy,solids:grot?GROT.solids():[{line}],rocks:near});
- loss={t:0,come:act<2?1.9:LOSS.come,here:act<2?3.3:LOSS.here,then,m:[],far:!!grot};shake=Math.max(shake,13);breakupSound();rockSound(4,.5,.6,tank.x);
+ loss={t:0,come:act<2?1.9:near_rocks()?1.5:LOSS.come,here:act<2?3.3:LOSS.here,then,m:[],far:!!grot};shake=Math.max(shake,13);breakupSound();rockSound(4,.5,.6,tank.x);
  dust(tank.x,tank.y-34,26,120,'#9a8a7c',150);dust(tank.x,tank.y-36,22,90,'#d9dcdc',260);dust(tank.x,tank.y-30,18,90,'#7c4a33',240);
  document.body.classList.add('lost');hum?.gain.setTargetAtTime(0,ac.currentTime,.25);lullWind(1);
  // With no field to hold it up, the rock comes down on what is left
@@ -335,12 +335,12 @@ const lose=(then,vx=0,vy=0)=>{if(loss)return;over=true;drive=0;JETS.hold=0;beam=
 // They come from both sides where the ground lets them, and never through water or across a drop. Under the first rockfall they stop where there is a gap to look through
 const mourners=()=>{const W=(VH>VW?200:325)+45,n=act<2?3:act<DAM?2:3,L=aliens.filter(a=>!a.gone).map(a=>({a,x:a.x+(a.fx||0)})).sort((p,q)=>Math.abs(p.x-tank.x)-Math.abs(q.x-tank.x)).slice(0,n),h0=ledge(tank.x),way_=s=>{let d=0;while(d<W+160&&Math.abs(ledge(tank.x+s*d)-h0)<46)d+=14;return d};
  if(!L.length||Math.abs(L[0].x-tank.x)>4200||tank.y>90){loss.far=true;return}const reach={'-1':way_(-1),1:way_(1)},near=L[0].x<tank.x?-1:1,count={'-1':0,1:0},used=[];
- const seen=(x,up)=>{const y=ledge(x)-gravelAt(x)-42-up;return!rocks.some(b=>!b.scenery&&b.bounds.max.x>x-20&&b.bounds.min.x<x+20&&b.bounds.max.y>y-12&&b.bounds.min.y<y+12&&[-16,0,16].some(d=>[-7,7].some(e=>Vertices.contains(b.vertices,{x:x+d,y:y+e}))))};
- // One that looks over a stone needs the stone in front of all its legs
- const hid=(x,up)=>{const y=ledge(x)-gravelAt(x)-42-up;return[[-38,40],[-26,28],[-9,26],[9,26],[26,28],[38,40]].every(([a,b])=>rocks.some(r=>!r.scenery&&Vertices.contains(r.vertices,{x:x+a,y:y+b})))};
- L.forEach((q,k)=>{let s=k%2?-near:near,dy=0;const at=s=>tank.x+s*(160+count[s]*80);if(reach[s]<Math.abs(at(s)-tank.x)+20)s=-s;let x1=at(s);if(reach[s]<Math.abs(x1-tank.x)+10)return;
-  if(act<2){x1=null;for(let d=96;d<W-60&&x1===null;d+=8)for(const z of[s,-s])for(let u=0;u<=150;u+=10)if(x1===null&&d<reach[z]){const x=tank.x+z*d;if(seen(x,u)&&(!u||hid(x,u))&&used.every(v=>Math.abs(v-x)>70)){x1=x;s=z;dy=u}}if(x1===null)return}
-  used.push(x1);const i=count[s]++,own=s*(q.x-tank.x)>0&&Math.abs(q.x-tank.x)<W,off=Math.min(W+i*60,reach[s]-12);loss.m.push({a:q.a,s,x1,dy,x0:dy?x1:own?q.x:tank.x+s*off,rise:!own&&off<W,up:q.a.up,lag:i*.16+k*.07})});if(!loss.m.length)loss.far=true;loss.hum=act>=DAM};
+ // How much of some points on a Cairn can be seen past the fallen stones, 0 to 1. x is where it stands and up is how far it is lifted
+ const near_=rocks.filter(b=>!b.scenery&&Math.abs(b.position.x-tank.x)<W+160),open=(x,up,P)=>{const y=ledge(x)-gravelAt(x)-42-up;return P.filter(([a,b])=>!near_.some(r=>Vertices.contains(r.vertices,{x:x+a,y:y+b}))).length/P.length};
+ const FACE=[[-22,-9],[0,-12],[22,-9],[-24,2],[-11,1],[11,1],[24,2],[-12,11],[12,11]],BODY=[...FACE,[-34,16],[-22,24],[22,24],[34,16],[0,-26],[-30,36],[30,36],[-9,34],[9,34]],LEGS=[[-38,40],[-26,28],[-9,26],[9,26],[26,28],[38,40]];
+ // Each takes the best place there is, near the wreck, on the ground or looking over a stone that hides all its legs. In the first levels a face is enough, and later more of them has to show
+ L.forEach((q,k)=>{const s0=k%2?-near:near;let best=null;for(const z of[s0,-s0])for(let d=act<2?96:140;d<(VH>VW?156:272)&&d<reach[z]-10;d+=6){const x=tank.x+z*d;if(used.some(v=>Math.abs(v-x)<76))continue;for(let u=0;u<=(act<2?198:150);u+=6){const f=open(x,u,FACE),l=u?open(x,u,LEGS):0;if(f<(act<2?.85:1)||l>(act<2?.34:0))continue;const score=(act<2?1:u?.55:open(x,u,BODY))-Math.abs(d-(act<2?130:165))*.0022-(z===s0?0:.12)-u*.0006-l*.5-(1-f);if(!best||score>best.score)best={x,z,u,score};break}}
+  if(!best)return;const s=best.z,x1=best.x,dy=best.u;used.push(x1);const i=count[s]++,own=s*(q.x-tank.x)>0&&Math.abs(q.x-tank.x)<W,off=Math.min(W+i*60,reach[s]-12);loss.m.push({a:q.a,s,x1,dy,x0:dy?x1:own?q.x:tank.x+s*off,rise:!own&&off<W,up:q.a.up,lag:i*.16+k*.07})});if(!loss.m.length)loss.far=true;loss.hum=act>=DAM};
 const grief=()=>{const L=loss;for(const q of L.m){const a=q.a,t=L.t-q.lag,u=ease(clamp((t-L.come)/(L.here-L.come),0,1)),x=lerp(q.x0,q.x1,u),walk=!q.dy&&u>.01&&u<.985,bow=ease(clamp((t-L.here+.1)/.8,0,1)),floor=ledge(x)-gravelAt(x),y=floor-(q.dy?q.dy-(1-u)*36:0),v=L.t-LOSS.here,sing=L.hum&&v>0?.6*[0,.72,1.44].reduce((m,a)=>Math.max(m,v>a?Math.min(1,(v-a)/.25)*Math.exp(-Math.max(0,v-a-.25)*1.6):0),0)*clamp((3.1-v)*2,0,1):0;
   drawStones(a,x,y,a.s,lerp(lerp(q.rise?0:q.up,1,Math.min(1,u*4)),.74,bow),'#a99bff',sing,a.shape,0,0,0,'look',{walk:walk?1:0,lean:-q.s*.95*bow,doze:0,gaze:[-q.s*lerp(.9,.7,bow),lerp(.1,1,bow)],...(act<2?{dark:.6}:{}),...(a.i===1&&BLUE?{blue:BLUE}:{}),base:floor})}};
 let toned=null;const wreckTone=(g,L,put)=>{const S=Paint.shade;if(!S||grotOn)return put(g);const M=g.getTransform(),lit=Paint.lit,[sx,sy]=Paint.sun,n=Math.hypot(sx,sy)||1;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
@@ -349,9 +349,9 @@ let toned=null;const wreckTone=(g,L,put)=>{const S=Paint.shade;if(!S||grotOn)ret
  q.globalCompositeOperation='source-atop';const X=(x0+x1)/2,Y=(y0+y1)/2,d=62,f=q.createLinearGradient(X+sx/n*d,Y+sy/n*d,X-sx/n*d,Y-sy/n*d);f.addColorStop(.2,'rgba(8,5,10,0)');f.addColorStop(1,`rgba(8,5,10,${Math.min(.55,.24*S*lit)})`);q.fillStyle=f;q.fillRect(x0,y0,x1-x0,y1-y0);
  for(const b of rocks){const o=b.bounds;if(o.max.x<x0||o.min.x>x1||o.max.y<y0||o.min.y>y1)continue;const r=Math.sqrt(b.area/Math.PI),e=clamp(r*.24,2,15),cx=b.position.x-sx/n*e,cy=b.position.y-sy/n*e,R=r*1.22,c=q.createRadialGradient(cx,cy,r*.72,cx,cy,R);c.addColorStop(0,`rgba(8,5,10,${Math.min(.8,.42*S)*lit})`);c.addColorStop(1,'rgba(8,5,10,0)');q.fillStyle=c;q.fillRect(cx-R,cy-R,R*2,R*2)}
  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(toned,0,0,W,H,PX,PY,W,H);g.restore()};
-const drawLoss=()=>{const L=loss;Dents.draw(g,real,1,wreckTone);if(!L.m.length||!Paint.ok)return;if(act<2)return;
+const drawLoss=()=>{const L=loss;Dents.draw(g,real,L.done?0:1,wreckTone);if(!L.m.length||!Paint.ok)return;if(act<2)return;
  // The stone that one of them leaves
- const q=L.m[0],u=clamp((L.t-LOSS.here-.35)/.75,0,1);if(u>0){const x=q.x1-q.s*lerp(30,56,ease(u)),y=ledge(x)-gravelAt(x)-7-Math.sin(u*Math.PI)*12-(1-u)*16,v=[[-10,4],[-9,-4],[-3,-8],[6,-7],[11,-1],[9,5],[0,7]].map(([a,b])=>({x:x+a,y:y+b}));g.save();g.globalAlpha=Math.min(1,u*5);if(u>.9)Hard.shadow(g,x-2,y+8,15,.7);Paint.begin(viewOf(),lampsNow||lights());Paint.stone(v,{c:{x,y},a:0,r:10,round:.12,rough:1.1,seed:.37,mat:7,tint:[.95,.92,1]});flush();g.restore();if(u>=1&&!L.set){L.set=1;rockSound(0,.22,1.25,x)}}};
+ const q=L.m.find(m=>!m.dy&&m.x1),u=q?clamp((L.t-LOSS.here-.35)/.75,0,1):0;if(u>0){const x=q.x1-q.s*lerp(30,56,ease(u)),y=ledge(x)-gravelAt(x)-7-Math.sin(u*Math.PI)*12-(1-u)*16,v=[[-10,4],[-9,-4],[-3,-8],[6,-7],[11,-1],[9,5],[0,7]].map(([a,b])=>({x:x+a,y:y+b}));g.save();g.globalAlpha=Math.min(1,u*5);if(u>.9)Hard.shadow(g,x-2,y+8,15,.7);Paint.begin(viewOf(),lampsNow||lights());Paint.stone(v,{c:{x,y},a:0,r:10,round:.12,rough:1.1,seed:.37,mat:7,tint:[.95,.92,1]});flush();g.restore();if(u>=1&&!L.set){L.set=1;rockSound(0,.22,1.25,x)}}};
 const lullWind=on=>{if(!ac)return;if(!on){windOn?.g.gain.setTargetAtTime(0,ac.currentTime,.4);windOn?.s.stop(ac.currentTime+2.5);windOn=null;return}const B=Weather.noise?.();if(!B||windOn)return;const s=ac.createBufferSource(),h=ac.createGain();s.buffer=B;s.loop=true;s.loopStart=28;s.loopEnd=44;h.gain.value=0;h.gain.setTargetAtTime(.18,ac.currentTime+.7,.5);s.connect(h).connect(fxOut());s.start(0,28+Math.random()*12);windOn={s,g:h}};
 const endLoss=()=>{if(!loss||loss.done)return;loss.done=1;loss.then()};
 // The stones lose their hold on each other for a moment, so that they come right down on the wreck instead of making an arch over it
@@ -420,7 +420,17 @@ say(`Level 1, ${LEVELS[0]}`,2.2);after(2.5,()=>act===1&&say('The '+FOLK.many+' l
  hudShow()};
 const childPile=()=>{const L=[[-62,30],[62,32],[-112,38],[112,34],[0,62],[-88,44],[84,50],[-30,48],[48,42],[-150,30],[6,82],[-70,34],[95,30],[-170,40],[-140,46],[-35,56]];L.forEach(([x,r],i)=>after(i*.14,()=>{const b=rock(CHILDX+x,-620-r,r,{kind:{3:'ice',6:'glass',8:'ice',11:'fire'}[i]});Body.setVelocity(b,{x:0,y:6})}))};
 const fail=n=>{setProbe(false);stats.tries++;if(!loss)voice(73.4,2,.16);
- card(n===3?'The small '+FOLK.one+' is hurt':'Crushed',n===PLAIN?'<p>The field went down and the rock came through. It recovers a little after every rockfall.</p>':n===3?'<p>It has gone quiet and the elders are pulling the stones back to start again. Seal the rock with Glue before you cut, and keep Breaker well away.</p>':n===2?'<p>The rocks got through. Push them aside with Pulse, catch them in a Hush, or drive clear before they land.</p>':'<p>The roof came down. Let the tremor settle between shots, and glue what hangs above you before you break what holds it up.</p>',[['Try again',()=>startAct(n,true)]])};
+ // The card says what happened. loss is set when it is ART-0 that was lost, and not the small Cairn
+ const[h,t]=!loss&&n===3?['The small '+FOLK.one+' is hurt','It has gone quiet and the elders are pulling the stones back to start again. Seal the rock with Glue before you cut, and keep Breaker well away.']
+ :blame==='mine'?['Caught by a Mine','The Mine went off too close to ART-0. Stand well back before it goes, or keep rock between you.']
+ :blame==='blast'?['Caught by the Breaker','The Breaker burst too close to ART-0. Aim it further off, and use the Borer on rock that is near.']
+ :blame==='hyper'?['The generator burst','The hyperfield generator burst on the way out, and the hull was too worn to stand it. The more often you jump, the likelier that is.']
+ :blame==='harrow'?['Crushed','A stone that the Harrow threw came down on ART-0. Drive clear when it rears, and scare it back with Chimes or a Mine.']
+ :n===PLAIN?['Crushed','The field went down and the rock came through. It recovers a little after every rockfall.']
+ :n===2?['Crushed','The rocks got through. Push them aside with Pulse, catch them in a Hush, or drive clear before they land.']
+ :n===1||n===3?['Crushed','The roof came down. Let the tremor settle between shots, and glue what hangs above you before you break what holds it up.']
+ :['Crushed','A stone came down on ART-0 when its field had gone. Keep clear of loose rock, and give the field time to recover.'];
+ card(h,`<p>${t}</p>`,[['Try again',()=>startAct(n,true)]])};
 const placeTank=()=>{Body.setPosition(tankB,domeAt(tank.x))};
 const nextPhrase=()=>{const n=line+2,p=[];while(p.length<n){const k=Math.random()*4|0;if(k!==p[p.length-1])p.push(k)}phrase=p;answer=[];sing();goal('Answer the song with Chime shells at the same heights')};
 const sing=()=>{if(act!==2||!phrase.length)return;song={t:-.4,i:-1}};
@@ -581,7 +591,7 @@ const drawGentle=()=>{g.save();for(const c of clouds){const v=c.seen==null||c.t<
 const blast=(x,y,z=1,mine)=>{if(act===WALLS&&wall)fright5(x,y,230,2);spook(x,y,250*z);rough=true;Weather.burst(x,y);scare(x,y,64*z);rings.push({x,y,t:0,l:.42*z,r:95*z,c:'#ffb870',boom:1});dust(x,y,26,30,'#ffb38a',330);dust(x,y,16,50);for(let i=0;i<7&&parts.length<420;i++)parts.push({x:x+(Math.random()-.5)*40*z,y:y+(Math.random()-.5)*30*z,vx:(Math.random()-.5)*70,vy:-20-Math.random()*50,r:(7+Math.random()*6)*z,l:.9+Math.random()*.9,t:0,c:'#4a3f3b',as:5});noise(.9,260,.8);tone(75,.6,.5,'sine',30);shake=Math.max(shake,12);
  for(const b of live()){const d=near(b,x,y);if(b.bound&&d<150*z)loosen(b,d<42*z?3:d<85*z?2:1);if(act===WALLS&&b.kind==='iron'&&z>1.3&&d<110){dust(b.position.x,b.position.y,24,60,'#b0563a',120);drop(b);continue}if(b.grip&&d<42)letLoose(b);if(d<42*(act===WALLS?Math.min(z,1):z))crack(b,{x,y},2.5*z,z);else if(d<170*z){const dx=b.position.x-x,dy=b.position.y-y,l=Math.hypot(dx,dy)||1,k=4.5*(1-d/170)*clamp(3000/b.area,.15,1.2);kick(b,dx/l*k*(act===WALLS?.08:1),dy/l*k*(act===WALLS?.08:1))}else if(d<480&&act!==WALLS)kick(b,rr(-.5,.5),rr(-.3,.3))}
  smash(x,y,3);
- const q=Math.hypot(x-tank.x,y-PIV-tank.y)-FIELD;if(q<40&&!mine)hurt(15*z*(1-Math.max(0,q)/70),0,{x,y});
+ const q=Math.hypot(x-tank.x,y-PIV-tank.y)-FIELD;if(q<40&&!mine)hurt(15*z*(1-Math.max(0,q)/70),0,{x,y},'blast');
  if(child&&!child.free){const c=Math.hypot(x-child.x,y+26)-30;if(c<130)hurtChild(34*z*(1-c/130))}rough=false;wake()};
 // Glue holds a rock where it is until it has been cracked three times, by blasts, heavy blows or a shower of stones
 let spray=null;
@@ -678,7 +688,7 @@ const stepBeam=()=>{if(!beam)return;beam.t-=DT;beam.a=tank.a;const m=MUZ(),c=Mat
  if(beam.t<=0)beam=null};
 // A Mine that goes off close by hurts ART-0. The nearer, the worse, and rock in the way takes some of it
 const REACHM=125,peril=(x,y,own)=>{const X=tank.x,Y=tank.y+PIV,L=Math.hypot(x-X,y-Y),q=Math.max(0,L-FIELD);if(q>REACHM)return 0;let k=0;for(let u=FIELD;u<L;u+=8){const b=hitAt(lerp(X,x,u/L),lerp(Y,y,u/L));if(b)k+=b===own?3.5:8}return 64*(1-q/REACHM)**1.25*Math.exp(-k/75)};
-let knocked=0,mineAt=null;const aloft=()=>JETS.air;const mauled=(D,x)=>{if(act===1)D*=.45;const f=Math.min(field,D*2.2),rest=D-f/2.2;if((hull>35||act===1)&&hull-rest<8)D=Math.max(0,D-(rest-Math.max(0,hull-8)));hurt(D,D*120,{x,y:tank.y-34});knocked=act===1?0:(tank.x<x?-1:1)*Math.min(7,D*.16);dust(tank.x,tank.y-60,clamp(D*.7,6,34)|0,130,'#b8946a',150);shake=Math.max(shake,D*.4);if(!mauls++)say('Too close. Stand back from a Mine, or keep rock between you',3)};let mauls=0;
+let knocked=0,mineAt=null;const aloft=()=>JETS.air;const mauled=(D,x)=>{if(act===1)D*=.45;const f=Math.min(field,D*2.2),rest=D-f/2.2;if((hull>35||act===1)&&hull-rest<8)D=Math.max(0,D-(rest-Math.max(0,hull-8)));hurt(D,D*120,{x,y:tank.y-34},'mine');knocked=act===1?0:(tank.x<x?-1:1)*Math.min(7,D*.16);dust(tank.x,tank.y-60,clamp(D*.7,6,34)|0,130,'#b8946a',150);shake=Math.max(shake,D*.4);if(!mauls++)say('Too close. Stand back from a Mine, or keep rock between you',3)};let mauls=0;
 const stepShove=()=>{if(Math.abs(knocked)<.25||mode!=='play'||aloft())return knocked=0;const d=Math.sign(knocked);if(blocked(tank.x,d)!==1){tank.x+=knocked;placeTank()}knocked*=.84};
 const stepMines=()=>{stepShove();mines=mines.filter(m=>{m.t-=DT;if(m.b&&rocks.includes(m.b)){const c=Math.cos(m.b.angle),n=Math.sin(m.b.angle);m.x=m.b.position.x+m.lx*c-m.ly*n;m.y=m.b.position.y+m.lx*n+m.ly*c}else{m.b=null;m.v=(m.v||0)+GRAV;if(!hitAt(m.x,m.y+8))m.y=Math.min(ledge(m.x)-4,m.y+m.v);else m.v=0}
  if(m.near===undefined&&m.t<1.45){m.near=peril(m.x,m.y,m.b)>5?1:0;if(m.near)m.t+=.9}const k=Math.floor(m.t*(m.t<.6?10:m.near?8:4));if(k!==m.k){m.k=k;machine('tick',.8,.97+Math.random()*.06)||tone(190,.05,.1,'triangle')}if(m.t>0)return true;const D=peril(m.x,m.y,m.b);blast(m.x,m.y,1.5,1);if(D>1.5)mauled(D,m.x);return false})};
@@ -1882,7 +1892,7 @@ const stepHyper=()=>{hyper.t+=DT;for(const p of parts){p.t+=DT;p.x+=p.vx*DT;p.y+
  const bad=hyper.bad;tank.x=hyper.x;hyper=null;tank.y=tank.f=tank.b=ledge(tank.x);for(const b of rocks)if(b.under){b.under=0;b.collisionFilter.mask=-1;if(!b.bound)Body.setStatic(b,false)}placeTank();
  Body.setPosition(probe,domeAt(tank.x));let n=0;for(const c of Query.collides(probe,live())){const b=c.bodyA===probe?c.bodyB:c.bodyA;if(c.depth>3&&rocks.includes(b)){dust(b.position.x,b.position.y,10,40);drop(b);n++}}
  trem=Math.min(95,trem+12+n*6);scatter(tank.x,tank.y-20);rings.push({x:tank.x,y:tank.y-40,r:120,t:0,l:.5,c:'#9ff0c0'});tone(70,.6,.22,'sawtooth',500);noise(.4,700,.3);wake();
- const left=JUMPS-jumps;if(bad){field=0;shake=14;hull=Math.max(0,hull-50);stats.hits+=50;say('The hyperfield generator burst on the way out',3);if(hull<=0&&!over)lose(()=>fail(act))}else say(left?`Through. The next jump has ${jumps+1} chances in ${JUMPS} of failing`:'Through. The generator is spent',3);
+ const left=JUMPS-jumps;if(bad){field=0;shake=14;hull=Math.max(0,hull-50);stats.hits+=50;say('The hyperfield generator burst on the way out',3);if(hull<=0&&!over){blame='hyper';lose(()=>fail(act))}}else say(left?`Through. The next jump has ${jumps+1} chances in ${JUMPS} of failing`:'Through. The generator is spent',3);
  if(turns())toFall(1);hudShow()};
 // The Needle and the Wedge, from their outline tables in the Spacewar! source. Each digit is one step of the pen.
 const pen=w=>{const P=[];let x=0,y=0,k=null;for(const d of w){if(d==='7')break;if(d==='6'){if(k){[x,y]=k;k=null}else k=[x,y];continue}if(d==='1')y++;else if(d==='2')x++;else if(d==='3'){x++;y++}else if(d==='4')x--;else if(d==='5'){x--;y++}P.push([x,y]);if(x)P.push([-x,y])}return P};
