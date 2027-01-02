@@ -173,11 +173,11 @@ const STEP=.4,dish=(g,o)=>{const{x,y,r,ang,tip,light,lit=1,dust=0,px=2,word=2.75
  g.save();g.translate(x,y);g.rotate(ang);const A=g.globalAlpha;for(const[n,m]of o.still?[[k,1]]:[[k0,1],[k0+1,k-k0]]){if(m<.01)continue;const c=Math.cos(-n*STEP),s=Math.sin(-n*STEP),L=[light[0]*c-light[1]*s,light[0]*s+light[1]*c,light[2]],p=bowl(R,tip,L,[R,tip,n,light,dust,word].join(),dust,word),w=p.n/p.R*r;g.globalAlpha=A*m;
   let q=p.sum;if(!q||p.lit!==lit){q=p.sum??=document.createElement('canvas');q.width=q.height=p.n;const z=q.getContext('2d');z.drawImage(p.a,0,0);z.globalCompositeOperation='lighter';z.globalAlpha=lit;z.drawImage(p.b,0,0);z.globalCompositeOperation='destination-in';z.globalAlpha=1;z.drawImage(p.a,0,0);p.lit=lit}g.drawImage(q,-w/2,-w/2,w,w)}g.restore()};
 // The mast it is raised on at the end, lashed up from the wreck's own frames. x is its foot, on ground at 0, and ang is where the dish points
-const mast=(g,o)=>{const{x,ang,on}=o,TOP=-156;g.save();g.translate(x,0);let q=g.createRadialGradient(10,3,0,10,3,58);q.addColorStop(0,'rgba(0,0,0,.6)');q.addColorStop(1,'rgba(0,0,0,0)');g.save();g.scale(1,.16);g.fillStyle=q;g.fillRect(-50,-60,130,130);g.restore();
+const mast=(g,o)=>{const{x,ang,on,seen=1}=o,TOP=-156;g.save();g.translate(x,0);let q=g.createRadialGradient(10,3,0,10,3,58);q.addColorStop(0,'rgba(0,0,0,.6)');q.addColorStop(1,'rgba(0,0,0,0)');g.save();g.scale(1,.16);g.fillStyle=q;g.fillRect(-50,-60,130,130);g.restore();
  for(const a of[-96,52,98]){Carriage.rope(g,0,-138,a,0,1.3);Carriage.put(g,'block',a,2,.62)}
  Carriage.put(g,'mast');for(let i=0;i<8;i++){const l=(o.t*4|0)%8===i;g.fillStyle=l?'#ffdca0':'#3a1a10';g.fillRect(-11.6+i*3,-24.4,1.9,2.2)}Carriage.glow(g,-10.6+((o.t*4|0)%8)*3,-23.3,7,'#ffb060',.8);
- dish(g,{x:0,y:TOP,r:42,ang,tip:1.0,light:[.56,-.54,.62],lit:.88,px:matchMedia('(pointer:coarse)').matches?1.8:2.6});
- g.fillStyle=on?'#ff5a40':'#5a1c16';g.beginPath();g.arc(9,TOP+15,2.3,0,TAU);g.fill();if(on)Carriage.glow(g,9,TOP+15,16,'#ff5a3c',.6);g.restore()};
+ g.globalAlpha=seen;dish(g,{x:0,y:TOP,r:42,ang,tip:1.0,light:[.56,-.54,.62],lit:.88,px:matchMedia('(pointer:coarse)').matches?1.8:2.6});
+ g.globalAlpha=1;g.fillStyle=on?'#ff5a40':'#5a1c16';g.beginPath();g.arc(9,TOP+15,2.3,0,TAU);g.fill();if(on)Carriage.glow(g,9,TOP+15,16,'#ff5a3c',.6);g.restore()};
 const{warm,get:build,done}=work(make);let born=0;
 // o holds t, lamp [x,y], and whether the game's lamp is on
 // Nothing waits for it. If it is not ready it comes up out of the dark when it is
@@ -189,28 +189,23 @@ const show=(g,o,p)=>{const [lx,ly]=o.lamp,q=tmp.getContext('2d'),P=p.PX;
  q.globalCompositeOperation='destination-in';q.globalAlpha=1;const X=(lx-X0)*P,Y=(ly-Y0)*P,k=q.createRadialGradient(X,Y,0,X,Y,430*P);k.addColorStop(0,'rgba(0,0,0,1)');k.addColorStop(.28,'rgba(0,0,0,.86)');k.addColorStop(.6,'rgba(0,0,0,.34)');k.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=k;q.fillRect(0,0,tmp.width,tmp.height)}
  g.save();g.globalCompositeOperation='lighter';g.drawImage(tmp,X0,Y0,WW,HH);g.restore();
  bay(g,o,right);ground(g,o)};
-// Marks the latches still to be cut. It is drawn over the rocks, and keeps its weight however small the picture is
-// px is how many of the game's units one point of the screen covers
-const ringR=px=>Math.max(17,11.5*px);
-const marks=(g,o)=>{if(o.st!==1||!done())return;const m=g.getTransform(),u=Math.min(2.2,Math.max(1,1.9*Math.min(2,devicePixelRatio||1)/Math.hypot(m.a,m.b)));g.save();g.lineCap='round';CLAMPS.forEach(([x,y],i)=>{if(o.cut[i]>=1)return;const b=.5+.5*Math.sin(o.t*3.4+i*.9),px=o.px,r=ringR(px)+b*1.2,ring=(R,c,w,a)=>{g.strokeStyle=c;g.lineWidth=w;g.globalAlpha=a;g.beginPath();g.arc(x,y,R,0,TAU);g.stroke()};
-  // The dish and the hot rock are both amber, so the ring is pale blue on a dark band, and a fainter one spreads out from it now and then
-  ring(r,'#05060c',4.8*px,.65);ring(r,'#bfe6ff',2*px,.8+.2*b);const e=(o.t*.55+i*.25)%1;ring(r+e*10*px,'#bfe6ff',1.3*px,.6*(1-e)*(1-e))
-  if(o.cut[i]>.02){g.globalAlpha=1;g.strokeStyle='#ffb84a';g.lineWidth=2.6*px;g.beginPath();g.arc(x,y,r,-TAU/4,-TAU/4+TAU*o.cut[i]);g.stroke()}
-  // A glint that runs across the bare steel now and then
-  const f=(o.t*.5+i*.23)%1;if(f<.16){const k=Math.sin(f/.16*Math.PI);g.globalCompositeOperation='lighter';g.globalAlpha=k;g.strokeStyle='#ffe9c0';for(const[p,q]of[[8,0],[0,8]]){g.lineWidth=1*u;g.beginPath();g.moveTo(x-p*k,y-q*k);g.lineTo(x+p*k,y+q*k);g.stroke()}g.globalCompositeOperation='source-over'}});g.restore()};
 // How much of ART-0's light reaches a place
 const reach=(o,x,y)=>{const d=Math.hypot(x-o.lamp[0],y-o.lamp[1])/430;return d>1?0:Math.pow(1-d,1.5)};
 const bayDish=(g,s,lit)=>dish(g,{x:AX-1,y:AY+5,r:58,ang:-1.68,tip:.74,light:s?[.72,-.30,.62]:[-.72,-.30,.62],lit:Math.round(lit*24)/24,dust:1,still:1,word:2.75,px:matchMedia('(pointer:coarse)').matches?2:3.4});
 // Lays down one of the fixtures, or the part of it inside a box, with its shadow thrown away from the lamp
 const lay=(g,p,lit,right,box)=>{const[x,y,w,h]=box||[p.ox,p.oy,p.W,p.H],k=p.k,at=(c,dx=0,dy=0)=>g.drawImage(c,(x-p.ox)*k,(y-p.oy)*k,w*k,h*k,x+dx,y+dy,w,h),d=1-2*right;g.save();const A=g.globalAlpha;for(const[m,a]of[[1.6,.34],[3.4,.28],[5.4,.20]]){g.globalAlpha=A*a;at(p.sh,d*m,m*.75)}g.globalAlpha=A;at(p.amb);g.globalCompositeOperation='lighter';if(right<1){g.globalAlpha=A*(1-right)*lit;at(p.li)}if(right>0){g.globalAlpha=A*right*lit;at(p.ri)}g.restore()};
-const bay=(g,o,right)=>{const{t,cut,st}=o,free=st>=2,lit=clamp(reach(o,AX,AY)*1.25,0,1),puff=(x,y,r,c,a)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)};
+// The clamps that are still to be cut glow as iron does when it has been under load for a very long time. The light comes out of the metal itself, by its own shape, and goes as each one is cut
+let ember=null;const warmth=()=>{if(ember)return ember;const p=bits.held,c=document.createElement('canvas');c.width=p.amb.width;c.height=p.amb.height;const q=c.getContext('2d');q.drawImage(p.li,0,0);q.globalCompositeOperation='lighter';q.drawImage(p.ri,0,0);q.globalAlpha=.5;q.drawImage(p.sh,0,0);q.globalAlpha=1;q.globalCompositeOperation='multiply';q.fillStyle='#ff7a22';q.fillRect(0,0,c.width,c.height);q.globalCompositeOperation='lighter';q.fillStyle='#4a1404';q.fillRect(0,0,c.width,c.height);q.globalCompositeOperation='destination-in';q.drawImage(p.sh,0,0);return ember=c},cooled=[];
+const bay=(g,o,right)=>{const{t,cut,st}=o,free=st>=2&&!o.keep,lit=clamp(reach(o,AX,AY)*1.25,0,1),puff=(x,y,r,c,a)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)};
  lay(g,bits.ring,clamp(lit*1.15,0,1),right);
  if(!free){const l=Math.min(1,.12+lit);if(right<1)bayDish(g,0,l);if(right>0){g.save();g.globalAlpha=right;bayDish(g,1,l);g.restore()}
   // Its own lamp still burns under the bowl
   g.save();g.globalCompositeOperation='lighter';const b=.5+.5*Math.sin(t*2.1);puff(AX,AY+2,70,'255,120,50',.05+.06*b);g.restore()}
  else{g.strokeStyle='#0c0b0d';g.lineWidth=2.6;for(const[a,b,c]of[[-28,30,44],[12,22,58],[34,34,40]]){g.beginPath();g.moveTo(AX+a,AY-30);g.bezierCurveTo(AX+a+6,AY,AX+b-14,AY+c*.5,AX+b-20,AY+c);g.stroke()}}
  CLAMPS.forEach(([x,y],i)=>{const a=Math.atan2((y-AY)*1.7,x-AX),c=Math.cos(a),s=Math.sin(a),done=cut[i]>=1,hot=cut[i]>.02&&!done,l=clamp(.16+reach(o,x,y)*1.5,0,1),X=x+c*5,Y=y+s*5;lay(g,done?bits.cut:bits.held,l,right,[X-29,Y-29,58,58]);
-  g.save();g.globalCompositeOperation='lighter';if(done){const b=.75+.25*Math.sin(t*5+i*2);puff(x+c*3.4,y+s*3.4,11,'255,84,26',.5*b);g.lineCap='round';g.strokeStyle=`rgba(255,150,70,${.55*b})`;g.lineWidth=1.3;g.beginPath();g.moveTo(x+c*3.4-s*-4.4,y+s*3.4+c*-4.4);g.lineTo(x+c*3.4-s*4.4,y+s*3.4+c*4.4);g.stroke()}
+  if(!done)cooled[i]=null;else cooled[i]??=t;const cool=done?clamp(1-(t-cooled[i])/1.8,0,1):1;
+  if(st===1&&!done){const p=bits.held,k=p.k,b=.78+.22*Math.sin(t*2.2+i*1.3),q=warmth();g.save();g.globalCompositeOperation='lighter';const A=g.globalAlpha,at=()=>g.drawImage(q,(X-29-p.ox)*k,(Y-29-p.oy)*k,58*k,58*k,X-29,Y-29,58,58);g.globalAlpha=A*b;at();g.globalAlpha=A*b*.7;at();g.restore()}
+  g.save();g.globalCompositeOperation='lighter';if(done&&cool){const b=(.75+.25*Math.sin(t*5+i*2))*cool;puff(x+c*3.4,y+s*3.4,11,'255,84,26',.5*b);g.lineCap='round';g.strokeStyle=`rgba(255,150,70,${.55*b})`;g.lineWidth=1.3;g.beginPath();g.moveTo(x+c*3.4-s*-4.4,y+s*3.4+c*-4.4);g.lineTo(x+c*3.4-s*4.4,y+s*3.4+c*4.4);g.stroke()}
   // While the laser is on it, the cut glows right across the arm
   if(hot){puff(x+c*2.6,y+s*2.6,21,'255,165,75',.45+.5*cut[i]);g.lineCap='round';g.strokeStyle=`rgba(255,230,180,${.3+.7*cut[i]})`;g.lineWidth=1+cut[i]*1.6;g.beginPath();g.moveTo(x+c*2.6+s*5,y+s*2.6-c*5);g.lineTo(x+c*2.6+s*(5-10*cut[i]),y+s*2.6-c*(5-10*cut[i]));g.stroke()}g.restore();
   });
@@ -219,4 +214,4 @@ const bay=(g,o,right)=>{const{t,cut,st}=o,free=st>=2,lit=clamp(reach(o,AX,AY)*1.
 const ground=(g,o)=>{
  // Dust hangs in the lamp
  g.save();g.globalCompositeOperation='lighter';const[x,y]=o.lamp,q=g.createRadialGradient(x+60,y+30,0,x+60,y+30,260);q.addColorStop(0,'rgba(190,140,96,.07)');q.addColorStop(1,'rgba(190,140,96,0)');g.fillStyle=q;g.fillRect(x-200,y-230,520,FLOOR-y+230);g.restore()};
-return{draw,marks,ringR,build,warm,dish,mast,kit:{hash,noise,fbm,jag,ease,mix,clamp,stencil,plating,soft,cast,late,work,smooth,relief,lay}}})();
+return{draw,build,warm,dish,mast,kit:{hash,noise,fbm,jag,ease,mix,clamp,stencil,plating,soft,cast,late,work,smooth,relief,lay}}})();
