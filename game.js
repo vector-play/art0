@@ -2,7 +2,7 @@
 {
 // ---------- Setup ----------
 // World units are pixels. The ground is y = 0 and up is negative. Time runs in fixed steps of 1/60 s.
-const VERSION='0.5.37'; // Goes up by 0.0.1 with every release
+const VERSION='0.5.38'; // Goes up by 0.0.1 with every release
 window.ART0V='?v='+VERSION;
 // Browsers keep old files. Every address carries the version, and the title page asks the site which version is newest. If this one is older it goes and gets it,
 // only ever from the title page. Just after a release the site can name the new version and still send the old page, so it looks at the page first, and if that
@@ -743,7 +743,7 @@ const JETS=(()=>{const FILL=1.9,BURN=2.5,HEAVY=430,PUSH=780;let fuel=0,hold=0,ai
  const doom=()=>{knowsLeap(0);path=null;air=null;doomed=1;hold=0;drive=0;tank.y=1400;placeTank();rush(0);after2(.5,()=>{rockSound(4,.5,.55,GULLY.a);shake=Math.max(shake,5)});after2(1.3,()=>card('Lost down the hole','<p>ART-0 fell for a long time. The old river went the same way, and nobody has ever heard it land.</p><p>If there is gas in the tank, the jets will bring you back up. Hold them early, as it takes a while to stop falling.</p>',[['Back to the bank',()=>{fuel=kept;doomed=0;fade=1;start()}]]))};
  const thrust=()=>{const c=Math.cos(air.a),s=Math.sin(air.a);for(const[x,y,d]of NOZ)if(Math.random()<.86){const k=Math.random()*.03,X=tank.x+x*c-y*s,Y=tank.y+x*s+y*c,D=d-air.a;breath(X+Math.sin(D)*330*k,Y+Math.cos(D)*330*k,air.vx*.45+Math.sin(D)*330+jig(-24,24),air.vy*.3+Math.cos(D)*jig(300,400),jig(4.5,8),jig(.55,1.25))}air.on=real;shake=Math.max(shake,1.2);rush(.62,300)};
  const waft=()=>{for(const p of gas){p.t+=DT;if(p.to){p.s??=[p.x,p.y,p.x<tank.x?0:1];const[a,b,n]=p.s,d=n?1:-1,X=tank.x+(n?1:-53.4),Y=tank.y+(n?-23:-34.7),L=Math.hypot(X-a,Y-b),u=Math.min(1,(p.t+DT)/p.l),e=u*(.55+.45*u),v=1-e,w=Math.sin(u*Math.PI)*Math.sin(p.o*3+p.t*7)*(1.5+L*.03),q=(s,f,x,y)=>v*v*v*s+3*v*v*e*(s+f*Math.min(.45,L*.0024))+3*v*e*e*(x+y)+e*e*e*x;p.vx=(q(a,p.vx0??=p.vx,X,d*L*.16)-p.x)/DT;p.vy=(q(b,p.vy0??=p.vy,Y,18)+w-p.y)/DT}else{p.vx*=.95;p.vy*=.95}p.x+=p.vx*DT;p.y+=p.vy*DT;if(p.to)continue;const f=cross&&p.x>GULLY.a&&p.x<GULLY.b?GULLY.fill:grotOn?1e5:Math.min(WADE,ledge(p.x));if(p.y>f-3){p.y=f-3;if(p.vy>30){p.vx+=(p.x<tank.x?-1:1)*p.vy*.9;p.vy=0}}}gas=gas.filter(p=>p.t<p.l);};
- let rise=null,out=0,keep=0;const gear=()=>{if(air||hold&&fuel>=4&&has()&&mode==='play'&&!drone&&!over)keep=1;else keep=Math.max(0,keep-DT);out=clamp(out+(keep>0?DT/.34:-DT/.6),0,1)};
+ let rise=null,out=0,keep=0;const gear=()=>{if(air||hold&&fuel>=4&&(has()||grotOn)&&mode==='play'&&!drone&&!over)keep=1;else keep=Math.max(0,keep-DT);out=clamp(out+(keep>0?DT/.34:-DT/.6),0,1)};
  const step=()=>{if(!has())fuel=0;gear();
   if(mode!=='play'){hold=0;if(!air&&!taps.length&&!gas.length)return}
   waft();
@@ -995,7 +995,7 @@ const SHAFT=(()=>{let ghost=0;const OX=32000;
  const R=32,CIR=[[-30,-33],[0,-37],[30,-33]];const IN={x:-10,y:-2140},OUT=560;
  let t=0,grounded=0,vx=0,vy=0,f=null,stones=[],loose=[],shots=[],found=0,show=0,still=0,ouch=0,tapped=null,last=null,leaving=0,top=0,told={},scuff=null;
  const have=()=>1;
- const fresh=()=>{stones=GAS.map(([x,r,Y],i)=>{const X=OX+x,y=ground(X,Y);return{x:X,y:y+r*.06,r,full:1,i,v:lump(0,0,r,i*3+3,.9),a:0}});loose=LOOSE.map(([x,r,y],i)=>{const X=OX+x;while(!solid(X,y)&&y>-900)y-=3;return{x:X,y:y-r*.05,r,i,s:0,vy:0,a:0,v:lump(0,0,r,i*5+60,.95)}});shots=[];tapped=null;gate=sat=poked=note=bars=0;shut(1);scuff=null;fires=FIRE.map(([x,r,Y],i)=>{const y=ground(OX+x,Y);return{x:OX+x,y:y-r*.75,r,i,h:0,v:lump(0,0,r,i*7+90,.95)}});panes=PANE.map(([x,h,Y],i)=>{const y=ground(OX+x,Y),k=i%2?1:-1;return{x:OX+x,y,h,i,v:[[-13,3],[-11,-h*.8],[k*5,-h],[12,-h*.72],[14,3]].map(([a,b])=>({x:OX+x+a,y:y+b}))}})};
+ const fresh=()=>{stones=GAS.map(([x,r,Y],i)=>{const X=OX+x,y=ground(X,Y);return{x:X,y:y+r*.06,r,full:1,i,v:lump(0,0,r,i*3+3,.9),a:0}});loose=LOOSE.map(([x,r,y],i)=>{const X=OX+x;const y0=y;while(!solid(X,y)&&y>y0-500)y-=3;return{x:X,y:y-r*.05,r,i,s:0,vy:0,a:0,v:lump(0,0,r,i*5+60,.95)}});shots=[];tapped=null;gate=sat=poked=note=bars=0;shut(1);scuff=null;fires=FIRE.map(([x,r,Y],i)=>{const y=ground(OX+x,Y);return{x:OX+x,y:y-r*.75,r,i,h:0,v:lump(0,0,r,i*7+90,.95)}});panes=PANE.map(([x,h,Y],i)=>{const y=ground(OX+x,Y),k=i%2?1:-1;return{x:OX+x,y,h,i,v:[[-13,3],[-11,-h*.8],[k*5,-h],[12,-h*.72],[14,3]].map(([a,b])=>({x:OX+x+a,y:y+b}))}})};
  const enter=()=>{GROT=SHAFT;grotOn=1;over=false;document.body.classList.add('grot');document.body.classList.remove('mapped');JETS.fuel=100;t=0;leaving=0;show=0;still=0;told={h:0};fresh();found=1;wep='borer';tank.x=OX+IN.x;tank.y=IN.y;vx=0;vy=60;grounded=0;last=null;top=0;good=null;tank.tilt=0;fly();fade=1;drive=0;JETS.hold=0;parts=[];aim={x:tank.x+300,y:tank.y+60};hull=field=100;goal(touch6()?'Push the pad right, and hold it up to slow your fall':'Drive off the edge, and hold W to slow your fall');phaseUI();hudShow();stepCam(1)},touch6=()=>matchMedia('(pointer:coarse)').matches;
  const fly=()=>{grounded=0;was=null;rest=0;f={vx,vy,t:0,a:tank.tilt||0,ref:0,puff:0};JETS.flight=f};
  const off=()=>{grotOn=0;auto.on=guide.on=false;dots=[];JETS.flight=null;JETS.rush(0);pourS(0);shots=[];tapped=null;drive=0;JETS.hold=0;document.body.classList.remove('grot');GROT=CAVE3};
@@ -1790,13 +1790,14 @@ const sky=()=>{const H=VH-hudH,S=heavens(),hz=(0-cam.y)*cam.s+H+4;g.fillStyle='#
 if(charted()||lines>.01)figures(S,at,hz);
 {const v=S.gv,R=Math.min(VW*.8,H)*.43,X=VW/2+(at(v)[0]/DPR-VW/2),Y=at(v)[1]/DPR;if(Paint.ok&&v[2]>-.4&&Y-R*1.2<hz){const A=norm(cross([0,1,0],v)),U=cross(v,A);Paint.giant({at:[X*DPR,Y*DPR,R*DPR],S:norm([dot(S.sun,A),-dot(S.sun,U),.8-dot(S.sun,v)]),t:calm?0:real,dusk:S.dusk});flush()}else if(!Paint.ok)farDome(VW*.36,hz,R)}};
 // The far hills hardly change, so each of the three rows is kept as a picture somewhat wider than the window. It slides with the view, and is redrawn in turn a few times a second as the light moves,
-// or when the view has gone past its edge or has come nearer
+// or when the view has gone past its edge or has come nearer. It slides by parts of a pixel, or slow rows would move in steps. While the view moves a picture is drawn to whole pixels, so that
+// one redraw looks like the last, and once it is still it is drawn exactly where it stands, and is sharp
 const rows=[0,1,2].map(()=>({cv:document.createElement('canvas'),at:-9}));let rowAt=0;
-const farHills=(s,H,home)=>{const W=cv.width,pad=Math.ceil(W*.14),Y=Math.round(((0-cam.y)*cam.s+H+6)*DPR);let n=0;rowAt=(rowAt+1)%36;rows.forEach((R,l)=>{const k=.14+l*.17,z=s*(.5+l*.2),X=(VW/2)*DPR-(cam.x-900)*s*k-400*z,tall=Math.min(cv.height,Math.ceil(480*z)),low=Math.ceil(24*z),key=W+'/'+cv.height+'/'+(home?1:0),q=z/R.z,left=X-(R.X+pad)*q;
- if(R.key!==key||Math.abs(q-1)>.05||q!==1&&real-R.at>.25||left>0||left+R.cv.width*q<W||Math.abs(real-R.at)>3||rowAt===l*12){const w=W+pad*2;if(R.cv.width!==w||R.cv.height!==tall+low){R.cv.width=w;R.cv.height=tall+low}const c=R.cv.getContext('2d');c.clearRect(0,0,w,tall+low);
-  for(let x=0;x<w;x+=W){Paint.begin([z,X+pad-x,tall],[]);for(const b of FAR[l])if(!home||VH>VW||X+b.c.x*z+b.r*z>VW*.33*DPR)Paint.stone(b.v,{...b,haze:HAZE[l]});const wide=Math.min(W,w-x),high=Math.min(cv.height,tall+low);c.drawImage(Paint.cv,0,0,wide,high,x,0,wide,high)}
-  R.key=key;R.z=z;R.X=X;R.tall=tall;R.at=real;n++}
- const r=z/R.z;g.save();g.setTransform(1,0,0,1,0,0);if(r===1)g.drawImage(R.cv,Math.round(X-R.X-pad),Y-R.tall);else g.drawImage(R.cv,X-(R.X+pad)*r,Y-R.tall*r,R.cv.width*r,R.cv.height*r);g.restore()})};
+const farHills=(s,H,home)=>{const W=cv.width,pad=Math.ceil(W*.14),Y=((0-cam.y)*cam.s+H+6)*DPR;let n=0;rowAt=(rowAt+1)%36;rows.forEach((R,l)=>{const k=.14+l*.17,z=s*(.5+l*.2),X=(VW/2)*DPR-(cam.x-900)*s*k-400*z,tall=Math.min(cv.height,Math.ceil(480*z)),low=Math.ceil(24*z),key=W+'/'+cv.height+'/'+(home?1:0),q=z/R.z,left=X-(R.X+pad)*q,still=Math.abs(X-R.lx)<.002&&Math.abs(Y-R.ly)<.002;R.lx=X;R.ly=Y;
+ if(R.key!==key||Math.abs(q-1)>.05||q!==1&&real-R.at>.25||left>0||left+R.cv.width*q<W||Math.abs(real-R.at)>3||rowAt===l*12){const w=W+pad*2,x0=still?X:Math.round(X),up=still?Y-Math.floor(Y):0;if(R.cv.width!==w||R.cv.height!==tall+low){R.cv.width=w;R.cv.height=tall+low}const c=R.cv.getContext('2d');c.clearRect(0,0,w,tall+low);
+  for(let x=0;x<w;x+=W){Paint.begin([z,x0+pad-x,tall+up],[]);for(const b of FAR[l])if(!home||VH>VW||X+b.c.x*z+b.r*z>VW*.33*DPR)Paint.stone(b.v,{...b,haze:HAZE[l]});const wide=Math.min(W,w-x),high=Math.min(cv.height,tall+low);c.drawImage(Paint.cv,0,0,wide,high,x,0,wide,high)}
+  R.key=key;R.z=z;R.X=x0;R.tall=tall+up;R.at=real;n++}
+ const r=z/R.z;g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(R.cv,X-(R.X+pad)*r,Y-R.tall*r,R.cv.width*r,R.cv.height*r);g.restore()})};
 const HAZE=[[.15,.10,.18,.80],[.135,.088,.145,.72],[.10,.068,.11,.66]];
 let met=null;const meteor=()=>{if(calm||H0.day>.5)return;if(!met&&Math.random()<.0025)met={x:Math.random()*VW,y:Math.random()*VH*.3,a:.35+Math.random()*.5,t:0,s:Math.random()<.5?-1:1};if(!met)return;met.t+=1/60;const k=met.t/.55,l=VW*.13,d=k*VW*.3,c=Math.cos(met.a)*met.s,n=Math.sin(met.a);const X=met.x+c*d,Y=met.y+n*d,q=g.createLinearGradient(X,Y,X-c*l,Y-n*l);q.addColorStop(0,`rgba(255,240,214,${.9*(1-k)})`);q.addColorStop(1,'rgba(180,160,255,0)');g.strokeStyle=q;g.lineWidth=2;g.beginPath();g.moveTo(X,Y);g.lineTo(X-c*l,Y-n*l);g.stroke();if(k>=1)met=null};
 const flush=()=>{g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(Paint.cv,0,0);g.restore()};
