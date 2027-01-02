@@ -128,6 +128,18 @@ kbd{font:600 12px/1 var(--sys);display:inline-block;min-width:22px;text-align:ce
 .tele{font:500 15px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#7dffa0;text-shadow:0 0 8px #3dff7055}
 #desc:not(:empty){background:#17121fb8;padding:5px 12px;width:max-content;max-width:min(90vw,520px);margin-inline:auto}
 body.onCairn,body.onCairn canvas,body.onCairn #card{cursor:pointer}
+/* ---- the Sound panel ---- */
+.tabs{position:absolute;top:18px;right:26px;display:flex;padding:2px;border-radius:9px;background:#ffffff14;box-shadow:inset 0 0 0 .5px #ffffff1f}#card .tabs button{min-height:30px;padding:0 18px;border-radius:7px;background:none;font-size:13px;font-weight:500;color:#d3ceda}#card .tabs button[aria-selected=true]{background:#ffffff2e;color:#fff;box-shadow:0 1px 3px #0005}
+.panes{display:grid}.panes>*{grid-area:1/1;min-width:0}.panes.sound #p-about{visibility:hidden}#p-sound{align-self:center;justify-self:center;width:min(460px,100%)}#p-sound[hidden]{display:none}
+.soundbox{display:grid;gap:26px;padding:8px 0}.lv{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:baseline}.lv label{font-size:15px;font-weight:600}.lv output{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}#card .lv p{grid-column:1/-1;margin:0;font-size:12.5px;line-height:1.35;color:#c9c3d2;text-wrap:balance}
+.lv input{grid-column:1/-1;-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:none;--v:70%}
+.lv input::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,#a99bff var(--v),#ffffff33 var(--v))}.lv input::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(90deg,#a99bff var(--v),#ffffff33 var(--v))}
+.lv input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9.5px;border-radius:50%;background:#f6f3f8;box-shadow:0 1px 4px #0008,0 0 0 .5px #0003}.lv input::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#f6f3f8;box-shadow:0 1px 4px #0008}
+.lv input:focus{outline:none}.lv input:focus-visible::-webkit-slider-thumb{outline:3px solid #a99bff;outline-offset:2px}.lv input:focus-visible::-moz-range-thumb{outline:3px solid #a99bff;outline-offset:2px}
+.lvfoot{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:36px}#lvsay{margin-right:auto;font-size:13px;color:var(--dim)}#card .lvfoot button{min-height:36px;padding:0 14px;font-size:13px}
+@media(max-height:500px) and (orientation:landscape){.tabs{top:5px;right:auto;left:50%;transform:translateX(-50%)}#card .tabs button{min-height:26px;font-size:12px}.panes.sound #p-about{display:none}.soundbox{gap:10px;padding:10px 0 4px}}
+@media(max-width:600px) and (orientation:portrait){.tabs{top:10px;right:14px}#card .tabs button{min-height:28px;padding:0 14px}.panes.sound #p-about{display:none}.soundbox{padding:14px 4px}}
+#tdock .tile.song{width:auto;min-width:68px;white-space:nowrap}@media(max-width:725px) and (orientation:landscape){#tdock .tile.song{width:auto;min-width:min(68px,9.9vw);padding-inline:3px}}@media(max-width:600px) and (orientation:portrait){#tdock{column-gap:0!important}#tdock .tile,#tdock .tile.song{flex:1 1 auto;min-width:0;padding-inline:0}}@media(max-width:370px) and (orientation:portrait){#tdock .tile{font-size:10px}}
 /* ---- the welcome ---- */
 #welcome{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:#08060f9c;cursor:pointer;touch-action:none;transition:opacity .7s ease}
 #welcome section{width:min(400px,100%);padding:30px 32px 24px;border-radius:20px;text-align:center;background:var(--sheet);-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);box-shadow:var(--edge),var(--lift)}
@@ -159,23 +171,24 @@ body.onCairn,body.onCairn canvas,body.onCairn #card{cursor:pointer}
 <button id="home" hidden>Title page</button>
 <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wname" aria-describedby="wline" hidden><section tabindex="-1"><h1 id="wname">Welcome to ART-0</h1><p id="wline">You come in peace…<br>the trouble is they don’t realise it…</p><button type="button">Begin</button></section></div>
 <div id="card" class="title"><div><h1>Loading the planet</h1></div></div>
-<script src="matter.min.js?v=0.5.15"></script>
-<script src="stars.js?v=0.5.15"></script>
-<script src="constellations.js?v=0.5.15"></script>
-<script src="paint.js?v=0.5.15"></script>
-<script src="hard.js?v=0.5.15"></script>
-<script src="cairns.js?v=0.5.15"></script>
-<script src="ship.js?v=0.5.15"></script>
-<script src="wreck.js?v=0.5.15"></script>
-<script src="carriage.js?v=0.5.15"></script>
-<script src="crystals.js?v=0.5.15"></script>
-<script src="machine.js?v=0.5.15"></script>
-<script src="names.js?v=0.5.15"></script>
-<script src="volcano.js?v=0.5.15"></script>
-<script src="song.js?v=0.5.15"></script>
-<script src="theme.js?v=0.5.15"></script>
-<script src="planetarium.js?v=0.5.15"></script>
-<script src="eliza.js?v=0.5.15"></script>
-<script src="console.js?v=0.5.15"></script>
-<script src="game.js?v=0.5.15"></script>
+<script src="matter.min.js?v=0.5.16"></script>
+<script src="stars.js?v=0.5.16"></script>
+<script src="constellations.js?v=0.5.16"></script>
+<script src="paint.js?v=0.5.16"></script>
+<script src="hard.js?v=0.5.16"></script>
+<script src="cairns.js?v=0.5.16"></script>
+<script src="ship.js?v=0.5.16"></script>
+<script src="wreck.js?v=0.5.16"></script>
+<script src="carriage.js?v=0.5.16"></script>
+<script src="crystals.js?v=0.5.16"></script>
+<script src="machine.js?v=0.5.16"></script>
+<script src="names.js?v=0.5.16"></script>
+<script src="volcano.js?v=0.5.16"></script>
+<script src="levels.js?v=0.5.16"></script>
+<script src="song.js?v=0.5.16"></script>
+<script src="theme.js?v=0.5.16"></script>
+<script src="planetarium.js?v=0.5.16"></script>
+<script src="eliza.js?v=0.5.16"></script>
+<script src="console.js?v=0.5.16"></script>
+<script src="game.js?v=0.5.16"></script>
 </body></html>

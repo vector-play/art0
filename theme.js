@@ -13,4 +13,6 @@ const step=(ac,out,want,hum,sung,touch)=>{if(touch)blocked=false;if(!ac||bad||lo
 // Frames stop when the page is hidden, so this does not wait for one
 const hush=()=>{on=false;offAt=0;if(el){el.pause();g.gain.cancelScheduledValues(0);g.gain.value=0}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});addEventListener('pagehide',hush);
-return{step,blocked:()=>blocked,hold:ms=>{held=performance.now()+ms},state:()=>({on,t:el?.currentTime,paused:el?.paused,gain:g?.gain.value,bad})}})();
+// Past the slow opening, for when a few seconds have to show how loud it is
+const into=()=>{if(el&&el.currentTime<9)el.currentTime=14};
+return{step,into,blocked:()=>blocked,hold:ms=>{held=performance.now()+ms},state:()=>({on,t:el?.currentTime,paused:el?.paused,gain:g?.gain.value,bad})}})();
