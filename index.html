@@ -105,18 +105,17 @@ kbd{font:600 12px/1 var(--sys);display:inline-block;min-width:22px;text-align:ce
 #aimpad{width:136px;height:108px;border-radius:20px;background:#ffffff17 radial-gradient(circle at center,#ffffff4d 1.5px,transparent 2px)}
 @media(pointer:coarse){#pad{display:grid}#aimpad{display:block}.drive{display:none}}
 /* ---- ELIZA's terminal ---- */
-#term{position:fixed;inset:0;display:grid;place-items:center;padding:14px;background:#0000004d}
-#term section{position:relative;width:min(640px,100%);height:min(440px,100%);display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:10px;padding:26px 28px 18px;border-radius:26px/22px;overflow:hidden;background:radial-gradient(ellipse at center,#07230f,#020a04 92%);color:#5dff8f;font:16px/1.4 ui-monospace,Menlo,Consolas,"Courier New",monospace;text-shadow:0 0 7px #39ff7a99;box-shadow:inset 0 0 60px #000,0 0 0 9px #27231f,0 0 0 10px #4a433c,0 30px 90px #000c}
-#term section::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0000003d 2px 3px)}
-#roll{overflow:auto;scrollbar-width:none;user-select:text;-webkit-user-select:text}#roll p{margin:0 0 9px;white-space:pre-wrap}#roll .you{color:#2fc463}#roll .you::before{content:"> "}
-#asking{display:flex;gap:10px;align-items:center}#line{flex:1;background:none;border:0;outline:0;color:inherit;font:inherit;text-shadow:inherit;text-transform:uppercase;caret-color:#8dffb4;height:36px;padding:0}
-#chips{display:flex;gap:6px;flex-wrap:wrap}#chips button,#hangup{background:none;color:#46d978;font:13px/1 ui-monospace,Menlo,Consolas,"Courier New",monospace;text-transform:uppercase;border-radius:3px;box-shadow:inset 0 0 0 1px #2c8f4d;min-height:36px;padding:0 10px;text-shadow:inherit;z-index:1}#chips button:hover,#hangup:hover{background:#0f4a22}
-#hangup{position:absolute;right:16px;top:14px;width:36px;padding:0;font-size:20px;box-shadow:none}#askit{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px}
+#term{position:fixed;inset:0 0 auto;height:100%;display:grid;place-items:center;background:#000a;overflow:hidden;z-index:30}#term section{position:relative;filter:drop-shadow(0 18px 34px #000b)}
+#tcase{position:absolute;inset:0;width:100%;height:100%}#tglass{position:absolute;touch-action:none}#roll{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#roll p{margin:0}
+#asking{position:absolute;display:flex;align-items:flex-end}#line{width:100%;height:100%;padding:0;background:none;border:0;outline:0;color:transparent;caret-color:transparent;font:16px/1 ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase}#line::selection{background:transparent;color:transparent}
+#chips{position:absolute;display:grid;grid-template-columns:repeat(4,1fr)}#chips button{min-width:0;min-height:0;padding:0;margin:0;background:none;border:0;border-radius:8px;box-shadow:none;color:transparent;font-size:12px;overflow:hidden;touch-action:manipulation}#chips button:disabled{cursor:default}
+#hangup{position:absolute;width:48px;height:44px;min-height:0;padding:0;background:none;border:0;border-radius:8px;box-shadow:none}#term button:focus-visible{outline:3px solid #ffd9a0;outline-offset:-2px}
+#askit{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px}
 #ver{position:fixed;right:14px;bottom:8px;margin:0!important;font-size:11px!important;font-style:italic;opacity:.6}
 /* ---- a phone held sideways ---- */
 @media(max-height:500px){#top{padding-top:8px;gap:8px}#gauges{width:140px;padding:8px 11px;gap:6px;border-radius:12px}.g{font-size:11px;gap:7px}.g span{width:48px}#mid{min-height:34px;padding:4px 14px 4px 4px}#phase{padding:6px 11px;font-size:12px}#goal{font-size:13px}#say{top:52px;font-size:14px;padding:8px 16px}#desc{display:none}
 #hud{padding-bottom:max(6px,env(safe-area-inset-bottom,0px));padding-inline:max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px))}#hud .row{flex-wrap:nowrap;gap:8px;width:100%;justify-content:center}#guns{flex:0 1 auto;padding:6px 5px 3px;border-radius:18px;gap:0}#guns button{width:56px;flex:0 1 56px;min-height:0;font-size:11px;gap:3px;padding:0 0 2px}#guns svg{width:36px;height:36px;padding:8px;border-radius:10px}#guns em{top:31px;width:24px;left:calc(50% - 12px)}#guns b{top:2px;right:10px}#guns button[aria-pressed=true] svg{transform:translateY(-4px) scale(1.1)}#guns button[aria-pressed=true] b{transform:translate(2px,-5px)}
-#hud .row{align-items:flex-end}@media(pointer:coarse){#hud .row{justify-content:space-between}#fire{position:fixed;right:calc(max(8px,env(safe-area-inset-right,0px)) + 4px);bottom:calc(max(6px,env(safe-area-inset-bottom,0px)) + 116px)}#guns button{width:50px;flex-basis:50px}}#term{padding:8px 20px}#term section{padding:14px 20px 10px;font-size:14px;gap:5px}#chips{flex-wrap:nowrap;overflow:auto}#chips button{flex:none}
+#hud .row{align-items:flex-end}@media(pointer:coarse){#hud .row{justify-content:space-between}#fire{position:fixed;right:calc(max(8px,env(safe-area-inset-right,0px)) + 4px);bottom:calc(max(6px,env(safe-area-inset-bottom,0px)) + 116px)}#guns button{width:50px;flex-basis:50px}}
 .drive{width:50px;height:54px;flex:none}#again{flex:none;width:46px}#fire{flex:none;width:62px;height:62px}
 #tip{max-width:220px;font-size:12px;padding:8px 12px}#info{top:8px;right:8px;max-height:calc(100% - 92px);padding:10px 12px;font-size:12px}#core{height:64px;object-fit:contain}
 #card{padding:10px}#card:not(.title)>div{width:min(620px,100%);padding:14px 20px 12px;font-size:14px;line-height:1.35}#card p{margin-bottom:8px}#card dl{margin-bottom:8px}#card dt,#card dd{padding:5px 0}#card .row{margin-top:10px}h1{font-size:20px;margin-bottom:8px}}
@@ -158,13 +157,13 @@ body.onCairn,body.onCairn canvas,body.onCairn #card{cursor:pointer}
 #mbar{position:absolute;opacity:var(--on,0)}#mkeys{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 5px 9px #000a)}#mbar button{position:absolute;margin:0;padding:0;min-width:0;min-height:0;background:none!important;box-shadow:none;border:0;border-radius:6px;opacity:1;touch-action:none;cursor:pointer}#mbar button:disabled{cursor:default}#mnote{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #mclose{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px));width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border-radius:22px;font-size:21px;background:var(--glass);opacity:var(--on,0)}
 /* ---- pop-ups, each a worn plate drawn by plate.js ---- */
-@font-face{font-family:"ART-0 Stencil";src:url(stencil.woff2?v=0.5.18) format("woff2");font-display:block}
+@font-face{font-family:"ART-0 Stencil";src:url(stencil.woff2?v=0.5.19) format("woff2");font-display:block}
 .plated{--s:1;--ink:#1f1a17;--face:"DIN Alternate",Bahnschrift,"Helvetica Neue",Arial,sans-serif;isolation:isolate;color:var(--ink);color-scheme:light}
 canvas.plate,canvas.cap{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;cursor:inherit;touch-action:auto}
 .plated>canvas.plate{filter:drop-shadow(0 16px 26px #000000b8) drop-shadow(0 2px 3px #00000080)}.plated.dry{background:#beac9f!important;border-radius:10px!important}
 #card:not(.title)>div.plated{display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:min(540px,100%);max-height:min(900px,100%);padding:calc(40px*var(--s)) calc(42px*var(--s)) calc(38px*var(--s));background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-radius:0;font-size:15.5px;line-height:1.48}
 #card:not(.title){height:100%;height:100dvh;grid-template-rows:minmax(0,1fr);overflow:hidden}#card:not(.title)>div.plated{align-self:safe center}#card.end>div.plated{align-self:start}
-.plated h1{font:400 27px/1.25 "ART-0 Stencil",var(--face);letter-spacing:0;margin:0;padding-bottom:12px;color:#262120;-webkit-mask:url(plate-worn.webp?v=0.5.18) 0 0/300px;mask:url(plate-worn.webp?v=0.5.18) 0 0/300px;text-wrap:balance}
+.plated h1{font:400 27px/1.25 "ART-0 Stencil",var(--face);letter-spacing:0;margin:0;padding-bottom:12px;color:#262120;-webkit-mask:url(plate-worn.webp?v=0.5.19) 0 0/300px;mask:url(plate-worn.webp?v=0.5.19) 0 0/300px;text-wrap:balance}
 .plated>.in{margin-top:calc(38px*var(--s));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#5a4a40 #0000;padding:2px 4px 2px 0}.plated>.in:focus-visible{outline:2px solid #1f1a17;outline-offset:3px}
 /* More to read below, shown by a shadow in the lip of the plate */
 .plated>.in.more{-webkit-mask:linear-gradient(#000 calc(100% - 26px),#0003);mask:linear-gradient(#000 calc(100% - 26px),#0003)}
@@ -184,13 +183,13 @@ canvas.plate,canvas.cap{position:absolute;inset:0;width:100%;height:100%;z-index
 .plated .tabs{top:calc(36px*var(--s));right:calc(46px*var(--s));gap:20px;background:none;box-shadow:none;padding:0}#card .plated .tabs button{min-height:30px;padding:0 16px;font-size:13px}#card .plated .tabs button[aria-selected=true]{color:#ffd9a0!important}#card .plated .tabs button[aria-selected=false]{color:#cfc4b8!important}
 /* About, with the round display behind glass */
 #card.about.about>div.plated{width:min(900px,100%);max-height:none;padding:34px 40px 32px;font-size:14px}#card.about .plated>.in{overflow:visible;margin-top:34px;padding:0}
-#card.about #scopeb{position:relative}#card.about #scope{box-shadow:none;transform:scale(.90)}#card.about #scopeb::after{content:"";position:absolute;inset:-3.6%;background:url(plate-bezel.webp?v=0.5.18) center/100% no-repeat;pointer-events:none}
+#card.about #scopeb{position:relative}#card.about #scope{box-shadow:none;transform:scale(.90)}#card.about #scopeb::after{content:"";position:absolute;inset:-3.6%;background:url(plate-bezel.webp?v=0.5.19) center/100% no-repeat;pointer-events:none}
 .plated .aboutbox figcaption{color:#3a302a}.plated #passing{color:var(--ink)}.plated #howto h2,.plated #howto b{color:var(--ink)}#card.about.about .plated dl{font-size:13.5px}#card.about.about .plated .row{margin-top:18px}#card .plated .aboutver{left:44px;bottom:42px;opacity:1;color:#4a3d35}
 .plated #how.worn{min-height:30px;padding:5px 14px;font-size:12.5px;margin-top:10px}
 /* The sliders are worn knobs in a slot */
 .plated .lv label{font-weight:700}.plated .lv output{color:var(--ink);font-weight:600}#card .plated .lv p{color:#3a302a}.plated #lvsay{color:#7a1a10;font-weight:600}
 .plated .lv input::-webkit-slider-runnable-track{height:9px;border-radius:5px;background:linear-gradient(90deg,#8a2418 var(--v),#1b1614 var(--v));box-shadow:inset -1px 2px 3px #000c,0 0 0 1.5px #2a211c,1px -1px 0 2px #fff3e24d}.plated .lv input::-moz-range-track{height:9px;border-radius:5px;background:linear-gradient(90deg,#8a2418 var(--v),#1b1614 var(--v));box-shadow:inset -1px 2px 3px #000c,0 0 0 1.5px #2a211c}
-.plated .lv input::-webkit-slider-thumb{width:44px;height:44px;margin-top:-17.5px;border-radius:50%;background:url(plate-knob.webp?v=0.5.18) center/44px;box-shadow:none}.plated .lv input::-moz-range-thumb{width:44px;height:44px;border-radius:50%;background:url(plate-knob.webp?v=0.5.18) center/44px;box-shadow:none}
+.plated .lv input::-webkit-slider-thumb{width:44px;height:44px;margin-top:-17.5px;border-radius:50%;background:url(plate-knob.webp?v=0.5.19) center/44px;box-shadow:none}.plated .lv input::-moz-range-thumb{width:44px;height:44px;border-radius:50%;background:url(plate-knob.webp?v=0.5.19) center/44px;box-shadow:none}
 .plated .lv input:focus-visible::-webkit-slider-thumb{outline:3px solid #1f1a17;outline-offset:-5px}.plated .lv input:focus-visible::-moz-range-thumb{outline:3px solid #1f1a17;outline-offset:-5px}#card .plated .lvfoot{gap:24px;margin-right:6px}
 /* What the Probe reads */
 #info.plated{--s:.62;display:grid;width:306px;padding:24px 24px 24px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-radius:0;overflow:visible;grid-template-rows:minmax(0,1fr)}#info.plated>.in{margin:0;padding:0 2px 2px 0;min-height:0;overflow:auto}
@@ -206,7 +205,7 @@ canvas.plate,canvas.cap{position:absolute;inset:0;width:100%;height:100%;z-index
 #card.about.about>div.plated.long{max-height:100%}#card.about .plated.long>.in{overflow:auto;padding:2px 4px 6px 2px}#card.about .plated.long .aboutbox{align-items:start}.plated.long .aboutbox .x{display:inline}
 @media(forced-colors:active){canvas.plate,canvas.cap{display:none}.plated{background:Canvas!important;border:2px solid}}
 </style>
-<link rel="preload" href="stencil.woff2?v=0.5.18" as="font" type="font/woff2" crossorigin></head><body>
+<link rel="preload" href="stencil.woff2?v=0.5.19" as="font" type="font/woff2" crossorigin></head><body>
 <canvas id="c" aria-label="Game view. Aim with the pointer and click to fire."></canvas>
 <div id="top" hidden>
  <div id="gauges"></div><div id="mid"><b id="phase" hidden></b><div id="goal"></div></div>
@@ -219,32 +218,34 @@ canvas.plate,canvas.cap{position:absolute;inset:0;width:100%;height:100%;z-index
  <div class="row"><div id="pad" aria-label="Drive"><i></i></div><button class="drive" id="left"></button><div id="guns"></div><button id="again" hidden>Hear song</button><button class="drive" id="right"></button><button id="fire" class="hot">Fire</button><div id="aimpad" aria-label="Aim. Tap to fire"></div></div>
 </div>
 <aside id="info" hidden></aside>
-<div id="term" hidden><section aria-label="ELIZA"><button id="hangup" aria-label="Close ELIZA">&#215;</button><div id="roll" role="log"></div><form id="asking"><span>&gt;</span><input id="line" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="120" aria-label="Type to ELIZA"></form><div id="chips"></div></section></div>
+<div id="term" hidden><section aria-label="ELIZA"><canvas id="tcase" aria-hidden="true"></canvas><canvas id="tglass" aria-hidden="true"></canvas><div id="roll" role="log"></div><form id="asking"><input id="line" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="120" enterkeyhint="send" aria-label="Type to ELIZA"></form><div id="chips"><button type="button" disabled></button><button type="button" disabled></button><button type="button" disabled></button><button type="button" disabled></button></div><button id="hangup" aria-label="Close ELIZA"></button></section></div>
 <div id="desk" role="dialog" aria-label="The old computer" hidden><div id="mpic"><canvas id="mcv"></canvas></div><div id="mbar"><canvas id="mkeys" aria-hidden="true"></canvas><span id="mnote" role="status"></span><button type="button" id="kup" aria-label="The line above" disabled></button><button type="button" id="kdown" aria-label="The line below" disabled></button><button type="button" id="kleft" aria-label="Tab it left" disabled></button><button type="button" id="kright" aria-label="Tab it right" disabled></button><button type="button" id="kgo" aria-label="Go" disabled></button><button type="button" id="kcode" aria-label="The code" disabled></button><button type="button" id="ktune" aria-label="The tune" disabled></button><button type="button" id="kwar" aria-label="Spacewar!" disabled></button><button type="button" id="kclear" aria-label="Clear the tune" disabled></button></div><button type="button" id="mclose" aria-label="Leave it">&#215;</button></div>
 <div id="tip" role="status" hidden></div>
 <button id="skip" hidden>Skip opening</button>
 <button id="home" hidden>Title page</button>
-<div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wname" aria-describedby="wline" hidden><section class="wait" tabindex="-1"><picture class="plate"><source media="(max-width:520px) and (orientation:portrait)" srcset="welcome-tall.webp?v=0.5.18"><img src="welcome-wide.webp?v=0.5.18" alt=""></picture><h1 id="wname">Welcome to ART-0</h1><p id="wline">You come in peace…<br>the trouble is they don’t realise it…</p><button type="button"><picture><source media="(max-width:520px) and (orientation:portrait)" srcset="welcome-tall-in.webp?v=0.5.18"><img src="welcome-wide-in.webp?v=0.5.18" alt=""></picture><span>Begin</span></button></section></div>
+<div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wname" aria-describedby="wline" hidden><section class="wait" tabindex="-1"><picture class="plate"><source media="(max-width:520px) and (orientation:portrait)" srcset="welcome-tall.webp?v=0.5.19"><img src="welcome-wide.webp?v=0.5.19" alt=""></picture><h1 id="wname">Welcome to ART-0</h1><p id="wline">You come in peace…<br>the trouble is they don’t realise it…</p><button type="button"><picture><source media="(max-width:520px) and (orientation:portrait)" srcset="welcome-tall-in.webp?v=0.5.19"><img src="welcome-wide-in.webp?v=0.5.19" alt=""></picture><span>Begin</span></button></section></div>
 <div id="card" class="title"><div><h1>Loading the planet</h1></div></div>
-<script src="matter.min.js?v=0.5.18"></script>
-<script src="stars.js?v=0.5.18"></script>
-<script src="constellations.js?v=0.5.18"></script>
-<script src="paint.js?v=0.5.18"></script>
-<script src="hard.js?v=0.5.18"></script>
-<script src="cairns.js?v=0.5.18"></script>
-<script src="ship.js?v=0.5.18"></script>
-<script src="wreck.js?v=0.5.18"></script>
-<script src="carriage.js?v=0.5.18"></script>
-<script src="crystals.js?v=0.5.18"></script>
-<script src="machine.js?v=0.5.18"></script>
-<script src="names.js?v=0.5.18"></script>
-<script src="volcano.js?v=0.5.18"></script>
-<script src="levels.js?v=0.5.18"></script>
-<script src="song.js?v=0.5.18"></script>
-<script src="theme.js?v=0.5.18"></script>
-<script src="planetarium.js?v=0.5.18"></script>
-<script src="eliza.js?v=0.5.18"></script>
-<script src="console.js?v=0.5.18"></script>
-<script src="plate.js?v=0.5.18"></script>
-<script src="game.js?v=0.5.18"></script>
+<script src="matter.min.js?v=0.5.19"></script>
+<script src="stars.js?v=0.5.19"></script>
+<script src="constellations.js?v=0.5.19"></script>
+<script src="paint.js?v=0.5.19"></script>
+<script src="hard.js?v=0.5.19"></script>
+<script src="cairns.js?v=0.5.19"></script>
+<script src="ship.js?v=0.5.19"></script>
+<script src="wreck.js?v=0.5.19"></script>
+<script src="carriage.js?v=0.5.19"></script>
+<script src="crystals.js?v=0.5.19"></script>
+<script src="machine.js?v=0.5.19"></script>
+<script src="names.js?v=0.5.19"></script>
+<script src="volcano.js?v=0.5.19"></script>
+<script src="levels.js?v=0.5.19"></script>
+<script src="song.js?v=0.5.19"></script>
+<script src="theme.js?v=0.5.19"></script>
+<script src="planetarium.js?v=0.5.19"></script>
+<script src="eliza.js?v=0.5.19"></script>
+<script src="terminal.js?v=0.5.19"></script>
+<script src="atlas.js?v=0.5.19"></script>
+<script src="console.js?v=0.5.19"></script>
+<script src="plate.js?v=0.5.19"></script>
+<script src="game.js?v=0.5.19"></script>
 </body></html>
