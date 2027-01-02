@@ -157,7 +157,56 @@ body.onCairn,body.onCairn canvas,body.onCairn #card{cursor:pointer}
 #desk{position:fixed;inset:0;height:100dvh;z-index:40;touch-action:none;user-select:none;-webkit-user-select:none}#desk [hidden]{display:none!important}#mpic{position:absolute;inset:0}#mcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}body.desk #hud,body.desk #top,body.desk #say,body.desk #tip{opacity:0;transition:opacity .25s}
 #mbar{position:absolute;opacity:var(--on,0)}#mkeys{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 5px 9px #000a)}#mbar button{position:absolute;margin:0;padding:0;min-width:0;min-height:0;background:none!important;box-shadow:none;border:0;border-radius:6px;opacity:1;touch-action:none;cursor:pointer}#mbar button:disabled{cursor:default}#mnote{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #mclose{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px));width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border-radius:22px;font-size:21px;background:var(--glass);opacity:var(--on,0)}
-</style></head><body>
+/* ---- pop-ups, each a worn plate drawn by plate.js ---- */
+@font-face{font-family:"ART-0 Stencil";src:url(stencil.woff2?v=0.5.18) format("woff2");font-display:block}
+.plated{--s:1;--ink:#1f1a17;--face:"DIN Alternate",Bahnschrift,"Helvetica Neue",Arial,sans-serif;isolation:isolate;color:var(--ink);color-scheme:light}
+canvas.plate,canvas.cap{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;cursor:inherit;touch-action:auto}
+.plated>canvas.plate{filter:drop-shadow(0 16px 26px #000000b8) drop-shadow(0 2px 3px #00000080)}.plated.dry{background:#beac9f!important;border-radius:10px!important}
+#card:not(.title)>div.plated{display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:min(540px,100%);max-height:min(900px,100%);padding:calc(40px*var(--s)) calc(42px*var(--s)) calc(38px*var(--s));background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-radius:0;font-size:15.5px;line-height:1.48}
+#card:not(.title){height:100%;height:100dvh;grid-template-rows:minmax(0,1fr);overflow:hidden}#card:not(.title)>div.plated{align-self:safe center}#card.end>div.plated{align-self:start}
+.plated h1{font:400 27px/1.25 "ART-0 Stencil",var(--face);letter-spacing:0;margin:0;padding-bottom:12px;color:#262120;-webkit-mask:url(plate-worn.webp?v=0.5.18) 0 0/300px;mask:url(plate-worn.webp?v=0.5.18) 0 0/300px;text-wrap:balance}
+.plated>.in{margin-top:calc(38px*var(--s));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#5a4a40 #0000;padding:2px 4px 2px 0}.plated>.in:focus-visible{outline:2px solid #1f1a17;outline-offset:3px}
+/* More to read below, shown by a shadow in the lip of the plate */
+.plated>.in.more{-webkit-mask:linear-gradient(#000 calc(100% - 26px),#0003);mask:linear-gradient(#000 calc(100% - 26px),#0003)}
+#card .plated p{color:var(--ink);margin:0 0 12px;text-shadow:0 1px 0 #fff3e259}#card .plated p:last-child{margin-bottom:2px}#card .plated a{color:#7a1a10;text-underline-offset:2px}#card .plated b{font-weight:700}
+.plated button.worn{position:relative;isolation:isolate;background:none!important;box-shadow:none!important;border-radius:6px;color:#efe4d6!important;font:600 15px/1.15 var(--face);letter-spacing:.02em;text-shadow:0 -1px 0 #0009;padding:8px 20px;-webkit-backdrop-filter:none;backdrop-filter:none}.plated button.worn:hover{filter:brightness(1.16)}.plated button.worn:disabled{opacity:.55;filter:none}
+/* Small caps are still easy to hit, each has at least 44 px to press */
+.plated button.worn::before{content:"";position:absolute;inset:min(0px,(100% - var(--hit,44px))/2) min(-3px,(100% - var(--hit,44px))/2)}#card.about .plated{--hit:52px}
+.plated button:focus-visible{outline:3px solid #1f1a17;outline-offset:5px;box-shadow:0 0 0 5px #fff3e0!important}
+#card .plated .row{margin:calc(20px*var(--s)) 6px 0;gap:22px 26px;flex-wrap:wrap}
+/* Lists sit in a shallow pressing of the plate */
+#card .plated dl,.plated #howto{background:#2d1f1521;box-shadow:inset -2px 2px 3px #1a0f0a73,inset 1px -1px 0 #fff3e266,1px -1px 0 #3a2a2047;border-radius:5px;color:var(--ink)}
+#card .plated dt,#card .plated dd{color:var(--ink)}#card .plated dd:not(:last-child),#card .plated dt:not(:nth-last-child(2)){box-shadow:0 1px 0 #2d1f1540,0 2px 0 #fff3e238}
+.plated kbd{font:700 12px/1 var(--face);color:#efe4d6;background:linear-gradient(#45403d,#33302e);border-radius:4px;box-shadow:0 0 0 1px #14100e,inset -1px 1px 0 #ffffff38,inset 1px -2px 0 #0007,-1px 2px 2px #0008;margin:0 5px 0 1px}
+/* Words that came by wire are on a small screen let into the plate */
+#card .plated p.tele{background:radial-gradient(ellipse at center,#0a2a14,#031007 95%);color:#7dffa0;text-shadow:0 0 8px #3dff7055;padding:12px 16px;border-radius:7px;box-shadow:0 0 0 2px #1a1613,0 0 0 3px #fff3e240,inset 0 0 22px #000;margin:3px 3px 15px}
+#parts{display:grid;gap:22px;padding:10px 12px 12px;margin:0}.plated #parts button{text-align:left}#card .plated #parts button{min-height:0;padding-top:7px;padding-bottom:7px}.plated #parts{row-gap:15px}.plated #parts .level{width:100%}.plated #parts .level b{display:inline-block;width:1.6em;font-weight:700}.plated #parts .level:disabled{opacity:.5;cursor:default}.plated #parts .place{font-size:.86em}.plated #parts{grid-template-columns:repeat(3,1fr);column-gap:20px}.plated #parts .level{grid-column:1/-1}.plated h1 small{display:block;font-size:.58em;opacity:.8}@media(max-width:600px) and (orientation:portrait){#card .plated #parts .place{padding:6px 8px;font-size:12px}}
+.plated .tabs{top:calc(36px*var(--s));right:calc(46px*var(--s));gap:20px;background:none;box-shadow:none;padding:0}#card .plated .tabs button{min-height:30px;padding:0 16px;font-size:13px}#card .plated .tabs button[aria-selected=true]{color:#ffd9a0!important}#card .plated .tabs button[aria-selected=false]{color:#cfc4b8!important}
+/* About, with the round display behind glass */
+#card.about.about>div.plated{width:min(900px,100%);max-height:none;padding:34px 40px 32px;font-size:14px}#card.about .plated>.in{overflow:visible;margin-top:34px;padding:0}
+#card.about #scopeb{position:relative}#card.about #scope{box-shadow:none;transform:scale(.90)}#card.about #scopeb::after{content:"";position:absolute;inset:-3.6%;background:url(plate-bezel.webp?v=0.5.18) center/100% no-repeat;pointer-events:none}
+.plated .aboutbox figcaption{color:#3a302a}.plated #passing{color:var(--ink)}.plated #howto h2,.plated #howto b{color:var(--ink)}#card.about.about .plated dl{font-size:13.5px}#card.about.about .plated .row{margin-top:18px}#card .plated .aboutver{left:44px;bottom:42px;opacity:1;color:#4a3d35}
+.plated #how.worn{min-height:30px;padding:5px 14px;font-size:12.5px;margin-top:10px}
+/* The sliders are worn knobs in a slot */
+.plated .lv label{font-weight:700}.plated .lv output{color:var(--ink);font-weight:600}#card .plated .lv p{color:#3a302a}.plated #lvsay{color:#7a1a10;font-weight:600}
+.plated .lv input::-webkit-slider-runnable-track{height:9px;border-radius:5px;background:linear-gradient(90deg,#8a2418 var(--v),#1b1614 var(--v));box-shadow:inset -1px 2px 3px #000c,0 0 0 1.5px #2a211c,1px -1px 0 2px #fff3e24d}.plated .lv input::-moz-range-track{height:9px;border-radius:5px;background:linear-gradient(90deg,#8a2418 var(--v),#1b1614 var(--v));box-shadow:inset -1px 2px 3px #000c,0 0 0 1.5px #2a211c}
+.plated .lv input::-webkit-slider-thumb{width:44px;height:44px;margin-top:-17.5px;border-radius:50%;background:url(plate-knob.webp?v=0.5.18) center/44px;box-shadow:none}.plated .lv input::-moz-range-thumb{width:44px;height:44px;border-radius:50%;background:url(plate-knob.webp?v=0.5.18) center/44px;box-shadow:none}
+.plated .lv input:focus-visible::-webkit-slider-thumb{outline:3px solid #1f1a17;outline-offset:-5px}.plated .lv input:focus-visible::-moz-range-thumb{outline:3px solid #1f1a17;outline-offset:-5px}#card .plated .lvfoot{gap:24px;margin-right:6px}
+/* What the Probe reads */
+#info.plated{--s:.62;display:grid;width:306px;padding:24px 24px 24px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-radius:0;overflow:visible;grid-template-rows:minmax(0,1fr)}#info.plated>.in{margin:0;padding:0 2px 2px 0;min-height:0;overflow:auto}
+#info.plated h2{font:400 20px/1.2 "ART-0 Stencil",var(--face);margin:2px 44px 9px 0;color:#262120}#info.plated p{color:var(--ink);text-shadow:0 1px 0 #fff3e259}#info.plated .load{color:#7a1a10;font-weight:600}#info.plated #core{background:#0b0a0c;border-radius:5px;box-shadow:0 0 0 2px #2a211c,-1px 1px 0 3px #fff3e240,inset 0 0 14px #000;width:calc(100% - 6px);margin:3px 3px 10px}
+.plated .mix i{background:#2d1f1552;box-shadow:inset -1px 1px 1px #0006}#info.plated #infox{right:16px;top:14px;min-height:30px;width:32px;height:30px;padding:0;display:grid;place-items:center}#info.plated #infox svg{width:15px;height:15px}
+#info.plated #use,#info.plated #askit{width:calc(100% - 20px);margin:16px 10px 0;min-height:38px}#info.plated #askit{margin-bottom:10px}
+@media(max-height:500px){#card:not(.title)>div.plated{--s:.62;width:min(640px,100%);font-size:14.5px;line-height:1.38;max-height:100%}.plated h1{font-size:20px;padding-bottom:7px}#card .plated .row{gap:12px 20px}#card .plated .row button{min-height:38px}#info.plated{--s:.5;padding:16px 18px;width:292px}#info.plated #infox{top:8px;right:10px}#info.plated #core{float:left;width:104px;height:66px;margin:3px 12px 6px 3px}#info.plated .mix{grid-template-columns:auto minmax(18px,1fr) auto;gap:2px 7px;font-size:11.5px;margin:0 0 6px}#info.plated .mix~p{clear:left}#info.plated p{margin:5px 0}#info.plated #use,#info.plated #askit{display:inline-flex;width:calc(50% - 12px);margin:9px 6px 7px;padding:5px 2px;font-size:11.5px;letter-spacing:0;white-space:nowrap;min-height:38px}#info.plated #use svg,#info.plated #askit svg{display:none}}
+@media(max-width:600px) and (orientation:portrait){#card:not(.title){padding:14px 10px}#card:not(.title)>div.plated{--s:.72}.plated h1{font-size:22px}#card .plated .row{gap:12px 18px;margin-top:16px}#card .plated .row button{font-size:14px;padding:7px 14px;min-height:40px}}
+@media(max-width:360px){#card.about .plated h1{font-size:17px;padding-right:0;white-space:nowrap;font-size:15px;line-height:1.7}#card.about.about .plated .tabs{right:24px;gap:12px}#card.about.about .plated .tabs button{padding:0 9px;font-size:12px}#card .plated .row button{font-size:13px;padding:7px 11px}}
+@media(max-height:500px) and (orientation:landscape){#card.about.about>div.plated{width:min(920px,100%);padding:20px 30px 20px}#card.about .plated>.in{margin-top:22px}.plated .tabs{top:14px}#card.about.about .plated dl{font-size:11.5px}#card.about.about .plated .row{right:30px;top:14px;margin:0}#card.about.about .plated .row button,#card .plated .tabs button{min-height:26px;padding:0 15px;font-size:12px}#card.about.about .plated h1{margin:0}#card .plated .aboutver{left:auto;right:124px;top:19px;bottom:auto}.plated #how.worn{min-height:24px;font-size:11.5px;padding:2px 12px;margin-top:6px}}
+@media(max-width:600px) and (orientation:portrait){#card.about.about>div.plated{padding:26px 26px 24px}#card.about .plated>.in{margin-top:28px}.plated .tabs{top:22px;right:32px;gap:14px}#card.about.about .plated dl{font-size:12px}#card .plated .aboutver{left:30px;bottom:32px}.plated #how.worn{min-height:28px;font-size:12px;margin-top:6px}#card.about.about .plated .row{margin-top:14px}}
+/* Too small to hold it all, so the words scroll and stay a readable size */
+#card.about.about>div.plated.long{max-height:100%}#card.about .plated.long>.in{overflow:auto;padding:2px 4px 6px 2px}#card.about .plated.long .aboutbox{align-items:start}.plated.long .aboutbox .x{display:inline}
+@media(forced-colors:active){canvas.plate,canvas.cap{display:none}.plated{background:Canvas!important;border:2px solid}}
+</style>
+<link rel="preload" href="stencil.woff2?v=0.5.18" as="font" type="font/woff2" crossorigin></head><body>
 <canvas id="c" aria-label="Game view. Aim with the pointer and click to fire."></canvas>
 <div id="top" hidden>
  <div id="gauges"></div><div id="mid"><b id="phase" hidden></b><div id="goal"></div></div>
@@ -175,26 +224,27 @@ body.onCairn,body.onCairn canvas,body.onCairn #card{cursor:pointer}
 <div id="tip" role="status" hidden></div>
 <button id="skip" hidden>Skip opening</button>
 <button id="home" hidden>Title page</button>
-<div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wname" aria-describedby="wline" hidden><section class="wait" tabindex="-1"><picture class="plate"><source media="(max-width:520px) and (orientation:portrait)" srcset="welcome-tall.webp?v=0.5.17"><img src="welcome-wide.webp?v=0.5.17" alt=""></picture><h1 id="wname">Welcome to ART-0</h1><p id="wline">You come in peace…<br>the trouble is they don’t realise it…</p><button type="button"><picture><source media="(max-width:520px) and (orientation:portrait)" srcset="welcome-tall-in.webp?v=0.5.17"><img src="welcome-wide-in.webp?v=0.5.17" alt=""></picture><span>Begin</span></button></section></div>
+<div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wname" aria-describedby="wline" hidden><section class="wait" tabindex="-1"><picture class="plate"><source media="(max-width:520px) and (orientation:portrait)" srcset="welcome-tall.webp?v=0.5.18"><img src="welcome-wide.webp?v=0.5.18" alt=""></picture><h1 id="wname">Welcome to ART-0</h1><p id="wline">You come in peace…<br>the trouble is they don’t realise it…</p><button type="button"><picture><source media="(max-width:520px) and (orientation:portrait)" srcset="welcome-tall-in.webp?v=0.5.18"><img src="welcome-wide-in.webp?v=0.5.18" alt=""></picture><span>Begin</span></button></section></div>
 <div id="card" class="title"><div><h1>Loading the planet</h1></div></div>
-<script src="matter.min.js?v=0.5.17"></script>
-<script src="stars.js?v=0.5.17"></script>
-<script src="constellations.js?v=0.5.17"></script>
-<script src="paint.js?v=0.5.17"></script>
-<script src="hard.js?v=0.5.17"></script>
-<script src="cairns.js?v=0.5.17"></script>
-<script src="ship.js?v=0.5.17"></script>
-<script src="wreck.js?v=0.5.17"></script>
-<script src="carriage.js?v=0.5.17"></script>
-<script src="crystals.js?v=0.5.17"></script>
-<script src="machine.js?v=0.5.17"></script>
-<script src="names.js?v=0.5.17"></script>
-<script src="volcano.js?v=0.5.17"></script>
-<script src="levels.js?v=0.5.17"></script>
-<script src="song.js?v=0.5.17"></script>
-<script src="theme.js?v=0.5.17"></script>
-<script src="planetarium.js?v=0.5.17"></script>
-<script src="eliza.js?v=0.5.17"></script>
-<script src="console.js?v=0.5.17"></script>
-<script src="game.js?v=0.5.17"></script>
+<script src="matter.min.js?v=0.5.18"></script>
+<script src="stars.js?v=0.5.18"></script>
+<script src="constellations.js?v=0.5.18"></script>
+<script src="paint.js?v=0.5.18"></script>
+<script src="hard.js?v=0.5.18"></script>
+<script src="cairns.js?v=0.5.18"></script>
+<script src="ship.js?v=0.5.18"></script>
+<script src="wreck.js?v=0.5.18"></script>
+<script src="carriage.js?v=0.5.18"></script>
+<script src="crystals.js?v=0.5.18"></script>
+<script src="machine.js?v=0.5.18"></script>
+<script src="names.js?v=0.5.18"></script>
+<script src="volcano.js?v=0.5.18"></script>
+<script src="levels.js?v=0.5.18"></script>
+<script src="song.js?v=0.5.18"></script>
+<script src="theme.js?v=0.5.18"></script>
+<script src="planetarium.js?v=0.5.18"></script>
+<script src="eliza.js?v=0.5.18"></script>
+<script src="console.js?v=0.5.18"></script>
+<script src="plate.js?v=0.5.18"></script>
+<script src="game.js?v=0.5.18"></script>
 </body></html>
