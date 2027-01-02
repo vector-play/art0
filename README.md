@@ -10,7 +10,11 @@ You are set down on a moon called Tor in a small white gun carriage. The Cairns,
 
 ## The rock comes down
 
-<img src="docs/images/rockfall.webp" alt="A moving picture from the game. The gun carriage fires several shells into a pile of boulders, the rock hangs for a moment, and then a huge boulder drops into the gap" width="100%">
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/burial-still.jpg"><img src="docs/images/burial.webp" alt="A moving picture from the game. Five Cairns on a ridge raise their arms and throw, and boulders of every size come down until ART-0 is buried" width="100%"></picture>
+
+It begins like this, with five frightened Cairns and a great deal of stone. Everything after it is digging.
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/rockfall-still.jpg"><img src="docs/images/rockfall.webp" alt="A moving picture from the game. The gun carriage fires several shells into a pile of boulders, the rock hangs for a moment, and then a huge boulder drops into the gap" width="100%"></picture>
 
 The rock holds still while you aim. Once you fire it hangs for a moment, long enough for a few more shots, and then it falls. Every stone you remove was probably holding up another, and the largest of them are far bigger than you are.
 
@@ -38,13 +42,13 @@ Each tool does something different to the pile.
 | Pulse | Shoves loose stone away without breaking it |
 | Jets | Hold for a leap on cold gas. They fold away behind plates when they aren't in use, and a full tank is good for one long jump |
 
-![ART-0 in flight over deep water on four trails of cold gas, with the giant planet behind it](docs/images/jets.jpg)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/leap-still.jpg"><img src="docs/images/leap.webp" alt="A moving picture from the game. ART-0 runs at a wide gap, leaps it on trails of cold gas with the giant planet behind, and comes down on the far side" width="100%"></picture>
 
 Hyperspace is there for emergencies. Each jump is likelier to fail than the last.
 
 ## The Cairns
 
-![Five Cairns standing in a row on a ridge, grey faceted bodies with carved lines, large eyes of polished dark stone and a small stone balanced on each head](docs/images/cairns.jpg)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/cairns-look-still.jpg"><img src="docs/images/cairns-look.webp" alt="A moving close up of two Cairns beside ART-0. Their polished dark eyes turn to look about, and now and then they blink" width="100%"></picture>
 
 They throw rocks because they are frightened. To begin with they are little more than shapes and eyes in the dark, and you see them more clearly as they come to trust you. Their design is by Hedda the Amazing.
 
