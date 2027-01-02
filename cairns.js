@@ -23,8 +23,10 @@ const add=o=>{const{x,y,key:K,t=0,up=1,sing=0,mood='look',carry=0,walk=0,gaze=[0
  if(o.gone){const k=clamp(o.gone,0,1);[[F.body,.72],[F.slab,.8],[TOPS[0],1],[TOPS[1],.8],[TOPS[2],.9]].forEach(([P,z],i)=>{const cx=P.reduce((v,p)=>v+p[0],0)/P.length,cy=P.reduce((v,p)=>v+p[1],0)/P.length,X=(i-2)*25*k,Y=-9-(4-i)*13*(1-k),a=i*k*.8,ca=Math.cos(a),sa=Math.sin(a);stone(0,P.map(p=>{const u=(p[0]-cx)*z,v=(p[1]-cy)*z;return[X+u*ca-v*sa,Y+u*sa+v*ca]}),[X,Y],a,7,i===2?.3:1,i)});return}
  const st=was.get(K)||{},dt=t-(st.t??-99),snap=!(dt>=0&&dt<.5),e=snap?1:1-Math.exp(-dt*(sc||st.fr>.05?4:9)),ez=snap?1:1-Math.exp(-dt*2.5),fr=st.fr=lerp(st.fr??0,sc?1:0,ez),gz=st.gz=lerp(st.gz??gaze[0],gaze[0],ez),phase=o.phase||0,dir=walk&&!snap&&phase!==st.ph?Math.sign(phase-st.ph):st.dir||0;
  const breathe=walk?-Math.abs(Math.sin(phase))*1.6:Math.sin(t*1.5+K)*.6,sp=lerp(.62,1,up),low=(1-sp)*44+fr*(o.cower?7:4),
-  // Nobody shivers. In the chime game and the song each one leans and shifts its weight slowly, in its own time
-  sway=o.sway&&!walk?Math.sin(t*(.42+.16*Math.abs(Math.sin(K*7.3)))+K*5)*.7+Math.sin(t*.23+K*11)*.3:0,tilt=(walk?Math.sin(phase)*.03+dir*.03:Math.sin(t*.8+K)*.02+gz*.05+sway*.05)+(hp?Math.sin(t*5+K)*.035:0)+(o.push||0)*.10+(o.lean||0)*.13+(o.doze?.07+Math.sin(t*2)*.015:0),dx=walk?0:gz*1.5+sway*2.2,py=-44;
+  // In a frost they hug themselves and shiver slightly for a moment, each in its own time, and then are still
+  cold=walk?0:o.cold||0,cu=(t*(.135+.03*Math.abs(Math.sin(K*9.1)))+Math.abs(Math.sin(K*4.7))*7)%1,chill=cold?cold*(cu<.15?Math.sin(cu/.15*Math.PI)**2:0)*(Math.sin(t*37+K)*.75+Math.sin(t*51+K*3)*.25):0,
+  // Nobody shivers anywhere else. In the chime game and the song each one leans and shifts its weight slowly, in its own time
+  sway=o.sway&&!walk?Math.sin(t*(.42+.16*Math.abs(Math.sin(K*7.3)))+K*5)*.7+Math.sin(t*.23+K*11)*.3:0,tilt=(walk?Math.sin(phase)*.03+dir*.03:Math.sin(t*.8+K)*.02+gz*.05+sway*.05)+(hp?Math.sin(t*5+K)*.035:0)+(o.push||0)*.10+(o.lean||0)*.13+chill*.006+(o.doze?.07+Math.sin(t*2)*.015:0),dx=walk?0:gz*1.5+sway*2.2,py=-44;
  const ca=Math.cos(tilt),sa=Math.sin(tilt),at=(u,v)=>[dx+u*ca-(v-py)*sa,py+low+breathe+u*sa+(v-py)*ca];
  const mass=(layer,P,r,tone,sd,sh)=>{const Q=P.map(p=>at(...p)),c=[0,1].map(k=>Q.reduce((v,p)=>v+p[k],0)/Q.length);if(sh)for(const a of sh)cast(Q,...a);stone(layer,Q,c,tilt,r,tone,sd)};
  const mark=(layer,P,w=.62)=>M[layer].push({P:P.map(p=>({x:x+p[0]*s,y:y+p[1]*s})),w:w*s,lit,col,dark});
@@ -40,14 +42,14 @@ const add=o=>{const{x,y,key:K,t=0,up=1,sing=0,mood='look',carry=0,walk=0,gaze=[0
  // Three dark legs behind
  [[-13,-34,-20,0],[1.5,-32,2,1],[16,-35,24,0]].forEach(([hx,hy,fx,ph],i)=>{const[gx,gy]=gait(ph+(i===1?0:1),6);limb(0,at(hx,hy),[fx+gx,-.9+gy],16,16.5,[9,8.600,8],fx<0?1:-1,.24,20+i*2)});
  // Arms. They stand on the ground at rest, rise in greeting and song, and hold the top stone steady in fear
- const cuts=[[1,2,4,3],[3,4,2,1],[4,1,3,2],[2,3,1,4]][q()*4|0],arms=[-1,1].map((d,i)=>{const[sx,sy]=at(...F.arm[i]),[rx,ry]=F.hand[i],[gx,gy]=gait(i,8);let X=rx+gx,Y=ry+.6+gy,hi=0;const r=i?1:0;
+ const cuts=[[1,2,4,3],[3,4,2,1],[4,1,3,2],[2,3,1,4]][q()*4|0],arms=[-1,1].map((d,i)=>{const[sx,sy]=at(...F.arm[i]),[rx,ry]=[F.hand[i][0]*(1-.20*cold),F.hand[i][1]],[gx,gy]=gait(i,8);let X=rx+gx,Y=ry+.6+gy,hi=0;const r=i?1:0;
   if(o.knock&&d===flip){const u=o.knock.u;X=lerp(39,50,u);X*=d;Y=lerp(-20.5,-50,u)+low*.4;hi=1}else if(o.reach?.[i]){X=o.reach[i][0];Y=o.reach[i][1]+(o.reach[i][2]?0:low*.5);hi=1}else if(o.push){X=o.push*(d===o.push?37:25);Y=(d===o.push?-54:-43)+low+Math.sin(phase)*1.5;hi=1}else if(carry){X=lerp(X,d*19,carry);Y=lerp(Y,-88+low,carry);hi=carry}else if(hp){const big=d===flip;X=d*(big?43+Math.sin(t*7+K)*6:45);Y=big?-76+low:-52+low+Math.sin(t*3.5+K)*3;hi=1}else if(sc){X=d*6.5+3;Y=-69+low;hi=2}else if(lit>.15&&!o.knock){const z=Math.min(1,lit*1.5);X=lerp(X,d*47,z);Y=lerp(Y,-58+low+Math.sin(t*2.200+K+d)*3,z);hi=z}
   const S='a'+i,v=st[S]||[X,Y,hi],sure=o.knock&&d===flip||o.reach?.[i],z=sure?Math.max(e,o.knock?.75:o.reach?.[i]?.[2]?1:.3):e,N=[lerp(v[0],X,z),lerp(v[1],Y,z),lerp(v[2],hi,z)];st[S]=N;return{d,A:[sx,sy],B:[N[0],N[1]],up:N[2],i}});
  const arm=(a,layer)=>{const high=a.B[1]<a.A[1]+4;limb(layer,a.A,a.B,13,33,[8.600,8.800,6.400],high?a.d:-a.d,.97,30+a.i*3,cuts[a.i?3:0])};
  for(const a of arms)if(a.up<=.5)arm(a,0);
  // Slab, top stone and body. The top stone sits still, and shifts a very little when a Cairn is afraid.
- const top=()=>{const P=TOPS[(q2*5)|0];let r=(q3-.5)*.5+fr*Math.sin(t*1.1+K)*.05+(o.wob||0)*Math.sin(t*9)*.13;const[tx,ty,tr]=o.top||[0,0,0];r+=tr;mass(0,P.map(([u,v])=>[tx+F.top[0]+(u*Math.cos(r)-v*Math.sin(r)),ty+F.top[1]+u*Math.sin(r)+v*Math.cos(r)]),8,.30,3,[[2.6,3.2,2.8,.62]])},q2=q(),q3=q();
- mass(0,F.slab,6,.86,1);top();mass(0,F.body,15,1,2,[[0,0,2.6,.42],[3,6.5,5,.55]]);const face=F.body.map(p=>at(...p));
+ const top=()=>{const P=TOPS[(q2*5)|0];let r=(q3-.5)*.5-chill*.065+fr*Math.sin(t*1.1+K)*.05+(o.wob||0)*Math.sin(t*9)*.13;const[tx,ty,tr]=o.top||[0,0,0];r+=tr;mass(0,P.map(([u,v])=>[tx+F.top[0]+(u*Math.cos(r)-v*Math.sin(r)),ty+F.top[1]+u*Math.sin(r)+v*Math.cos(r)]),8,.30,3,[[2.6,3.2,2.8,.62]])},q2=q(),q3=q();
+ mass(0,chill?F.slab.map(([u,v])=>[u+chill*.72,v+chill*(u+9)*.022]):F.slab,6,.86,1);top();mass(0,F.body,15,1,2,[[0,0,2.6,.42],[3,6.5,5,.55]]);const face=F.body.map(p=>at(...p));
  const held=(a,z,sd)=>{const c=[a.B[0]+a.d*1.5,a.B[1]+2];stone(1,TOPS[sd%5].map(([u,v])=>[c[0]+u*z,c[1]+v*z]),c,.3*a.d,6*z,.42,50+sd)};
  if(o.knock){const k=o.knock.k,X=flip*39,Y=13*(1-k);stone(1,[[-8,1],[-7.5,-9],[-5.5,-14.5],[1,-15.5],[6.5,-13.5],[8,-5],[8.5,1]].map(([u,v])=>[X+u,Math.min(1,v+Y)]),[X,-7],0,7,.62,61)}
  for(const a of arms)if(a.up>.5){arm(a,1);if(o.knock&&a.d===flip)held(a,.62*o.knock.k,1);else if(o.pebble===a.i)held(a,.55,3)}

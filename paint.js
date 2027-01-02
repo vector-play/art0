@@ -13,7 +13,7 @@ const tile=document.createElement('canvas');tile.width=tile.height=256;{const q=
 
 const cv=document.createElement('canvas');let gl=null,U={},ok=false,lights=[];
 const VS='attribute vec2 a;uniform vec4 box;uniform vec3 V;uniform vec2 res;varying vec2 p;void main(){p=mix(box.xy,box.zw,a);vec2 s=p*V.x+V.yz;gl_Position=vec4(s.x/res.x*2.-1.,1.-s.y/res.y*2.,0,1);}';
-const FS=`precision highp float;varying vec2 p;uniform vec2 P[28];uniform int n;uniform vec3 C;uniform vec4 S;uniform vec3 V,tint,kdir,kcol,mdir,mcol;uniform vec4 glow,haze;uniform int mat;uniform vec2 E;uniform sampler2D T;uniform vec4 L[8];uniform vec3 K[8];uniform vec4 G[18];uniform vec2 Gw[18];uniform vec4 gold;uniform int gn;uniform vec4 D[32];uniform int cn;uniform float mth;uniform vec2 foot;
+const FS=`precision highp float;varying vec2 p;uniform vec2 P[28];uniform int n;uniform vec3 C;uniform vec4 S;uniform vec3 V,tint,kdir,kcol,mdir,mcol;uniform vec4 glow,haze;uniform int mat;uniform vec2 E;uniform sampler2D T;uniform vec4 L[8];uniform vec3 K[8];uniform vec4 G[18];uniform vec2 Gw[18];uniform vec4 gold;uniform int gn;uniform vec4 D[32];uniform int cn;uniform float mth;uniform vec2 foot;uniform vec4 wx;
 // S is rounding, size, seed, edge roughness. C is centre and angle.
 void main(){vec2 o=p-C.xy;float ca=cos(C.z),sa=sin(C.z);vec2 l=vec2(o.x*ca+o.y*sa,-o.x*sa+o.y*ca)*(mat==7?2.1:1.)+S.z*311.;
  vec4 big=texture2D(T,l/900.),mid=texture2D(T,l/330.+big.ab*.06),fine=texture2D(T,l.yx/118.);
@@ -69,6 +69,12 @@ void main(){vec2 o=p-C.xy;float ca=cos(C.z),sa=sin(C.z);vec2 l=vec2(o.x*ca+o.y*s
  else if(mat==8){vec2 ve=texture2D(T,l/46.).ba;float hole=smoothstep(.66,.74,ve.x);al=mix(vec3(.035,.037,.044),vec3(.155,.155,.17),h);al*=1.-.7*hole;al=mix(al*1.5,al,cut);bm=bm*.8+(ve-.5)*.5;rough=.45;float ck=smoothstep(.03,.0,abs(mid.a-.5+(fine.b-.5)*.1));al*=1.-.6*ck;float w=clamp(glow.a/1.7,0.,1.),m=mid.b*.5+fine.b*.5,op=max(smoothstep(.80-w*.5,.92-w*.5,m),ck*smoothstep(.0,.3,w));em=mix(vec3(.85,.10,.015),vec3(2.3,.95,.20),smoothstep(.40,.72,m)*w)*op*(.25+.85*w);}
  else{al=mix(vec3(.055,.075,.075),vec3(.30,.36,.34),smoothstep(.2,.9,h));al=mix(al,vec3(.62,.62,.55),smoothstep(.79,.86,mid.b)*.5);bm*=.42;t=pow(1.-dep,1.25)*1.25;rough=.35;}
  al*=tint;
+ // Weather. wx is wet, frozen and dusty. The Cairns (7) and molten rock (8) keep their own look, and a stone with a crystal in it stays bare of frost
+ float gloss=0.;if(mat!=7&&mat!=8&&mat!=10&&mat!=6&&wx.x+wx.y+wx.z>.005){float up=hard?smoothstep(-.25,.75,-fn.y):1.;
+  float run=smoothstep(.30,.62,mid.a*.6+soft*.4+up*.2);gloss=wx.x*(hard?mix(.55,1.,run):.5+.5*smoothstep(.5,.62,big.b));al*=mix(1.,hard?.56:.60,gloss);rough*=1.-.72*gloss;bm*=1.-.35*gloss;
+  float fr=wx.y*(hard?up*smoothstep(.16,.46,fine.b*.5+mid.b*.5+up*.14)+.16*smoothstep(.5,.62,fine.b):(1.-smoothstep(4.,50.,-d+mid.a*26.))*smoothstep(.34,.58,fine.b*.5+mid.b*.5))*(gn>0?.05:1.)*(1.-clamp(glow.a*3.,0.,1.));
+  al=mix(al,vec3(.60,.67,.78)*(.66+.62*fine.b),clamp(fr,0.,1.)*.84);
+  float du=wx.z*(hard?up:.5)*smoothstep(.3,.6,mid.b);al=mix(al,vec3(.47,.33,.22)*(.7+.5*fine.b),du*.42);}
  // Seams of gold, for a stone with a crystal in it. They are laid over the height of the faces, so they bend where two faces meet
  float gm=0.,gh=0.;vec2 gg=vec2(0.);if(gn>0){vec2 u=vec2(o.x*ca+o.y*sa,-o.x*sa+o.y*ca)+vec2(.16,-.13)*zf*min(E.x,E.y)+(vec2(mid.a,texture2D(T,l/210.+.3,1.).b)-.5)*S.y*.17;float gd=1e9,gr=1e9;
   for(int i=0;i<18;i++){if(i>=gn)break;vec2 e=G[i].zw-G[i].xy,w=u-G[i].xy;float k=clamp(dot(w,e)/dot(e,e),0.,1.);vec2 v=w-e*k;float q=length(v),x=q-mix(Gw[i].x,Gw[i].y,k)*(.25+1.5*fine.b);if(x<gd){gd=x;gg=v/max(q,.001);}gr=min(gr,q);}
@@ -86,6 +92,7 @@ void main(){vec2 o=p-C.xy;float ca=cos(C.z),sa=sin(C.z);vec2 l=vec2(o.x*ca+o.y*s
  vec3 key=kdir,vio=normalize(vec3(-.85,-.25,.3));
  float kd=max(0.,dot(N,key));vec3 c=al*(vec3(.10,.085,.125)+kcol*kd+mcol*max(0.,dot(N,mdir))+vec3(.46,.38,1.05)*max(0.,dot(N,vio))*.85)*ao;
  float sp=pow(max(0.,dot(N,normalize(key+vec3(0,0,1)))),mix(46.,10.,rough));c+=(kcol*sp+mcol*pow(max(0.,dot(N,normalize(mdir+vec3(0,0,1)))),mix(46.,10.,rough)))*mix(.26,.03,rough);
+ if(gloss>0.)c+=vec3(.20,.19,.27)*gloss*pow(1.-N.z,2.2)*smoothstep(.3,-.7,N.y)*.9+(kcol*.5+mcol)*gloss*pow(max(0.,dot(N,normalize(key+vec3(0.,0.,1.)))),60.)*.30;
  for(int i=0;i<8;i++){if(L[i].w<=0.)continue;vec3 D=vec3(L[i].xy-p,L[i].z);float r=length(D);float f=clamp(1.-r/L[i].w,0.,1.);c+=(al*.9+.03)*K[i]*max(0.,dot(N,D/r))*f*f*ao*2.;}
  if(gn>0)c+=gold.rgb*gold.a*(gm*(.07+.14*pow(max(0.,dot(N,normalize(key+vec3(0.,0.,1.)))),9.))+gh*.012);
  if(mat==7)c*=mix(.48,1.,smoothstep(0.,foot.y,foot.x-p.y)); // Little light gets in where it meets the ground
@@ -144,7 +151,7 @@ const start=()=>{try{gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:tru
  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.bindAttribLocation(pr,0,'a');gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw gl.getProgramInfoLog(pr);main=pr;extra(sh);gl.useProgram(pr);quadB=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quadB);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,N,N,0,gl.RGBA,gl.UNSIGNED_BYTE,tex);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
- for(const k of['box','V','res','n','C','S','tint','glow','haze','mat','kdir','kcol','mdir','mcol','E','gold','gn','foot','cn','mth'])U[k]=gl.getUniformLocation(pr,k);for(const k of['P','L','K','G','Gw','D'])U[k]=gl.getUniformLocation(pr,k+'[0]');
+ for(const k of['box','V','res','n','C','S','tint','glow','haze','mat','kdir','kcol','mdir','mcol','E','gold','gn','foot','cn','mth','wx'])U[k]=gl.getUniformLocation(pr,k);for(const k of['P','L','K','G','Gw','D'])U[k]=gl.getUniformLocation(pr,k+'[0]');
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);ok=true}catch(e){console.warn('Plain drawing in use',e);ok=false}};
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=false});cv.addEventListener('webglcontextrestored',start);start();
 const buf=new Float32Array(56),NO=[0,0,0,0];let W=1,Hh=1,view=[1,0,0],K=[[.6,-.68,.42],[1.75,1.32,.9],[0,-1,0],[0,0,0]];
@@ -156,8 +163,8 @@ return{get ok(){return ok},cv,tile,
   gl.bindBuffer(gl.ARRAY_BUFFER,starB);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(0,3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(1,4,gl.FLOAT,false,28,12);const u=use('star');gl.uniform1f(u.t,s.t);gl.drawArrays(gl.POINTS,0,starN);
   quad();gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);for(const m of s.moons){const v=use('moon');gl.uniform3fv(v.m,m.at);gl.uniform3fv(v.S,m.S);gl.uniform3fv(v.tint,m.tint);gl.uniform1f(v.seed,m.seed);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}},
  giant(s){if(!ok)return;gl.viewport(0,0,W,Hh);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);quad();const{o,u}=Q.giant;gl.useProgram(o);gl.uniform2f(u.res,W,Hh);gl.uniform3fv(u.m,s.at);gl.uniform3fv(u.S,s.S);gl.uniform1f(u.t,s.t);gl.uniform1f(u.dusk,s.dusk);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)},
- key(a,b,c,d){K=[a,b,c,d]},get sun(){return K[0]},
- begin(v,ls){if(ok){gl.useProgram(main);quad();['kdir','kcol','mdir','mcol'].forEach((n,i)=>gl.uniform3fv(U[n],K[i]))}if(!ok)return;gl.viewport(0,0,W,Hh);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform2f(U.res,W,Hh);const a=new Float32Array(32),b=new Float32Array(24);ls.slice(0,8).forEach((l,i)=>{a.set([l.x,l.y,l.z??40,l.r],i*4);b.set(l.c,i*3)});gl.uniform4fv(U.L,a);gl.uniform3fv(U.K,b);this.view(v)},
+ key(a,b,c,d){K=window.Weather?Weather.key(a,b,c,d):[a,b,c,d]},get sun(){return K[0]},
+ begin(v,ls){if(ok){gl.useProgram(main);quad();['kdir','kcol','mdir','mcol'].forEach((n,i)=>gl.uniform3fv(U[n],K[i]))}if(!ok)return;gl.viewport(0,0,W,Hh);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform2f(U.res,W,Hh);gl.uniform4fv(U.wx,window.Weather?Weather.look:NO);const a=new Float32Array(32),b=new Float32Array(24);ls.slice(0,8).forEach((l,i)=>{a.set([l.x,l.y,l.z??40,l.r],i*4);b.set(l.c,i*3)});gl.uniform4fv(U.L,a);gl.uniform3fv(U.K,b);this.view(v)},
  view(v){view=v;if(ok)gl.uniform3fv(U.V,v)},
  // verts is a list of {x,y}. Options are c (centre), a (angle), r (size), round, rough, seed, mat, tint, glow, haze
  stone(v,o){if(!ok)return;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const k=1-(o.round||0),n=Math.min(28,v.length),c=o.c;let ex=1,ey=1;const qa=Math.cos(o.a||0),qb=Math.sin(o.a||0);for(let i=0;i<n;i++){const dx=v[i].x-c.x,dy=v[i].y-c.y;ex=Math.max(ex,Math.abs(dx*qa+dy*qb));ey=Math.max(ey,Math.abs(dy*qa-dx*qb));const X=c.x+(v[i].x-c.x)*k,Y=c.y+(v[i].y-c.y)*k;buf[i*2]=X;buf[i*2+1]=Y;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}
