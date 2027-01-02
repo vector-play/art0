@@ -2,7 +2,7 @@
 {
 // ---------- Setup ----------
 // World units are pixels. The ground is y = 0 and up is negative. Time runs in fixed steps of 1/60 s.
-const VERSION='0.5.35'; // Goes up by 0.0.1 with every release
+const VERSION='0.5.36'; // Goes up by 0.0.1 with every release
 window.ART0V='?v='+VERSION;
 // Browsers keep old files. Every address carries the version, and the title page asks the site which version is newest. If this one is older it goes and gets it,
 // only ever from the title page. Just after a release the site can name the new version and still send the old page, so it looks at the page first, and if that
@@ -1623,6 +1623,14 @@ const sky=()=>{const H=VH-hudH,S=heavens(),hz=(0-cam.y)*cam.s+H+4;g.fillStyle='#
   Paint.sky({O,F,M:S.M,sun:S.sun,day:S.day,dusk:S.dusk,glare:mode==='title'?0:.34,t:calm?0:real,moons:S.moons.filter(m=>m.v[1]>-.3&&m.v[2]>-.6).map(m=>{const R=norm(cross([0,1,0],m.v)),U=cross(m.v,R);return{at:[...at(m.v),m.r*F],S:[dot(S.sun,R),-dot(S.sun,U),-dot(S.sun,m.v)],tint:m.tint,seed:m.seed}})});flush()}meteor();
 if(charted()||lines>.01)figures(S,at,hz);
 {const v=S.gv,R=Math.min(VW*.8,H)*.43,X=VW/2+(at(v)[0]/DPR-VW/2),Y=at(v)[1]/DPR;if(Paint.ok&&v[2]>-.4&&Y-R*1.2<hz){const A=norm(cross([0,1,0],v)),U=cross(v,A);Paint.giant({at:[X*DPR,Y*DPR,R*DPR],S:norm([dot(S.sun,A),-dot(S.sun,U),.8-dot(S.sun,v)]),t:calm?0:real,dusk:S.dusk});flush()}else if(!Paint.ok)farDome(VW*.36,hz,R)}};
+// The far hills hardly change, so each of the three rows is kept as a picture somewhat wider than the window. It slides with the view, and is redrawn in turn a few times a second as the light moves,
+// or when the view has gone past its edge or has come nearer
+const rows=[0,1,2].map(()=>({cv:document.createElement('canvas'),at:-9}));let rowAt=0;
+const farHills=(s,H,home)=>{const W=cv.width,pad=Math.ceil(W*.14),Y=Math.round(((0-cam.y)*cam.s+H+6)*DPR);let n=0;rowAt=(rowAt+1)%36;rows.forEach((R,l)=>{const k=.14+l*.17,z=s*(.5+l*.2),X=(VW/2)*DPR-(cam.x-900)*s*k-400*z,tall=Math.min(cv.height,Math.ceil(480*z)),low=Math.ceil(24*z),key=W+'/'+cv.height+'/'+(home?1:0),q=z/R.z,left=X-(R.X+pad)*q;
+ if(R.key!==key||Math.abs(q-1)>.05||q!==1&&real-R.at>.25||left>0||left+R.cv.width*q<W||Math.abs(real-R.at)>3||rowAt===l*12){const w=W+pad*2;if(R.cv.width!==w||R.cv.height!==tall+low){R.cv.width=w;R.cv.height=tall+low}const c=R.cv.getContext('2d');c.clearRect(0,0,w,tall+low);
+  for(let x=0;x<w;x+=W){Paint.begin([z,X+pad-x,tall],[]);for(const b of FAR[l])if(!home||VH>VW||X+b.c.x*z+b.r*z>VW*.33*DPR)Paint.stone(b.v,{...b,haze:HAZE[l]});const wide=Math.min(W,w-x),high=Math.min(cv.height,tall+low);c.drawImage(Paint.cv,0,0,wide,high,x,0,wide,high)}
+  R.key=key;R.z=z;R.X=X;R.tall=tall;R.at=real;n++}
+ const r=z/R.z;g.save();g.setTransform(1,0,0,1,0,0);if(r===1)g.drawImage(R.cv,Math.round(X-R.X-pad),Y-R.tall);else g.drawImage(R.cv,X-(R.X+pad)*r,Y-R.tall*r,R.cv.width*r,R.cv.height*r);g.restore()})};
 const HAZE=[[.15,.10,.18,.80],[.135,.088,.145,.72],[.10,.068,.11,.66]];
 let met=null;const meteor=()=>{if(calm||H0.day>.5)return;if(!met&&Math.random()<.0025)met={x:Math.random()*VW,y:Math.random()*VH*.3,a:.35+Math.random()*.5,t:0,s:Math.random()<.5?-1:1};if(!met)return;met.t+=1/60;const k=met.t/.55,l=VW*.13,d=k*VW*.3,c=Math.cos(met.a)*met.s,n=Math.sin(met.a);const X=met.x+c*d,Y=met.y+n*d,q=g.createLinearGradient(X,Y,X-c*l,Y-n*l);q.addColorStop(0,`rgba(255,240,214,${.9*(1-k)})`);q.addColorStop(1,'rgba(180,160,255,0)');g.strokeStyle=q;g.lineWidth=2;g.beginPath();g.moveTo(X,Y);g.lineTo(X-c*l,Y-n*l);g.stroke();if(k>=1)met=null};
 const flush=()=>{g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(Paint.cv,0,0);g.restore()};
@@ -1652,7 +1660,7 @@ const seamLit=b=>{const m=seamOf(b);m.c[3]=1+1.1*Crystals.swell(calm?0:real,b.se
 const rockLook=b=>{const r=Math.sqrt(b.area/Math.PI),f=b.bound<2;return{c:b.position,a:b.angle,r,round:b.skin&&!b.face?.2:b.ruin?.05:.08,rough:clamp(r*.05,.8,3.4),seed:b.seed,crack:crackOf(b),seam:b.gem?seamLit(b):null,mat:b.spent?11:KINDS[b.kind].mat,tint:b.ruin?[1.22,1.14,1.02]:b.spent?[.60,.58,.58]:b.kind==='gas'?[1.06,1.05,1.02]:b.kind!=='sand'?[1,1,1]:[[1,1,1],[.86,.82,.8],[1.1,1.03,.95],[.95,.8,.72],[.84,.86,.9]][b.look],glow:b.heat>.02?[1,.34,.07,Math.min(1,b.heat)*1.7]:b.bound&&!b.weld?(f?[1,.3,.12,.5]:[1,.62,.18,.22]):0}};
 const plainLand=()=>{poly(RIDGEV.map(p=>[p.x,p.y]),'#6d4a30');g.fillStyle='#8a6444';g.fillRect(-4000,0,12000,900)};
 const land=ls=>{const home=mode==='title'; // On the title page one volcano stands by itself, with the rocks cleared from in front of it
- const s=cam.s*DPR,H=VH-hudH;{g.save();if(home){const Y=(0-cam.y)*cam.s+H,tall=VH>VW,k=Y*(tall?.12:.082)/186;g.setTransform(k*DPR,0,0,k*.74*DPR,(VW*(tall?.5:.043)-430*k)*DPR,(Y-2)*DPR);Volcano.draw(g,real,{day:H0.day,dusk:.9,far:.62},0)}else{g.setTransform(s*1.05,0,0,s*1.05,(VW/2)*DPR-(cam.x-900)*s*.07,((0-cam.y)*cam.s+H+6)*DPR);Volcano.draw(g,real,H0);}g.restore()}Paint.begin(viewOf(),[]);FAR.forEach((F,l)=>{const k=.14+l*.17,z=s*(.5+l*.2);Paint.view([z,(VW/2)*DPR-(cam.x-900)*s*k-400*z,((0-cam.y)*cam.s+H+6)*DPR]);const X=(VW/2)*DPR-(cam.x-900)*s*k-400*z;for(const b of F)if(!home||VH>VW||X+b.c.x*z+b.r*z>VW*.33*DPR)Paint.stone(b.v,{...b,haze:HAZE[l]})});
+ const s=cam.s*DPR,H=VH-hudH;{g.save();if(home){const Y=(0-cam.y)*cam.s+H,tall=VH>VW,k=Y*(tall?.12:.082)/186;g.setTransform(k*DPR,0,0,k*.74*DPR,(VW*(tall?.5:.043)-430*k)*DPR,(Y-2)*DPR);Volcano.draw(g,real,{day:H0.day,dusk:.9,far:.62},0)}else{g.setTransform(s*1.05,0,0,s*1.05,(VW/2)*DPR-(cam.x-900)*s*.07,((0-cam.y)*cam.s+H+6)*DPR);Volcano.draw(g,real,H0);}g.restore()}if(Paint.ok)farHills(s,H,home);Paint.begin(viewOf(),[]);
  flush();Weather.mid();Paint.begin(viewOf(),ls);if(act===HILL){flush();return hillGround(ls)}if(act===WALLS){flush();return wallGround(ls)}if(act===CHASM){flush();return deepGround(ls)}if(act===DAM){flush();return gullyGround(ls)}Paint.stone(RIDGEV,{c:{x:RIDGE+600,y:-150},r:70,rough:5,seed:.37,tint:[.60,.57,.63]});for(const b of CLIFF)Paint.stone(b.v,b);flush();plainGround(ls)};
 const box=(a,t,b,u)=>[{x:a,y:t},{x:b,y:t},{x:b,y:u},{x:a,y:u}];
 const plainGround=ls=>{for(const p of POOLS){g.fillStyle=grad(0,0,0,p.d,'#3a2c3c','#15101f');g.beginPath();g.moveTo(p.a,2);g.lineTo(p.b,2);for(const[x,y]of[...p.bed].reverse())g.lineTo(x,y+6);g.fill()}

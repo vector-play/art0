@@ -127,6 +127,8 @@ void main(){vec2 q=vec2(s.x-O.x,s.y-(res.y-O.y))/F;float r=dot(q,q)/4.;vec3 d=ve
  float a=acos(clamp(mu,-1.,1.));vec3 warm=mix(vec3(.95,.40,.16),vec3(.98,.68,.40),smoothstep(0.,.45,sun.y)); // Seen through thin dust, so it has no edge
  col+=warm*(exp(-a*a*420.)*.46+exp(-a*12.)*.26+exp(-a*4.5)*.09)*smoothstep(-.12,.06,sun.y);
  col+=(texture2D(T,s/173.).r-.5)*.008;gl_FragColor=vec4(col/(col*.25+.9),1);}`;
+// Lays the half size sky over the whole picture, with a little grain so that no bands show
+const LAY='precision highp float;varying vec2 s;uniform vec2 res;uniform sampler2D T,B;void main(){vec3 c=texture2D(B,s/res).rgb;c+=(texture2D(T,s/173.).r-.5)*.010;gl_FragColor=vec4(c,1);}';
 const STV=`attribute vec3 p;attribute vec4 k;uniform vec2 res,O;uniform float F,t,day;uniform mat3 M;uniform vec3 sun;varying vec4 v;void main(){vec3 d=vec3(dot(M[0],p),dot(M[1],p),dot(M[2],p));
  if(d.y<.004||d.z<-.5){gl_Position=vec4(9,9,9,1);gl_PointSize=1.;v=vec4(0);return;}vec2 q=d.xy*2./(1.+d.z)*F;vec2 s=vec2(O.x+q.x,O.y-q.y);gl_Position=vec4(s.x/res.x*2.-1.,1.-s.y/res.y*2.,0,1);
  float air=exp(-.16/(d.y+.04)),tw=1.+(.10+.34*exp(-d.y*5.))*sin(t*(5.+fract(k.w*37.)*7.)+k.w*90.);float wash=1.-day*(.35+.6*smoothstep(-.2,1.,dot(d,sun)));
@@ -196,7 +198,11 @@ void main(){float u=q.z,ph=q.w,age=ph-t,brk=clamp(ph/1.5,0.,1.),fall=max(ph,0.);
  c=mix(lake,c,wh);A*=smoothstep(from,from+.34,ph);
  A*=mix(.10,1.,deep)*(1.-smoothstep(1.35,1.6,ph))*min(1.,pour*2.2);c*=(.72+.34*day)*mix(.45,1.,deep);gl_FragColor=vec4(c*A,A);}`;
 let Q={},starN=0,starB,quadB,main,wetB;
+let half=null;const halved=()=>{const w=Math.ceil(W/2),h=Math.ceil(Hh/2);if(half&&half.w===w&&half.h===h)return half;if(half?.f){gl.deleteFramebuffer(half.f);gl.deleteTexture(half.x)}
+ const x=gl.createTexture(),f=gl.createFramebuffer();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.activeTexture(gl.TEXTURE0);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,x,0);const good=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;gl.bindFramebuffer(gl.FRAMEBUFFER,null);return half={w,h,x,f:good?f:null}};
 const extra=sh=>{const mk=(v,f,us)=>{const o=gl.createProgram();gl.attachShader(o,sh(gl.VERTEX_SHADER,v));gl.attachShader(o,sh(gl.FRAGMENT_SHADER,f));gl.bindAttribLocation(o,0,v===STV?'p':'a');if(v===STV)gl.bindAttribLocation(o,1,'k');gl.linkProgram(o);if(!gl.getProgramParameter(o,gl.LINK_STATUS))throw gl.getProgramInfoLog(o);const u={};us.split(' ').forEach(k=>u[k]=gl.getUniformLocation(o,k));return{o,u}};
+ Q.lay=mk(QV,LAY,'res B');gl.useProgram(Q.lay.o);gl.uniform1i(Q.lay.u.B,1);half=null;
  Q.sky=mk(QV,SKY,'res O F M sun day dusk glare');Q.star=mk(STV,STF,'res O F M sun day t');Q.moon=mk(MOV,MOF,'res m S tint seed dusk');Q.giant=mk(MOV.replace(/1\.05/g,'1.16'),JOF,'res m S t dusk');
  {const mw=(f,us)=>{const o=gl.createProgram();gl.attachShader(o,sh(gl.VERTEX_SHADER,WV));gl.attachShader(o,sh(gl.FRAGMENT_SHADER,f));gl.bindAttribLocation(o,0,'a');gl.linkProgram(o);if(!gl.getProgramParameter(o,gl.LINK_STATUS))throw gl.getProgramInfoLog(o);const u={};us.split(' ').forEach(k=>u[k]=gl.getUniformLocation(o,k));return{o,u}};Q.water=mw(WF,'res V t front day run ends spr thin');Q.run=mw(RF,'res V t day seed pour mist from dark');wetB=gl.createBuffer()}
  // Samson's stars at their true places, then invented faint ones so that the rest of the sphere is not empty
@@ -217,7 +223,7 @@ return{get ok(){return ok},cv,tile,
  size(w,h){W=w;Hh=h;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}},
  // s holds O (horizon centre), F (scale), M (local to celestial), sun, day, dusk, glare (0 to 1, how much the sun floods the sky), t and the moons
  sky(s){if(!ok)return;gl.viewport(0,0,W,Hh);const use=k=>{const q=Q[k];gl.useProgram(q.o);gl.uniform2f(q.u.res,W,Hh);if(q.u.O){gl.uniform2fv(q.u.O,s.O);gl.uniform1f(q.u.F,s.F);gl.uniformMatrix3fv(q.u.M,false,s.M);gl.uniform3fv(q.u.sun,s.sun);gl.uniform1f(q.u.day,s.day)}if(q.u.dusk)gl.uniform1f(q.u.dusk,s.dusk);return q.u};
-  quad();gl.disable(gl.BLEND);gl.uniform1f(use('sky').glare,s.glare??1);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+  quad();gl.disable(gl.BLEND);{const H2=halved(),u=use('sky');gl.uniform1f(u.glare,s.glare??1);if(H2.f){const a=H2.w/W,b=H2.h/Hh;gl.uniform2f(u.res,H2.w,H2.h);gl.uniform2f(u.O,s.O[0]*a,s.O[1]*b);gl.uniform1f(u.F,s.F*a);gl.bindFramebuffer(gl.FRAMEBUFFER,H2.f);gl.viewport(0,0,H2.w,H2.h);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,Hh);use('lay')}gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
   gl.bindBuffer(gl.ARRAY_BUFFER,starB);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(0,3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(1,4,gl.FLOAT,false,28,12);const u=use('star');gl.uniform1f(u.t,s.t);gl.drawArrays(gl.POINTS,0,starN);
   quad();gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);for(const m of s.moons){const v=use('moon');gl.uniform3fv(v.m,m.at);gl.uniform3fv(v.S,m.S);gl.uniform3fv(v.tint,m.tint);gl.uniform1f(v.seed,m.seed);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}},
  giant(s){if(!ok)return;gl.viewport(0,0,W,Hh);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);quad();const{o,u}=Q.giant;gl.useProgram(o);gl.uniform2f(u.res,W,Hh);gl.uniform3fv(u.m,s.at);gl.uniform3fv(u.S,s.S);gl.uniform1f(u.t,s.t);gl.uniform1f(u.dusk,s.dusk);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)},
